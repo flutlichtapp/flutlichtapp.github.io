@@ -1,10 +1,11 @@
-// 1.2.164 (Artem 27.11. und 29.11.), angepasst in 1.2.165:
+// 1.2.164 (Artem 27.11. und 29.11.), angepasst in 1.2.165 und 1.2.167:
 //  • „когда только открываешь сайт, показывает старые значения примерно
 //    секунду“ — until the server's first snapshot the copy from the device is
-//    on screen. A thin running line on top says that something is still
-//    coming. 1.2.165 (Artem 30.11.: „не выглядит ли это так, будто запуск
-//    замедлен“ → «A»): the page is NOT dimmed any more (1.2.164 drained the
-//    colours) and "Aktualisiere …" comes only after 1.5 s. No answer for 8 s
+//    on screen. 1.2.165 (Artem 30.11.: „не выглядит ли это так, будто запуск
+//    замедлен“): the page is NOT dimmed (1.2.164 drained the colours).
+//    1.2.167 („а нужна ли полоска в таком случае?“): no running line on top
+//    either — the pale figures of the overview say it (t_zahlen166). Nothing
+//    is shown at first; "Aktualisiere …" comes after 1.5 s. No answer for 8 s
 //    or offline: "Keine Verbindung – Stand vom Gerät / Was du jetzt änderst,
 //    kann verloren gehen.", a tap puts the note away. Trainers only.
 //  • „Надо ли писать дату сегодняшней игры?“ — the reminder for the group says
@@ -28,7 +29,7 @@ const STATE=()=>{
     vis:el?cs(el).visibility:'none',pe:el?cs(el).pointerEvents:'',txt:t?t.innerText.replace(/\s+/g,' ').trim():'',
     drain:!!(el&&[el,...el.querySelectorAll('*')].some(e=>{const c=getComputedStyle(e),f=c.backdropFilter||c.webkitBackdropFilter||'',bg=c.backgroundColor||'';
       return (f&&f!=='none')||(e!==t&&!e.classList.contains('l')&&bg&&!/rgba\(0, 0, 0, 0\)|transparent/.test(bg));})),
-    slow:document.body.classList.contains('fl-boot-slow'),line:+cs(q('.l')).opacity||0,pill:+cs(t).opacity||0,pillPe:cs(t).pointerEvents||'',
+    slow:document.body.classList.contains('fl-boot-slow'),line:+cs(q('.l')).opacity||0,kids:el?el.children.length:0,pill:+cs(t).opacity||0,pillPe:cs(t).pointerEvents||'',
     r:r?{l:Math.round(r.left),t:Math.round(r.top),r:Math.round(r.right),b:Math.round(r.bottom)}:null,
     navTop:(nr&&nr.height>0&&nr.top<innerHeight)?Math.round(nr.top):null,cut:t?t.scrollWidth>t.clientWidth+1:false,
     through:!(mid&&mid.closest&&mid.closest('#flBoot')),iv:typeof _bootIv!=='undefined'&&!!_bootIv};
@@ -68,14 +69,14 @@ const sync=p=>p.evaluate(()=>{if(typeof _bootSync==='function')_bootSync();});
   s=await p.evaluate(STATE);
   ok(!e1&&s.wait&&!s.late&&s.vis==='visible','C: nach dem Start, vor der Antwort des Servers: Hinweis da '+e1);
   ok(!s.drain,'C: die Seite bleibt, wie sie ist – nichts liegt abdunkelnd darüber');
-  ok(s.line===1&&s.pill===0&&!s.slow,'C: sofort nur die Linie oben, noch keine Worte');
+  ok(s.kids===1&&s.line===0&&s.pill===0&&!s.slow,'C: sofort ist nichts zu sehen außer der Seite – keine Linie, keine Worte');
   ok(s.pe==='none'&&s.pillPe==='none'&&s.through,'C: Klicks gehen durch');
   ok(s.r&&s.r.l>=12&&s.r.r<=1536-12&&s.r.b<=864-8&&!s.cut,'C: Zeile unten in der Mitte, ganz zu lesen '+JSON.stringify(s.r));
   const nav=await p.evaluate(()=>{const before=typeof _hxCur==='function'?_hxCur():'';hxGo('team');return [before,_hxCur()];});
   ok(nav[1]==='team','C: die App lässt sich dabei bedienen ('+nav.join(' → ')+')');
   await p.clock.fastForward(1600);await p.waitForTimeout(450);
   s=await p.evaluate(STATE);
-  ok(s.wait&&s.slow&&s.pill===1&&s.txt==='Aktualisiere …'&&s.line===1,'C: dauert es länger als 1,5 s, kommt „'+s.txt+'“ dazu');
+  ok(s.wait&&s.slow&&s.pill===1&&s.txt==='Aktualisiere …'&&s.kids===1,'C: dauert es länger als 1,5 s, kommt „'+s.txt+'“ – sonst nichts');
   ok(!s.drain&&s.pillPe==='none'&&s.through,'C: auch dann nichts über der Seite, Klicks gehen durch');
   await p.clock.fastForward(3500);await p.waitForTimeout(300);
   s=await p.evaluate(STATE);
@@ -89,7 +90,7 @@ const sync=p=>p.evaluate(()=>{if(typeof _bootSync==='function')_bootSync();});
   s=await p.evaluate(STATE);
   ok(d1.has&&!d1.e&&d1.init,'D: erster Stand vom Server angekommen '+d1.e);
   ok(!s.wait&&!s.late&&s.vis==='hidden'&&!s.iv,'D: Hinweis weg, nichts läuft weiter ('+s.vis+')');
-  ok(!s.slow&&s.pill===0&&s.line===0,'D: Linie und Worte weg');
+  ok(!s.slow&&s.pill===0,'D: die Worte sind weg');
 
   // ── E: no answer ──
   await p.evaluate(()=>{_fbInitialLoaded=false;});await sync(p);
@@ -98,7 +99,7 @@ const sync=p=>p.evaluate(()=>{if(typeof _bootSync==='function')_bootSync();});
   ok(!s.wait&&s.late&&s.vis==='visible','E: nach 8 s ohne Antwort: kein Warten mehr');
   ok(s.txt==='Keine Verbindung – Stand vom Gerät Was du jetzt änderst, kann verloren gehen.'&&!s.cut,'E: Text „'+s.txt+'“');
   ok(s.r&&s.r.l>=12&&s.r.r<=1536-12&&s.r.b-s.r.t<=60,'E: zwei Zeilen, nicht mehr '+JSON.stringify(s.r));
-  ok(!s.drain&&s.line===0&&!s.slow,'E: keine Linie mehr');
+  ok(!s.drain&&s.kids===1&&!s.slow,'E: nur der Hinweis');
   ok(s.pillPe==='auto','E: die Zeile lässt sich antippen');
   await p.mouse.click((s.r.l+s.r.r)/2,(s.r.t+s.r.b)/2);await p.waitForTimeout(450);
   s=await p.evaluate(STATE);
@@ -143,7 +144,7 @@ const sync=p=>p.evaluate(()=>{if(typeof _bootSync==='function')_bootSync();});
     await q.evaluate(`(${setupTrainer.toString()})({})`);
     await q.evaluate(STUB);await sync(q);await q.waitForTimeout(450);
     let m=await q.evaluate(STATE);
-    ok(m.wait&&m.line===1&&m.pill===0&&!m.drain,'H '+w+': sofort nur die Linie');
+    ok(m.wait&&m.kids===1&&m.pill===0&&!m.drain,'H '+w+': sofort nichts zu sehen außer der Seite');
     await q.clock.fastForward(1600);await q.waitForTimeout(450);
     m=await q.evaluate(STATE);
     ok(m.wait&&m.pill===1&&m.navTop!=null&&m.r&&m.r.b<=m.navTop-6&&m.r.l>=12&&m.r.r<=w-12,'H '+w+': „Aktualisiere …“ über der Leiste unten '+JSON.stringify(m.r)+' Leiste '+m.navTop);
