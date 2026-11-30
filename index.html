@@ -2853,23 +2853,13 @@ body.player-mode .fl .hub-news{display:flex;gap:12px;align-items:flex-start;marg
 body.player-mode .fl .hub-news .hub-ic{font-size:20px;}
 body.player-mode .fl .hub-news .hub-txt span{color:var(--fl-ink);opacity:.9;font-size:14px;line-height:1.45;}
 /* 1.2.157 Geburtstag */
-/* Start: Stand vom Gerät, bis der Server geantwortet hat (1.2.164). One layer
-   over everything, clicks go through: no page is touched, nothing can shift.
-   The colours are drained (the same in every design, also "Nacht") and come
-   back with the server's data. */
+/* Start: Stand vom Gerät, bis der Server geantwortet hat (1.2.164). Clicks go
+   through, no page is touched. 1.2.165: the page is NOT dimmed any more — the
+   drained colours read as "the app is still starting" although it was ready.
+   A thin running line on top is all there is; the words come only when the
+   wait gets long (body.fl-boot-slow) or there is no connection. */
 #flBoot{position:fixed;inset:0;z-index:99990;pointer-events:none;visibility:hidden;transition:visibility 0s linear .25s;}
 body.fl-boot #flBoot,body.fl-boot-late #flBoot{visibility:visible;transition-delay:0s;}
-/* the draining layer exists only while waiting: with "Keine Verbindung" it is
-   gone, so nothing is filtered while the trainer works offline */
-#flBoot .w{position:absolute;inset:0;visibility:hidden;-webkit-backdrop-filter:saturate(1) contrast(1);backdrop-filter:saturate(1) contrast(1);
-  transition:backdrop-filter .25s ease,-webkit-backdrop-filter .25s ease,opacity .25s ease,visibility 0s linear .25s;}
-body.fl-boot #flBoot .w{visibility:visible;-webkit-backdrop-filter:saturate(.3) contrast(.8);backdrop-filter:saturate(.3) contrast(.8);
-  transition:backdrop-filter .25s ease,-webkit-backdrop-filter .25s ease,opacity .25s ease,visibility 0s linear 0s;}
-@supports not ((backdrop-filter:none) or (-webkit-backdrop-filter:none)){
-  #flBoot .w{background:var(--hx-page,#D7DEE9);opacity:0;}
-  body.hxk-dk #flBoot .w{background:var(--hx-nav,#0E2350);}
-  body.fl-boot #flBoot .w{opacity:.3;}
-}
 #flBoot .l{position:absolute;left:0;right:0;top:0;height:3px;overflow:hidden;opacity:0;transition:opacity .25s ease;background:color-mix(in srgb,var(--hx-yellow,#F2C230) 30%,transparent);}
 body.fl-boot #flBoot .l{opacity:1;}
 #flBoot .l::after{content:'';position:absolute;top:0;bottom:0;left:-35%;width:35%;border-radius:3px;background:var(--hx-yellow,#F2C230);animation:flBootRun 1.1s ease-in-out infinite;}
@@ -2878,7 +2868,7 @@ body.fl-boot #flBoot .l{opacity:1;}
   padding:8px 16px;border-radius:18px;font-size:.8rem;font-weight:600;line-height:1.25;color:#fff;background:rgba(14,35,80,.95);border:1px solid rgba(255,255,255,.16);box-shadow:0 4px 16px rgba(10,20,50,.24);opacity:0;transition:opacity .25s ease;}
 #flBoot .t b{display:block;font-weight:600;}
 #flBoot .t small{display:block;margin-top:2px;font-size:.72rem;font-weight:500;opacity:.84;}
-body.fl-boot #flBoot .t,body.fl-boot-late #flBoot .t{opacity:1;}
+body.fl-boot-slow #flBoot .t,body.fl-boot-late #flBoot .t{opacity:1;}
 body.fl-boot-late #flBoot .t{pointer-events:auto;cursor:pointer;}
 @media (prefers-reduced-motion:reduce){#flBoot .l::after{animation:none;left:0;width:100%;opacity:.6;}}
 @media print{#flBoot{display:none;}}
@@ -8418,8 +8408,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.164'; // v1.2.164: Start – bis der Server geantwortet hat, ist der Stand vom Gerät blasser und eine Zeile sagt „Aktualisiere …“ (ohne Antwort nach 8 s oder offline: „Keine Verbindung – Stand vom Gerät. Was du jetzt änderst, kann verloren gehen.“, antippen blendet aus); nur Trainer. Erinnerung in die Gruppe: am Tag selbst „vom Spiel heute“ / „vom Training heute“ statt des Datums.
-const APP_VERSION_LABEL='1.2.164';
+const APP_VERSION='1.2.165'; // v1.2.165: Start ohne Abdunkeln (Artem 30.11.: es wirkte, als starte die App langsamer) – die Seite ist sofort farbig, oben läuft nur die dünne Linie, bis der Server geantwortet hat; „Aktualisiere …“ erst, wenn es länger als 1,5 s dauert; „Keine Verbindung – Stand vom Gerät“ wie in 1.2.164.
+const APP_VERSION_LABEL='1.2.165';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -10815,12 +10805,15 @@ function stopFbListener(){
 // ── Start: der Stand vom Gerät, bis der Server geantwortet hat (1.2.164) ──
 // showApp() paints the copy from this device at once; the server's first
 // snapshot comes a moment later (first the account has to be known). Until
-// then the numbers can be old. Say so instead of showing them as current: the
-// page is washed out and a line says "Aktualisiere …". No answer within
-// BOOT_WAIT_MS, or the device says it is offline: the wash goes (the trainer
-// works on with the copy), a note stays until the server answers and says
-// that changes made now can get lost; a tap puts it away. Trainers only — a player's page shows nothing before his
-// slice has come from the server, he has no copy on the device.
+// then the numbers can be old. A thin running line on top says that something
+// is still coming; the page itself looks as always and can be used (1.2.165 —
+// in 1.2.164 the colours were drained, which looked like a slower start).
+// Longer than BOOT_TEXT_MS: the words "Aktualisiere …" join the line. No
+// answer within BOOT_WAIT_MS, or the device says it is offline: the line goes,
+// a note stays until the server answers and says that changes made now can
+// get lost; a tap puts it away. Trainers only — a player's page shows nothing
+// before his slice has come from the server, he has no copy on the device.
+const BOOT_TEXT_MS=1500;
 const BOOT_WAIT_MS=8000;
 let _bootT0=0,_bootLate=false,_bootIv=null,_bootMute=false;
 function _bootWaiting(){
@@ -10835,7 +10828,7 @@ function _bootSync(){
   if(!_bootWaiting()){
     _bootT0=0;_bootLate=false;_bootMute=false;
     if(_bootIv){clearInterval(_bootIv);_bootIv=null;}
-    b.classList.remove('fl-boot','fl-boot-late');
+    b.classList.remove('fl-boot','fl-boot-slow','fl-boot-late');
     return;
   }
   if(!_bootT0)_bootT0=Date.now();
@@ -10843,7 +10836,7 @@ function _bootSync(){
   let el=document.getElementById('flBoot');
   if(!el){
     el=document.createElement('div');el.id='flBoot';
-    el.innerHTML='<b class="w"></b><i class="l"></i><span class="t" role="status" aria-live="polite" onclick="_bootMute=true;_bootSync()"></span>';
+    el.innerHTML='<i class="l"></i><span class="t" role="status" aria-live="polite" onclick="_bootMute=true;_bootSync()"></span>';
     b.appendChild(el);
   }
   // The second line is the honest part: an edit made before the server has
@@ -10860,8 +10853,9 @@ function _bootSync(){
     t.style.bottom=((r&&r.height>0&&r.top>0&&r.top<innerHeight)?Math.round(innerHeight-r.top)+10:16)+'px';
   }catch(e){}
   b.classList.toggle('fl-boot',!_bootLate);
+  b.classList.toggle('fl-boot-slow',!_bootLate&&Date.now()-_bootT0>=BOOT_TEXT_MS);
   b.classList.toggle('fl-boot-late',_bootLate&&!_bootMute);
-  if(!_bootIv)_bootIv=setInterval(_bootSync,400);
+  if(!_bootIv)_bootIv=setInterval(_bootSync,250);
 }
 let _fbAuthOk=false,_fbAuthWaiting=false;
 function _fbNeedsAcct(){return !!(CU&&CU.role!=='player'&&!(typeof isPlayerMode==='function'&&isPlayerMode()));}
