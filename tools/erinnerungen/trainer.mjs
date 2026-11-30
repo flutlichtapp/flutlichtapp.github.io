@@ -7,7 +7,7 @@
 // fcf_data/userAutomation/<name>/push (missing = default below). Players never
 // get any of these. Never between 22:30 and 8:00; what falls in that time
 // comes with the first round after 8:00 if it still matters.
-import { SITE, sortKey, metaKey, addDays, ttlToMidnight, sha, inTeam, RPE_DEFAULT_MIN, squadOf } from './lib.mjs';
+import { SITE, sortKey, metaKey, addDays, ttlToMidnight, sha, inTeam, RPE_DEFAULT_MIN, squadOf, notUsed } from './lib.mjs';
 
 export const TKINDS = { bday: true, msg: true, att: true, abw: true, rpeask: true, late: false, lineup: false, tech: true };
 export const BDAY_DAY = 8 * 60;      // the day itself, from 8:00
@@ -212,6 +212,7 @@ export function rpeAsk(b, now, only) {
     let n = 0, r = 0;
     (b.players || []).forEach(p => {
       if (!p || !afterJoin(p, s, b.season)) return;
+      if (notUsed(s, p, si)) return;                          // never on the pitch: not asked, not counted (1.2.169)
       const rated = Array.isArray(p.rpe) && typeof p.rpe[si] === 'number';
       const v = st(p, si);
       if (!rated && (v === 0 || v === 2 || v === 5 || (p.rpeMeta && mk && p.rpeMeta[mk] && p.rpeMeta[mk].nd))) return;

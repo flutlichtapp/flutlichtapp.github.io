@@ -5,8 +5,12 @@
 // телефона?“): von den Anwesenden auch, wie viele eine Telefonnummer haben
 // und wie viele die App je geöffnet haben — nur wer sie geöffnet hat, kann
 // bewerten.
+// Seit 30.11.2026 (Artem: „в матче 1 игрок не выходил на поле“): bei Spielen
+// zusätzlich „nicht eingesetzt“ — anwesend, aber laut Spielbericht nicht auf
+// dem Platz (oder 0 Minuten eingetragen). Sie werden nicht gefragt; ihre
+// Bewertung, falls schon abgegeben, zählt nicht bei „bewertet“.
 //   node bewertungen.mjs        (FIREBASE_SERVICE_ACCOUNT im Umfeld)
-import { decode, sortKey, berlin, metaKey } from './lib.mjs';
+import { decode, sortKey, berlin, metaKey, notUsed } from './lib.mjs';
 
 const hasTel = p => String((p && p.phone) || '').replace(/\D/g, '').length >= 6;
 const opened = p => !!(+(p && p.seen && p.seen.t));
@@ -22,9 +26,11 @@ export function summary(blk, season, now, n = 8) {
     const day = sortKey(s.date, season);
     if (!day || day >= today) return;
     const k = metaKey(s);
-    let here = 0, tel = 0, app = 0, rated = 0, same = 0, later = 0, nd = 0;
+    let here = 0, tel = 0, app = 0, rated = 0, same = 0, later = 0, nd = 0, nu = 0;
     for (const p of P) {
-      if (Array.isArray(p.s) && p.s[si] === 1) { here++; if (hasTel(p)) tel++; if (opened(p)) app++; }
+      const un = notUsed(s, p, si);
+      if (Array.isArray(p.s) && p.s[si] === 1) { here++; if (hasTel(p)) tel++; if (opened(p)) app++; if (un) nu++; }
+      if (un) continue;
       const m = p.rpeMeta && k ? p.rpeMeta[k] : null;
       if (Array.isArray(p.rpe) && typeof p.rpe[si] === 'number') {
         rated++;
@@ -32,7 +38,7 @@ export function summary(blk, season, now, n = 8) {
       } else if (m && m.nd) nd++;
     }
     const votes = s.type === 'match' ? Object.values((s.mvp && s.mvp.c) || {}).reduce((a, v) => a + (+v || 0), 0) : null;
-    rows.push({ day, type: s.type === 'match' ? 'Spiel' : 'Training', here, tel, app, rated, same, later, nd, votes });
+    rows.push({ day, type: s.type === 'match' ? 'Spiel' : 'Training', here, tel, app, rated, same, later, nd, votes, nu: s.type === 'match' ? nu : null });
   });
   return rows.sort((a, b) => a.day - b.day).slice(-n);
 }
@@ -96,7 +102,7 @@ export function pushTrainer(subs, now) {
 }
 
 const line = r => `${String(r.day).slice(6, 8)}.${String(r.day).slice(4, 6)}. ${r.type}: anwesend ${r.here} (mit Telefon ${r.tel}, App je geöffnet ${r.app}), bewertet ${r.rated}`
-  + ` (selber Tag ${r.same}, später ${r.later}), nicht dabei ${r.nd}` + (r.votes === null ? '' : `, Stimmen ${r.votes}`);
+  + ` (selber Tag ${r.same}, später ${r.later}), nicht dabei ${r.nd}` + (r.nu == null ? '' : `, nicht eingesetzt ${r.nu}`) + (r.votes === null ? '' : `, Stimmen ${r.votes}`);
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { default: admin } = await import('firebase-admin');

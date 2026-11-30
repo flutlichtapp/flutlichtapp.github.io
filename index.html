@@ -8419,8 +8419,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.168'; // v1.2.168: Start – die blassen Zahlen der Übersicht kommen weich zurück (0,3 s) statt mit einem Ruck; die Balken daneben (verfügbar, Wochen) sind mit blass; etwas weniger blass (0,42 statt 0,32).
-const APP_VERSION_LABEL='1.2.168';
+const APP_VERSION='1.2.169'; // v1.2.169: Belastung nach einem Spiel – wer laut Spielbericht nicht auf dem Platz war (nicht in der Startelf, nicht eingewechselt, oder 0 Minuten eingetragen), wird nicht gefragt und zählt nicht bei „r von n bewertet“; Trainer sehen „Nicht eingesetzt“; er kann trotzdem den Spieler des Spiels wählen, und auf „Meine Karte“ zählt das Spiel nicht gegen ihn. Ohne Spielbericht wie bisher alle aus dem Kader.
+const APP_VERSION_LABEL='1.2.169';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -17609,6 +17609,10 @@ function _pvBuildSync(team,season){
     // 1.2.157: day and month of his own birthday ("MM-DD", no year) for the
     // greeting on his overview — the birthdate itself stays out (PV_ME)
     {const b=_pvBd(p.birthdate);if(b)me.bdm=b.slice(5);}
+    // 1.2.169: the matches for which he is not asked for a rating because he
+    // was never on the pitch. Indexes only, and only his own — the match
+    // report, minutes and the others stay with the trainers.
+    {const no=[];sessions.forEach((s,si)=>{if(_rpeNotUsed(s,p,si))no.push(si);});if(no.length)me.rpeNo=no;}
     {const sw=_somWinsOf(team,p.name);if(sw.length)me.somW=sw;}
     const squad={};
     sessions.forEach((s,si)=>{const q=_sqOf(s);if(q)squad[si]={in:q.p.includes(p.name),meet:q.meet||'',where:q.where||'',t:q.t};});
@@ -20227,6 +20231,25 @@ function rpeAnswered(p,si,s){
 // Open only for sessions that actually took place, where the player was
 // present, and only for a few days afterwards — a rating given a fortnight
 // later is guesswork, not data.
+// 1.2.169 (Artem 30.11.: „в матче 1 игрок не выходил на поле“): in the squad,
+// but never on the pitch — the match report has him neither in the starting
+// eleven nor brought on (0 minutes), or a trainer typed 0 minutes for him.
+// His load is 0 whatever he would answer, so he is not asked and does not
+// count as "open". Only known once the match report exists: until then the
+// whole squad is asked, as before. A record without a name (the trainers'
+// "is the window open" probe) is never "not used".
+function _rpeNotUsed(s,p,si){
+  try{
+    if(!s||s.type!=='match'||!p||!p.name)return false;
+    if(Array.isArray(p.rpeMin)&&typeof p.rpeMin[si]==='number')return p.rpeMin[si]===0;
+    const m=sbMinutes(s);
+    return !!m&&!(m[p.name]>0);
+  }catch(e){return false;}
+}
+// The same question on the player's own device: it has no match report (no
+// minutes leave the trainers), only the indexes of his matches without a
+// question (me.rpeNo, built in _pvBuildSync).
+function _rpeNotAsked(s,p,si){return _rpeNotUsed(s,p,si)||!!(p&&Array.isArray(p.rpeNo)&&p.rpeNo.includes(si));}
 function rpeIsOpen(s,si,p,season){
   if(!s||!p)return false;
   if(typeof sessTookPlace==='function'&&!sessTookPlace(s,season))return false;
@@ -20239,6 +20262,8 @@ function rpeIsOpen(s,si,p,season){
   if(v===0||v===2)return false;
   // Not in the squad (and not marked present after all): nothing to rate
   if(v===5||(v!==1&&_sqOutOf(s,p)))return false;
+  // Never on the pitch (1.2.169)
+  if(_rpeNotAsked(s,p,si))return false;
   const sk=(typeof dispToSortKey==='function')?dispToSortKey(s.date):null;
   if(!sk||sk===99999999)return false;
   const y=Math.floor(sk/10000),m=Math.floor(sk/100)%100,d=sk%100;
@@ -20639,10 +20664,17 @@ function dbRenderLoadCard(data){
 // not there, not answered. Absent and excused players are not asked; a value
 // one of them has anyway still counts as rated.
 function _rpeSessGroups(D,s,si,season){
-  const rated=[],nd=[],open=[];
+  const rated=[],nd=[],open=[],unused=[];
   (D.players||[]).forEach((p,pi)=>{
     if(!p)return;
     const n=getDisplayName?getDisplayName(p):p.name;
+    // Never on the pitch (1.2.169): not asked, not counted — also if he has
+    // already answered (his load is 0 anyway)
+    if(_rpeNotUsed(s,p,si)){
+      const st0=(p.s&&si<p.s.length)?p.s[si]:3;
+      if(st0!==0&&st0!==2&&st0!==5&&!(st0!==1&&_sqOutOf(s,p))&&_sessAfterJoin(p,s,season))unused.push({n,pi});
+      return;
+    }
     const r=Array.isArray(p.rpe)?p.rpe[si]:null;
     const m=rpeMetaGet(p,s);
     if(typeof r==='number'){
@@ -20656,8 +20688,8 @@ function _rpeSessGroups(D,s,si,season){
     (m&&m.nd?nd:open).push({n,pi,st,never:!(p.seen&&p.seen.t),push:!!(p.push&&p.push.t)});
   });
   const byName=(a,b)=>String(a.n||'').localeCompare(String(b.n||''));
-  nd.sort(byName);open.sort(byName);
-  return {rated,nd,open};
+  nd.sort(byName);open.sort(byName);unused.sort(byName);
+  return {rated,nd,open,unused};
 }
 // Players can still answer: from the end of the session until midnight
 function _rpeSessWindowOpen(s,si,season){const p={s:[]};p.s[si]=1;return rpeIsOpen(s,si,p,season);}
@@ -20681,6 +20713,7 @@ function renderSessRpe(si){
   }
   const bits=[vals.length+(asked?' von '+asked:'')+' bewertet'];
   if(g.nd.length)bits.push(g.nd.length+' nicht da');
+  if(g.unused.length)bits.push(g.unused.length+' nicht eingesetzt');
   if(vals.length>1&&min!==max)bits.push('Spanne '+min+'–'+max);
   else if(!vals.length&&winOpen)bits.push(rpeCloseLabel(s,si).replace(/\u00a0/g,' ')||'bis 24 Uhr');
   box.style.display='block';
@@ -20696,7 +20729,7 @@ function renderSessRpe(si){
     <span class="rpe-card-chev">›</span>
   </button>`;
   // Kept for the detail view, which reads them when it opens
-  _rpeCache={si,vals,nd:g.nd,open:g.open,avg,min,max,avgLoad,mins,asked,isMatch,winOpen};
+  _rpeCache={si,vals,nd:g.nd,open:g.open,unused:g.unused,avg,min,max,avgLoad,mins,asked,isMatch,winOpen};
 }
 let _rpeCache=null;
 // Trainer: the vote of a match — how many have voted while it runs, the top
@@ -20778,6 +20811,10 @@ function rpeAllOpen(si){
       +`<div class="rpe-hint">${c.winOpen?(()=>{let l='';try{const D=cd();l=rpeCloseLabel(D.sessions[si],si).replace(/\u00a0/g,' ');}catch(e){}return 'Spieler können '+(l||'bis 24 Uhr')+' bewerten. ';})():''}${c.open.some(x=>x.push)?'🔔 bekommt automatisch eine Erinnerung. ':''}Nennt dir ein Spieler seinen Wert: Namen antippen und eintragen.</div>`
       +(c.winOpen?`<button class="rpe-remind" onclick="rpeRemindGroup(${si})">Erinnerung in die WhatsApp-Gruppe</button>`:'')
       +(()=>{try{return _rpeGrpLine(cd().sessions[si]);}catch(e){return '';}})();
+  }
+  if(c.unused&&c.unused.length){
+    html+=`<div class="rpe-sec-h">Nicht eingesetzt <span>${c.unused.length}</span></div>`
+      +`<div class="rpe-hint rpe-unused">${c.unused.map(x=>escapeHtml(x.n)).join(', ')} – laut Spielbericht nicht auf dem Platz. Wird nicht gefragt.</div>`;
   }
   body.innerHTML=html;
   const mo=document.getElementById('moRpeAll');
@@ -21102,7 +21139,9 @@ function mvpEligible(p,s,si,season){
 }
 // May this player vote now: open, he rated the match, not yet voted
 function mvpCanVote(p,s,si,season){
-  return mvpIsOpen(s,season)&&Array.isArray(p.rpe)&&typeof p.rpe[si]==='number'&&!mvpVoted(p,s);
+  // 1.2.169: who was never on the pitch is not asked for a rating — he watched
+  // the match and votes without one
+  return mvpIsOpen(s,season)&&((Array.isArray(p.rpe)&&typeof p.rpe[si]==='number')||(_rpeNotAsked(s,p,si)&&mvpEligible(p,s,si,season)))&&!mvpVoted(p,s);
 }
 // Winner(s) once closed: null while open, with too few votes, or without votes
 function mvpResult(s){
@@ -21221,7 +21260,7 @@ function _cardTeamAsked(players,s,si){
   (players||[]).forEach(p=>{
     if(!p)return;
     const v=Array.isArray(p.s)?p.s[si]:3;
-    if(v===1){a++;if(rpeAnswered(p,si,s))r++;}
+    if(v===1&&!_rpeNotUsed(s,p,si)){a++;if(rpeAnswered(p,si,s))r++;}
   });
   return a>0&&r>=a*CARD_TEAM_ASKED;
 }
@@ -21260,6 +21299,7 @@ function cardData(p,D,season){
     // straight away, before the trainer has taken the roll — unless the
     // trainer has him down as absent or excused.
     if(held&&v!==0&&v!==2&&_dbSortKey(s.date,season)>=CARD_RATED_FROM){
+      if(_rpeNotAsked(s,p,si))return;                       // never on the pitch: not asked (1.2.169)
       const num=Array.isArray(p.rpe)&&typeof p.rpe[si]==='number';
       if(v===1){
         const ans=rpeAnswered(p,si,s);

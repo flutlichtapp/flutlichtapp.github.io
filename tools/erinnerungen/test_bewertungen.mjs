@@ -16,6 +16,18 @@ const r = summary({ sessions: S, players: P }, '2026/27', now);
 ok(r.length === 2, 'zwei Termine');
 ok(r[0].here === 5 && r[0].tel === 2 && r[0].app === 4 && r[0].rated === 0, '20.11.: anwesend 5, mit Telefon 2, App je geöffnet 4, bewertet 0 – ' + JSON.stringify(r[0]));
 ok(r[1].here === 5 && r[1].tel === 3 && r[1].app === 3 && r[1].rated === 3, '24.11.: anwesend 5, mit Telefon 3, App je geöffnet 3, bewertet 3 – ' + JSON.stringify(r[1]));
+// Spiel mit Spielbericht: wer nicht auf dem Platz war, zählt als „nicht eingesetzt“, seine Bewertung nicht
+{
+  const S2 = [{ date: '22.11.', type: 'match', start: '13:00', duration: 90, rep: { st: ['A', 'B'], sub: [{ m: 60, i: 'F', o: 'B' }], off: {} } },
+    { date: '15.11.', type: 'match', start: '13:00', duration: 90 }];
+  const P2 = [{ name: 'A', seen, s: [1, 1], rpe: [6, 5] }, { name: 'B', seen, s: [1, 1], rpe: [null, null] }, { name: 'F', seen, s: [1, 1], rpe: [4, null] },
+    { name: 'G', seen, s: [1, 1], rpe: [3, 2] }, { name: 'H', seen, s: [1, 1], rpe: [null, null] }];
+  const r2 = summary({ sessions: S2, players: P2 }, '2026/27', now);
+  const m = r2.find(x => x.day % 10000 === 1122), o = r2.find(x => x.day % 10000 === 1115);
+  ok(m && m.here === 5 && m.nu === 2 && m.rated === 2, '22.11. Spiel mit Bericht: anwesend 5, nicht eingesetzt 2, bewertet 2 (die Bewertung des Bankspielers zählt nicht) – ' + JSON.stringify(m));
+  ok(o && o.here === 5 && o.nu === 0 && o.rated === 2, '15.11. Spiel ohne Bericht: niemand „nicht eingesetzt“ – ' + JSON.stringify(o));
+  ok(r[0].nu === null, 'Training: keine Angabe „nicht eingesetzt“');
+}
 const u = usage({ players: P }, now);
 ok(u.noBd === 2 && u.noBdNever === 1, 'ohne Geburtsdatum 2 (davon nie geöffnet 1) – C und D');
 ok(u.n === 6 && u.tel === 3 && u.noTel === 3 && u.noTelNever === 1, 'Nutzung: 6 Spieler, mit Telefon 3, ohne 3 (davon nie geöffnet 1) – ' + JSON.stringify(u));

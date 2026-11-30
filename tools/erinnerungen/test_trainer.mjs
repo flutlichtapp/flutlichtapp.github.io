@@ -234,6 +234,17 @@ ok(JSON.stringify(kindsOf(null)) === JSON.stringify(TKINDS) && kindsOf({ bday: f
   ok(R(c).length === 2 && R(c)[0].p.title === 'Belastung: 0 von 7 bewertet' && /^Spiel gegen SV Brackel gestern 13:00 – Erinnerung in die WhatsApp-Gruppe schicken\?/.test(R(c)[0].p.body), 'match: Mo 10:07: ' + (R(c)[0] || { p: {} }).p.body);
   c = await run(db, at(26, 10, 22));
   ok(!R(c).length, 'match: once');
+  // 1.2.169: with a match report, who never came on is not counted
+  ({ db } = world(W => { const i = W.sess.findIndex(s => s.date === 'So 25.10'); W.players.forEach(p => { p.s[i] = 1; });
+    W.sess[i].rep = { st: ['Max Müller', 'Ali Kaya', 'Tom Berg', 'Jonas Weber'], sub: [{ m: 60, i: 'Luca Rossi', o: 'Tom Berg' }], off: {} };
+    W.players[5].rpe = []; W.players[5].rpe[i] = 4; }));                                   // Finn sat out and has answered all the same
+  c = await run(db, at(26, 10, 7));
+  ok(R(c).length === 2 && R(c)[0].p.title === 'Belastung: 0 von 5 bewertet', 'match with a report: the five who played, not the two who never came on: ' + (R(c)[0] || { p: {} }).p.title);
+  ({ db } = world(W => { const i = W.sess.findIndex(s => s.date === 'So 25.10'); W.players.forEach(p => { p.s[i] = 1; });
+    W.sess[i].rep = { st: ['Max Müller', 'Ali Kaya', 'Tom Berg', 'Jonas Weber'], sub: [], off: {} };
+    W.players[4].rpeMin = []; W.players[4].rpeMin[i] = 25; W.players[0].rpeMin = []; W.players[0].rpeMin[i] = 0; }));
+  c = await run(db, at(26, 10, 7));
+  ok(R(c).length === 2 && R(c)[0].p.title === 'Belastung: 0 von 4 bewertet', 'minutes typed in decide: 25 for Luca counts him, 0 for Max does not: ' + (R(c)[0] || { p: {} }).p.title);
   ({ db } = world(W => { const i = W.sess.findIndex(s => s.date === 'So 25.10'); W.players.forEach(p => { p.s[i] = 1; }); W.players[0].rpe = []; W.players[0].rpe[i] = 7; W.players[1].rpe = []; W.players[1].rpe[i] = 8; W.players[2].rpe = []; W.players[2].rpe[i] = 6; W.players[3].rpe = []; W.players[3].rpe[i] = 7; }));
   c = await run(db, at(26, 10, 7));
   ok(!R(c).length, 'match: 4 of 7 rated by Monday morning – nothing');

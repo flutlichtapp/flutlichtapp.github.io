@@ -146,6 +146,30 @@ function world() {
   const v = push.calls.filter(c => /^vote-/.test(c.p.tag || '')).map(c => c.ep.split('/').pop()).sort().join();
   ok(v === 'd0', 'vote: only who was in it and rated: ' + v);
 }
+// ── never on the pitch (1.2.169): no load question once the match report says so ──
+{
+  const { sess, players } = data();
+  const mi = sess.findIndex(s => s.date === 'So 18.10');
+  [1, 1, 1, 1].forEach((v, i) => { players[i].s[mi] = v; });
+  const subs = {}; [0, 1, 2, 3].forEach(i => { subs[ownerOf('tok' + i)] = { a: dev('d' + i) }; });
+  const mk = () => makeDb({ fcf_data: { db: { 'U19__2026__SL__27': { sessions: enc(sess), players: enc(players) } } }, fcf_push: { subs, config: { U19: { rsvp: false, rpe: true, vote: false } } } });
+  let db = mk(), push = makePush();
+  await round({ db, push, ts: Date.UTC(2026, 9, 18, 13, 0), log: q });               // So 15:00, no report yet
+  let got = push.calls.filter(c => /^rpe-/.test(c.p.tag || '')).map(c => c.ep.split('/').pop()).sort().join();
+  ok(got === 'd0,d1,d2,d3', 'no match report: all four are asked: ' + got);
+  sess[mi].rep = { st: ['Max Müller', 'Ali Kaya'], sub: [{ m: 70, i: 'Tom Berg', o: 'Ali Kaya' }], off: {} };
+  db = mk(); push = makePush();
+  await round({ db, push, ts: Date.UTC(2026, 9, 18, 13, 0), log: q });
+  got = push.calls.filter(c => /^rpe-/.test(c.p.tag || '')).map(c => c.ep.split('/').pop()).sort().join();
+  ok(got === 'd0,d1,d2', 'with the report: who started or came on — not Jonas, who never played: ' + got);
+  // the vote the next evening: who rated — and Jonas, who was not asked for a rating
+  players[0].rpe[mi] = 7;
+  const mk2 = () => makeDb({ fcf_data: { db: { 'U19__2026__SL__27': { sessions: enc(sess), players: enc(players) } } }, fcf_push: { subs, config: { U19: { rsvp: false, rpe: false, vote: true } } } });
+  db = mk2(); push = makePush();
+  await round({ db, push, ts: Date.UTC(2026, 9, 19, 15, 5), log: q });                // Mo 17:05
+  const v2 = push.calls.filter(c => /^vote-/.test(c.p.tag || '')).map(c => c.ep.split('/').pop()).sort().join();
+  ok(v2 === 'd0,d3', 'vote: Max (rated) and Jonas (never on the pitch, votes without a rating) — not Ali and Tom, who played and have not rated: ' + v2);
+}
 // ── the answer, the evening before Thursday ──
 {
   const { sess, players } = data();

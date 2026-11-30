@@ -99,6 +99,36 @@ const voted = (p, s) => { const k = metaKey(s); return !!(k && p.mvpV && p.mvpV[
 // unchanged Zusage the squad itself decides — marked present (1) counts, he
 // came after all. Same rule as the app (rpeIsOpen, mvpEligible).
 const outOfSquad = (p, s, v) => v === 5 || (v !== 1 && s.type === 'match' && (() => { const q = squadOf(s); return !!(q && !q.p.includes(p.name)); })());
+// Minutes on the pitch by name, from the match report (as the app's sbMinutes):
+// starting eleven, changes, sendings-off. null without a starting eleven.
+export const repMinutes = s => {
+  const r = s && s.rep && typeof s.rep === 'object' ? s.rep : null;
+  if (!r || !Array.isArray(r.st) || !r.st.length) return null;
+  const D = (typeof s.duration === 'number' && s.duration > 0) ? s.duration : 90, on = new Map(), min = {};
+  r.st.forEach(n => { on.set(n, 0); min[n] = 0; });
+  const ev = (Array.isArray(r.sub) ? r.sub : []).filter(Boolean).map(x => ({ m: +x.m || 0, i: x.i, o: x.o, k: 0 }));
+  const off = (r.off && typeof r.off === 'object') ? r.off : {};
+  Object.keys(off).forEach(n => { if (+off[n] > 0) ev.push({ m: +off[n], o: n, k: 1 }); });
+  const gone = new Set();
+  ev.sort((a, b) => (a.m - b.m) || (a.k - b.k)).forEach(x => {
+    const m = Math.max(0, Math.min(D, x.m));
+    if (x.o && on.has(x.o)) { min[x.o] = (min[x.o] || 0) + m - on.get(x.o); on.delete(x.o); }
+    if (x.k === 1) { gone.add(x.o); return; }
+    if (x.i && !on.has(x.i) && !gone.has(x.i)) { on.set(x.i, m); if (!(x.i in min)) min[x.i] = 0; }
+  });
+  on.forEach((m0, n) => { min[n] = (min[n] || 0) + D - m0; });
+  return min;
+};
+// Never on the pitch (app 1.2.169, _rpeNotUsed; Artem 30.11.: „в матче 1 игрок
+// не выходил на поле“): the report has him neither starting nor coming on, or
+// a trainer typed 0 minutes. His load is 0 — not asked, not counted. Only
+// known once the report exists; until then the whole squad is asked.
+export const notUsed = (s, p, si) => {
+  if (!s || s.type !== 'match' || !p || !p.name) return false;
+  if (Array.isArray(p.rpeMin) && typeof p.rpeMin[si] === 'number') return p.rpeMin[si] === 0;
+  const m = repMinutes(s);
+  return !!m && !(m[p.name] > 0);
+};
 const minutes = (s, p, si) => (Array.isArray(p.rpeMin) && typeof p.rpeMin[si] === 'number') ? p.rpeMin[si]
   : (typeof s.duration === 'number' && s.duration > 0) ? s.duration : RPE_DEFAULT_MIN;
 const hhmm = s => String(s.time || '').trim();
@@ -141,7 +171,7 @@ export function plan({ sessions, players, season, team, now, cfg, owners, sent }
       const k = sortKey(s.date, season), key = metaKey(s), v = st(p, si), sm = startMin(s);
       if (!key) return;
       // Belastung: this session today, over for RPE_AFTER minutes, not answered
-      if (on(cfg, 'rpe') && k === today && sm != null && v !== 0 && v !== 2 && !outOfSquad(p, s, v)
+      if (on(cfg, 'rpe') && k === today && sm != null && v !== 0 && v !== 2 && !outOfSquad(p, s, v) && !notUsed(s, p, si)
         && now.min >= sm + minutes(s, p, si) + RPE_AFTER
         && !rated(p, si) && !notThere(p, s) && !was('rpe', key, owner)) {
         out.push({ owner, pi, kind: 'rpe', key, ttl: ttlToMidnight(now), payload: {
@@ -150,9 +180,10 @@ export function plan({ sessions, players, season, team, now, cfg, owners, sent }
             + ' – tipp kurz deine Zahl von 0 bis 10.',
           url: link('&do=rpe&s=' + si), tag: 'rpe-' + key } });
       }
-      // Spieler des Spiels: yesterday's match, rated, not voted (vote closes tonight)
+      // Spieler des Spiels: yesterday's match, rated, not voted (vote closes tonight).
+      // Who was never on the pitch is not asked for a rating and votes without one (1.2.169)
       if (on(cfg, 'vote') && s.type === 'match' && k === yest && now.min >= VOTE_FROM
-        && v !== 0 && v !== 2 && !outOfSquad(p, s, v) && rated(p, si) && !voted(p, s) && !was('vote', key, owner)) {
+        && v !== 0 && v !== 2 && !outOfSquad(p, s, v) && (rated(p, si) || notUsed(s, p, si)) && !voted(p, s) && !was('vote', key, owner)) {
         out.push({ owner, pi, kind: 'vote', key, ttl: ttlToMidnight(now), payload: {
           title: 'Spieler des Spiels',
           body: (s.label ? 'Gegen ' + s.label + ' fehlt' : 'Für das Spiel gestern fehlt') + ' noch deine Stimme – bis heute 24 Uhr.',
