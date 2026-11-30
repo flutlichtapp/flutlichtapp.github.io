@@ -17,7 +17,9 @@ const opened = p => !!(+(p && p.seen && p.seen.t));
 // ohne Geburtsdatum steht er nicht in der Liste des Gruppen-Links (nur über den persönlichen Link)
 const hasBd = p => /(\d{4})-(\d{2})-(\d{2})|(\d{1,2})\.(\d{1,2})\.(\d{4})/.test(String((p && p.birthdate) || ''));
 
-export function summary(blk, season, now, n = 8) {
+// n = 12 (30.11.: so that the matches of 08.11. and 15.11. are still in the list
+// when the percentages are recalculated without those who never came on)
+export function summary(blk, season, now, n = 12) {
   const S = (blk && blk.sessions) || [], P = ((blk && blk.players) || []).filter(Boolean);
   const today = berlin(now).day;
   const rows = [];
