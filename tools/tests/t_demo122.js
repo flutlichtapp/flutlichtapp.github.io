@@ -51,7 +51,10 @@ srv.listen(0,async()=>{const B='http://localhost:'+srv.address().port;
  const ht=await np.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));
  // 21.11. (Sa): the demo runs on the real date — on some days the player sees
  // "Dein nächster Termin" instead of the week; both are right
- ok(/Finn/.test(ht)&&/Diese Woche|Dein nächster Termin/.test(ht)&&/Letztes Spiel/.test(ht),'Übersicht des Spielers mit letztem Spiel');
+ // 30.11. (Mo): for 26 h after a demo match it has no report yet (the demo
+ // leaves the newest session open on purpose) and the result before it is
+ // older than a week — then he sees the rating of that match instead
+ ok(/Finn/.test(ht)&&/Diese Woche|Dein nächster Termin/.test(ht)&&/Letztes Spiel|Belastung bewerten Spiel/.test(ht),'Übersicht des Spielers mit letztem Spiel (oder dessen Bewertung, am Tag danach)');
  await np.setViewportSize({width:390,height:844});await np.waitForTimeout(300);
  if(out)await np.screenshot({path:out+'/demo_spieler.png'});
  const clicked=await np.evaluate(()=>{const a=[...document.querySelectorAll('#playerModeWrap a,#playerModeWrap button')].find(x=>/Meine Statistik/.test(x.innerText));if(!a)return false;a.click();return true;});

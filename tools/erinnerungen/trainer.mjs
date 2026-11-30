@@ -7,7 +7,7 @@
 // fcf_data/userAutomation/<name>/push (missing = default below). Players never
 // get any of these. Never between 22:30 and 8:00; what falls in that time
 // comes with the first round after 8:00 if it still matters.
-import { SITE, sortKey, metaKey, addDays, ttlToMidnight, sha, inTeam, RPE_DEFAULT_MIN } from './lib.mjs';
+import { SITE, sortKey, metaKey, addDays, ttlToMidnight, sha, inTeam, RPE_DEFAULT_MIN, squadOf } from './lib.mjs';
 
 export const TKINDS = { bday: true, msg: true, att: true, abw: true, rpeask: true, late: false, lineup: false, tech: true };
 export const BDAY_DAY = 8 * 60;      // the day itself, from 8:00
@@ -46,6 +46,11 @@ const until = (s, season, now) => { const sm = startMin(s); return sm == null ? 
 const real = s => s && s.date && (s.type === 'training' || s.type === 'match');
 const what = s => s.type === 'match' ? 'Spiel' + (s.label ? ' gegen ' + s.label : '') : 'Training';
 const names = a => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' und ' + a.at(-1);
+// A match with a published squad (29.11.): who is coming is the squad. Those
+// not picked keep their Zusage (4) until kick-off, so counting answers said
+// "21 dabei" for a squad of 16. In the squad and not cancelled = coming.
+const inSquad = (q, p, v) => q.p.includes(p.name) || v === 1;
+const comes = (q, p, v) => q ? (inSquad(q, p, v) && v !== 0 && v !== 2) : (v === 4 || v === 1);
 const go = (q, b) => SITE + '?go=' + q + (b ? '&gt=' + encodeURIComponent(b.team) + '&gs=' + encodeURIComponent(b.season) : '');
 export function parseBirth(str) {
   const s = String(str || '');
@@ -108,22 +113,22 @@ export function cancellations(b, now, snap) {
     if (!real(s)) return;
     const u = until(s, b.season, now);
     if (u == null || u <= 0 || u > LATE_MIN) return;
-    const key = metaKey(s), prev = snap && snap[key], cur = {}, gone = [];
+    const key = metaKey(s), prev = snap && snap[key], cur = {}, gone = [], q = squadOf(s);
     let there = 0;
     (b.players || []).forEach(p => {
       if (!p || !p.name || !afterJoin(p, s, b.season)) return;
       const v = st(p, si), nk = p.name;
       cur[nk] = v;
-      if (v === 4 || v === 1) there++;
+      if (comes(q, p, v)) there++;
       // a "Kann nicht" excused by the app in time (excOK 'a', 1.2.45) is a cancellation too
       const byApp = v === 2 && Array.isArray(p.excOK) && p.excOK[si] === 'a';
-      if (prev && (v === 0 || byApp) && prev[nk] !== undefined && prev[nk] !== 0 && prev[nk] !== 2) gone.push(p.name);
+      if (prev && (v === 0 || byApp) && prev[nk] !== undefined && prev[nk] !== 0 && prev[nk] !== 2) gone.push(p.name + (q && !q.p.includes(p.name) ? ' (nicht im Kader)' : ''));
     });
     next[key] = cur;
     if (!gone.length) return;
     const when = sortKey(s.date, b.season) === now.day ? 'heute' : 'morgen';
     items.push({ key: key + '-' + now.ts, title: 'Absage: ' + (s.type === 'match' ? 'Spiel' : 'Training') + ' ' + when + ' ' + s.time,
-      body: names(gone) + (gone.length > 1 ? ' haben' : ' hat') + ' abgesagt. Jetzt ' + there + ' dabei.',
+      body: names(gone) + (gone.length > 1 ? ' haben' : ' hat') + ' abgesagt. ' + (q ? 'Kader: ' + there + ' dabei.' : 'Jetzt ' + there + ' dabei.'),
       url: go('sess&gi=' + si, b), ttl: Math.max(600, u * 60) });
   });
   return { items, snap: next };
@@ -150,13 +155,15 @@ export function lineup(b, now) {
     const u = until(s, b.season, now);
     if (u == null || u <= 0 || u > LINEUP_MIN) return;
     let yes = 0, no = 0, open = 0;
+    const q = squadOf(s);
     (b.players || []).forEach(p => {
       if (!p || !afterJoin(p, s, b.season)) return;
       const v = st(p, si);
+      if (q) { if (inSquad(q, p, v)) { if (comes(q, p, v)) yes++; else no++; } return; }
       if (v === 4 || v === 1) yes++; else if (v === 0 || v === 2) no++; else if (!p.trial) open++;
     });
     out.push({ key: metaKey(s), title: what(s) + ' heute ' + s.time,
-      body: yes + ' dabei, ' + no + ' abgesagt, ' + open + ' offen', url: go('sess&gi=' + si, b), ttl: Math.max(600, u * 60) });
+      body: q ? 'Kader: ' + yes + ' dabei' + (no ? ', ' + no + ' abgesagt' : '') : yes + ' dabei, ' + no + ' abgesagt, ' + open + ' offen', url: go('sess&gi=' + si, b), ttl: Math.max(600, u * 60) });
   });
   return out;
 }

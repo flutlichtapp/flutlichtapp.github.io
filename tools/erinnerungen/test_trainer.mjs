@@ -162,6 +162,31 @@ ok(JSON.stringify(kindsOf(null)) === JSON.stringify(TKINDS) && kindsOf({ bday: f
   const c2 = await run(db, at(25, 10, 7));
   ok(T(c2).filter(x => /^lineup/.test(x.p.tag)).map(x => x.p.title).join() === 'Spiel gegen SV Brackel heute 13:00', 'match title');
 }
+// ── a match with a published squad (29.11.): the squad counts, not the answers ──
+{
+  const squad = { p: ['Max Müller', 'Ali Kaya', 'Tom Berg', 'Jonas Weber'], out: ['Luca Rossi', 'Finn Schulz'], meet: '11:45', where: 'Platz', t: at(24, 12, 0), by: 'Artem' };
+  const mk = edit => world(W => { const i = W.sess.findIndex(s => s.date === 'So 25.10'); W.players.forEach((p, k) => { p.s[i] = k < 6 ? 4 : 3; }); W.sess[i].squad = JSON.parse(JSON.stringify(squad)); if (edit) edit(W, i); });
+  const lu = c => T(c).filter(x => /^lineup/.test(x.p.tag)).map(x => x.p.body).join(' | ');
+  let w = mk();
+  ok(lu(await run(w.db, at(25, 10, 7))) === 'Kader: 4 dabei', 'squad of 4, six said yes: ' + lu(await run(mk().db, at(25, 10, 7))));
+  w = mk((W, i) => { W.players[2].s[i] = 0; });
+  ok(lu(await run(w.db, at(25, 10, 7))) === 'Kader: 3 dabei, 1 abgesagt', 'one of the squad cancelled: ' + lu(await run(mk((W, i) => { W.players[2].s[i] = 0; }).db, at(25, 10, 7))));
+  w = mk((W, i) => { W.sess[i].squad.off = 1; });
+  ok(lu(await run(w.db, at(25, 10, 7))) === '6 dabei, 0 abgesagt, 1 offen', 'squad withdrawn: the answers again: ' + lu(await run(mk((W, i) => { W.sess[i].squad.off = 1; }).db, at(25, 10, 7))));
+  // cancellations: the number is the squad's, and who is not in it is said
+  w = mk();
+  const i = w.si('So 25.10');
+  const setSt = async (pi, v) => { await w.db.set(`fcf_data/db/U19__2026__SL__27/players/v/${pi}/s/v/${i}`, v); };
+  const late = c => T(c).filter(x => /^late/.test(x.p.tag)).map(x => x.p.body).join(' | ');
+  let c = await run(w.db, at(24, 14, 7));
+  ok(!late(c), 'squad, first look: only takes note');
+  await setSt(1, 0);                                                         // Ali, in the squad
+  c = await run(w.db, at(24, 14, 22));
+  ok(late(c) === 'Ali Kaya hat abgesagt. Kader: 3 dabei.', 'one of the squad cancels: ' + late(c));
+  await setSt(4, 0);                                                         // Luca, not picked
+  c = await run(w.db, at(24, 14, 37));
+  ok(late(c) === 'Luca Rossi (nicht im Kader) hat abgesagt. Kader: 3 dabei.', 'one who was not picked cancels: ' + late(c));
+}
 // ── Belastung (13.11.): an hour after the end, if fewer than half rated ──
 {
   const R = calls => T(calls).filter(c => /^rpeask-/.test(c.p.tag));
