@@ -2867,8 +2867,15 @@ body.fl-boot #flBoot,body.fl-boot-late #flBoot{visibility:visible;transition-del
    the page; dates, headings, lists and the navigation are not touched. With
    "Keine Verbindung" (no body.fl-boot) they are normal again — the note says
    whose numbers these are. */
-#homeOverlay :is(.hx-att-n b,.hx-lg b,.hx-big b,.hx-big .hx-delta,.hx-day-n,.hx-bar em,.hx-zl-n){transition:opacity .25s ease;}
-body.fl-boot #homeOverlay :is(.hx-att-n b,.hx-lg b,.hx-big b,.hx-big .hx-delta,.hx-day-n,.hx-bar em,.hx-zl-n){opacity:.32;}
+/* 1.2.168: the bars beside the figures (.hx-seg i, .hx-bar i) are the same
+   data and are pale with them. With the server's answer the overview is drawn
+   anew, so a transition never ran and the figures jumped back — now the new
+   elements fade in (body.fl-boot-done for a moment; "from" only, so each ends
+   at its own opacity). */
+body.fl-boot #homeOverlay :is(.hx-att-n b,.hx-lg b,.hx-big b,.hx-big .hx-delta,.hx-day-n,.hx-bar em,.hx-zl-n,.hx-seg i,.hx-bar i){opacity:.42;}
+@keyframes flBootIn{from{opacity:.42;}}
+body.fl-boot-done #homeOverlay :is(.hx-att-n b,.hx-lg b,.hx-big b,.hx-big .hx-delta,.hx-day-n,.hx-bar em,.hx-zl-n,.hx-seg i,.hx-bar i){animation:flBootIn .32s ease-out;}
+@media (prefers-reduced-motion:reduce){body.fl-boot-done #homeOverlay :is(.hx-att-n b,.hx-lg b,.hx-big b,.hx-big .hx-delta,.hx-day-n,.hx-bar em,.hx-zl-n,.hx-seg i,.hx-bar i){animation:none;}}
 #flBoot .t{position:absolute;left:12px;right:12px;bottom:16px;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;box-sizing:border-box;text-align:center;
   padding:8px 16px;border-radius:18px;font-size:.8rem;font-weight:600;line-height:1.25;color:#fff;background:rgba(14,35,80,.95);border:1px solid rgba(255,255,255,.16);box-shadow:0 4px 16px rgba(10,20,50,.24);opacity:0;transition:opacity .25s ease;}
 #flBoot .t b{display:block;font-weight:600;}
@@ -8412,8 +8419,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.167'; // v1.2.167: Start ohne die Linie oben (Artem 30.11.: „а нужна ли полоска в таком случае?“) – die blassen Zahlen der Übersicht sagen es schon; „Aktualisiere …“ weiter erst nach 1,5 s, „Keine Verbindung“ unverändert.
-const APP_VERSION_LABEL='1.2.167';
+const APP_VERSION='1.2.168'; // v1.2.168: Start – die blassen Zahlen der Übersicht kommen weich zurück (0,3 s) statt mit einem Ruck; die Balken daneben (verfügbar, Wochen) sind mit blass; etwas weniger blass (0,42 statt 0,32).
+const APP_VERSION_LABEL='1.2.168';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -10820,7 +10827,19 @@ function stopFbListener(){
 // before his slice has come from the server, he has no copy on the device.
 const BOOT_TEXT_MS=1500;
 const BOOT_WAIT_MS=8000;
-let _bootT0=0,_bootLate=false,_bootIv=null,_bootMute=false;
+let _bootT0=0,_bootLate=false,_bootIv=null,_bootMute=false,_bootDoneT=null;
+// Pale figures on/off. Off after on: for a moment body.fl-boot-done, so that
+// they fade back in instead of jumping (the overview is usually drawn anew in
+// the same step — the animation runs on the new elements).
+function _bootPale(on){
+  const b=document.body,was=b.classList.contains('fl-boot');
+  b.classList.toggle('fl-boot',!!on);
+  if(on){b.classList.remove('fl-boot-done');return;}
+  if(!was)return;
+  b.classList.add('fl-boot-done');
+  clearTimeout(_bootDoneT);
+  _bootDoneT=setTimeout(()=>{try{document.body.classList.remove('fl-boot-done');}catch(e){}},600);
+}
 function _bootWaiting(){
   try{
     if(window.FL_DEMO||!fbRef||_fbInitialLoaded)return false;
@@ -10833,7 +10852,8 @@ function _bootSync(){
   if(!_bootWaiting()){
     _bootT0=0;_bootLate=false;_bootMute=false;
     if(_bootIv){clearInterval(_bootIv);_bootIv=null;}
-    b.classList.remove('fl-boot','fl-boot-slow','fl-boot-late');
+    _bootPale(false);
+    b.classList.remove('fl-boot-slow','fl-boot-late');
     return;
   }
   if(!_bootT0)_bootT0=Date.now();
@@ -10857,7 +10877,7 @@ function _bootSync(){
     const n=document.getElementById('mobNav'),r=n&&n.getBoundingClientRect();
     t.style.bottom=((r&&r.height>0&&r.top>0&&r.top<innerHeight)?Math.round(innerHeight-r.top)+10:16)+'px';
   }catch(e){}
-  b.classList.toggle('fl-boot',!_bootLate);
+  _bootPale(!_bootLate);
   b.classList.toggle('fl-boot-slow',!_bootLate&&Date.now()-_bootT0>=BOOT_TEXT_MS);
   b.classList.toggle('fl-boot-late',_bootLate&&!_bootMute);
   if(!_bootIv)_bootIv=setInterval(_bootSync,250);

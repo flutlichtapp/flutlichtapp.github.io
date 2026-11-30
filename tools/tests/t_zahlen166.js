@@ -7,6 +7,9 @@
 // server's answer, and with „Keine Verbindung“, the figures are normal.
 // Also: in „Nacht“ the labels on the yellow date tile of a match were pale on
 // yellow (hardly readable) — now dark as in the light design.
+// 1.2.168 (Artem: „Оцени, как теперь выглядит“ → «Да»): the figures come back
+// softly (the overview is drawn anew, so they used to jump from pale to dark),
+// the bars beside them are pale too, and pale is 0.42 instead of 0.32.
 // node tools/tests/t_zahlen166.js [index.html]
 const {chromium}=require('playwright');const {NOW,setupTrainer,HTML}=require('./fx.js');
 let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++;};
@@ -18,7 +21,7 @@ const STUB=()=>{
   _fbInitialLoaded=false;fbListening=false;_fbAuthOk=true;
 };
 // The figures that can be old, and what must not be touched
-const FIG=['.hx-att-n b','.hx-lg b','.hx-big b','.hx-day-n','.hx-bar em'];
+const FIG=['.hx-att-n b','.hx-lg b','.hx-big b','.hx-day-n','.hx-bar em','.hx-seg i','.hx-bar i'];
 const REST=['.hx-hello','.hx-dtile b','.hx-hero-tx','.hx-att-n span','.hx-day-d b','.hx-flag-x b','.hx-flag-x span','.hx-card button','.hx-bar span'];
 const LOOK=({FIG,REST})=>{
   const root=document.getElementById('homeOverlay');
@@ -31,7 +34,7 @@ const LOOK=({FIG,REST})=>{
     layer:!!document.querySelector('#flBoot .w'),txt:root.innerText.replace(/\s+/g,' ').slice(0,60)};
 };
 const sync=p=>p.evaluate(()=>{if(typeof _bootSync==='function')_bootSync();});
-const pale=o=>Object.values(o).filter(x=>x.n).every(x=>x.max<=0.4&&x.min>=0.25);
+const pale=o=>Object.values(o).filter(x=>x.n).every(x=>x.max<=0.5&&x.min>=0.35);
 const full=o=>Object.values(o).filter(x=>x.n).every(x=>x.min===1);
 const some=o=>Object.entries(o).filter(([k,x])=>!x.n).map(([k])=>k);
 (async()=>{const b=await chromium.launch();
@@ -60,10 +63,18 @@ const some=o=>Object.entries(o).filter(([k,x])=>!x.n).map(([k])=>k);
 
     // the first snapshot through the real listener: the overview is drawn anew
     const d=await p.evaluate(()=>{startFbListener();let e='';try{window._cb({val:()=>fbEncode(G)});}catch(x){e=String(x&&x.message);}return {e,init:_fbInitialLoaded};});
-    await p.evaluate(()=>{document.getElementById('homeOverlay').style.display='';hxRender();});
+    // the overview is drawn anew: the new figures fade in, they do not jump
+    const back=await p.evaluate(()=>{document.getElementById('homeOverlay').style.display='';hxRender();
+      const e=document.querySelector('#homeOverlay .hx-att-n b'),g=document.querySelector('#homeOverlay .hx-seg i'),h=document.querySelector('#homeOverlay .hx-hello');
+      return {done:document.body.classList.contains('fl-boot-done'),wait:document.body.classList.contains('fl-boot'),
+        an:getComputedStyle(e).animationName,dur:getComputedStyle(e).animationDuration,bar:g?getComputedStyle(g).animationName:'',other:getComputedStyle(h).animationName,o:+getComputedStyle(e).opacity};});
+    ok(back.done&&!back.wait&&back.an==='flBootIn'&&back.bar==='flBootIn'&&parseFloat(back.dur)>=0.2&&parseFloat(back.dur)<=0.5,T+'die Zahlen und Balken kommen weich zurück ('+back.an+' '+back.dur+')');
+    ok(back.o<1&&back.other==='none',T+'im ersten Moment noch blass ('+back.o+'), sonst bewegt sich nichts');
     await p.waitForTimeout(450);
     s=await p.evaluate(LOOK,{FIG,REST});
-    ok(!d.e&&d.init&&!/fl-boot/.test(s.cls)&&full(s.fig)&&full(s.rest),T+'mit der Antwort des Servers sind die Zahlen normal '+d.e);
+    ok(!d.e&&d.init&&!/fl-boot( |$)/.test(s.cls)&&full(s.fig)&&full(s.rest),T+'mit der Antwort des Servers sind die Zahlen normal '+d.e);
+    await p.clock.fastForward(700);
+    ok(!(await p.evaluate(()=>document.body.classList.contains('fl-boot-done'))),T+'danach ist nichts mehr gesetzt');
 
     // no answer: the figures are normal, the note says whose they are
     await p.evaluate(()=>{_fbInitialLoaded=false;});await sync(p);await p.waitForTimeout(450);
@@ -71,7 +82,7 @@ const some=o=>Object.entries(o).filter(([k,x])=>!x.n).map(([k])=>k);
     ok(pale(s.fig),T+'(wartet wieder: blass)');
     await p.clock.fastForward(8500);await p.waitForTimeout(450);
     s=await p.evaluate(LOOK,{FIG,REST});
-    ok(/fl-boot-late/.test(s.cls)&&!/fl-boot( |$)/.test(s.cls)&&full(s.fig)&&full(s.rest),T+'„Keine Verbindung“: Zahlen normal ('+s.cls+')');
+    ok(/fl-boot-late/.test(s.cls)&&!/fl-boot( |$)/.test(s.cls)&&full(s.fig)&&full(s.rest),T+'„Keine Verbindung“: Zahlen normal ('+s.cls.replace(/fl-boot-done ?/,'').trim()+')');
     await p.evaluate(()=>{_fbInitialLoaded=true;});await sync(p);
     ok(!errs.length,T+'keine Fehler '+errs.join(' | '));
     await c.close();
