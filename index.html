@@ -1745,13 +1745,6 @@ select.slp-fmt-btn option:checked{background:var(--bm);color:#fff;}
   /* Stack: pitch, then panel */
   .lp-body,.slp-body{flex-direction:column;}
   .lp-pitch-col,.slp-pitch-col{flex:0 0 auto;padding:6px 6px 4px;}
-  /* Portrait pitch (viewBox 340x525): drive it by HEIGHT so the aspect ratio
-     is kept and the panel below always has room. */
-  .lp-pitch-svg,.slp-pitch-svg{height:44vh !important;max-height:44vh !important;
-    width:auto !important;max-width:100% !important;}
-  @supports (height:100dvh){
-    .lp-pitch-svg,.slp-pitch-svg{height:44dvh !important;max-height:44dvh !important;}
-  }
   /* The desktop sidebar partitions its height internally: the kader list is
      the flexible part, subs/clear/stats are fixed blocks below it. In the
      ~35vh the panel gets on a phone those fixed blocks land below the fold
@@ -1855,7 +1848,6 @@ select.slp-fmt-btn option:checked{background:var(--bm);color:#fff;}
   /* Lineup planner — adapt overlay padding */
   .lp-overlay,.slp-overlay{padding:8px !important;}
     .lp-pitch-col,.slp-pitch-col{padding:8px 4px !important;width:100% !important;flex:0 1 auto !important;}
-  .lp-pitch-svg,.slp-pitch-svg{max-height:50vh !important;width:100% !important;height:auto !important;}
   #lp-subs-col,.lp-subs-col,.slp-subs-col{
     flex:0 0 auto !important;width:100% !important;max-width:100% !important;
     border-left:none !important;border-top:1px solid rgba(255,255,255,.15);
@@ -8419,8 +8411,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.170'; // v1.2.170: Einsatz (▲/▼) nur noch, wenn er in den Einstellungen der Mannschaft eingeschaltet ist (Voreinstellung aus; Eingetragenes bleibt gespeichert). Spieler des Spiels: wer laut Spielbericht nicht auf dem Platz war, steht nicht zur Wahl, Stimmen für ihn zählen nicht.
-const APP_VERSION_LABEL='1.2.170';
+const APP_VERSION='1.2.171'; // v1.2.171: Aufräumen ohne sichtbare Änderung – Reste des alten Bearbeiten-Modus der Aufstellung und des Saisonkaders (seit 1.2.153 ohne Knopf), slpMovePrio, alte Höhenregeln des Felds auf dem Telefon (seit 1.2.145 überdeckt).
+const APP_VERSION_LABEL='1.2.171';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -40955,7 +40947,6 @@ function openLineupPlanner(sessIdx){
   const el=document.getElementById('moLineup');
   if(!el)return;
   lpState.openSlot=null;lpState.selectedSlot=null;lpState.selectedBench=null;
-  lpState.editing=false;
   _lvView=null;_lvMarkCache=null;el.classList.remove('lp-ro');
   lpState.sessIdx=(sessIdx!==undefined&&sessIdx!==null)?sessIdx:null;
   // Track session identity so lpSave can detect drift if another trainer
@@ -41307,7 +41298,6 @@ function lvView(k){
   const v=_lvVars(_lvMl())[k];if(!v)return;
   if(typeof _lpDragCleanup==='function')_lpDragCleanup();
   lpClosePopup();
-  lpState.editing=false;
   if(!_lvView)_lvView={k,mine:_lvOf(lpState)};else _lvView.k=k;
   _lvView.at=v.savedAt||0;
   _lvLoad(v);
@@ -41737,7 +41727,6 @@ function lpClickSlot(e,slotId){
   if(_fmtClickBlocked())return;   // the circle was just moved
   if(_lpViewerMode){_lpViewerTap(lpState.slots[slotId]);return;}
   if(_lvView||_lpViewerMode){_lvRO();return;}
-  if(lpState.editing)return; // edit mode: clicks don't open popup
   const popup=document.getElementById('lp-popup');
   if(!popup)return;
 
@@ -41822,11 +41811,6 @@ function _lpSetSlotPlayer(slotId,pid){
 
 function lpPointerDown(e,slotId){
   if(_lvView||_lpViewerMode)return;   // the click says why
-  // Formation edit mode → drag slot, not player
-  if(lpState.editing){
-    fmtDragStart(e,'lp',slotId);
-    return;
-  }
   const p=_lpGetSlotPlayer(slotId);
   // 1.2.153: an empty position moves when dragged; "Position verschieben" makes the next drag move this circle
   const _once=_fmtOnce&&_fmtOnce.pl==='lp'&&_fmtOnce.slotId===slotId;
@@ -42813,7 +42797,6 @@ function openSeasonLineup(){
     slpState.customSlots=null;
   }
   // Reset edit mode
-  slpState.editing=false;
   const el=document.getElementById('moSeasonLineup');
   if(!el)return;
   el.classList.add('open');
@@ -43110,7 +43093,7 @@ function slpRender(){
       overflowHtml=`<text x="0" y="${yPos}" text-anchor="middle" font-family="'Barlow',sans-serif" font-size="10" font-weight="700" fill="rgba(255,255,255,.85)">+${overflowCount} weitere</text>`;
     }
 
-    return `<g class="slp-slot-g slp-slot-group" data-slot-id="${slot.id}" onclick="slpClickSlot(event,'${slot.id}')" onpointerdown="_fmtArm(event,'slp','${slot.id}',_fmtOnce&&_fmtOnce.pl==='slp'&&_fmtOnce.slotId==='${slot.id}')" oncontextmenu="fmtContextMenu(event,'slp','${slot.id}')" transform="translate(${_pitchXY(slot).x},${_pitchXY(slot).y})" style="cursor:${slpState.editing?'move':'pointer'};" ${gFilter}>
+    return `<g class="slp-slot-g slp-slot-group" data-slot-id="${slot.id}" onclick="slpClickSlot(event,'${slot.id}')" onpointerdown="_fmtArm(event,'slp','${slot.id}',_fmtOnce&&_fmtOnce.pl==='slp'&&_fmtOnce.slotId==='${slot.id}')" oncontextmenu="fmtContextMenu(event,'slp','${slot.id}')" transform="translate(${_pitchXY(slot).x},${_pitchXY(slot).y})" style="cursor:pointer;" ${gFilter}>
       <circle r="${isSel?R+2:R}" style="fill:${fillColor};stroke:${ringColor};stroke-width:${isSel?'2.5':'1.8'};" ${dashArr}/>
       ${_hxs?`<text class="slp-pos" y="4" text-anchor="middle" fill="${count>0?'#F2C230':'#fff'}">${slot.lbl}</text>`
         :`<text y="3" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="11" fill="${count>0?'#fff':'rgba(255,255,255,.85)'}" letter-spacing="1">${slot.lbl}</text>`}
@@ -43143,32 +43126,6 @@ function slpRender(){
 // ── FORMATION EDIT MODE ─────────────────────────────────────
 let _fmtDrag=null; // {planner:'lp'|'slp', slotId, startX, startY, slotEl}
 
-function slpToggleEdit(){
-  slpState.editing=!slpState.editing;
-  slpClosePopup();
-  renderFmtBtns('slp-fmt-btns',slpState.formation,'slpSetFormation');
-  slpRender();
-}
-function lpToggleEdit(){
-  if(_lvView||_lpViewerMode){_lvRO();return;}
-  lpState.editing=!lpState.editing;
-  lpClosePopup&&lpClosePopup();
-  renderFmtBtns('lp-fmt-btns',lpState.formation,'lpSetFormation');
-  lpRender();
-}
-function fmtDragStart(e,planner,slotId){
-  if(planner==='slp'&&!slpState.editing)return;
-  if(planner==='lp'&&!lpState.editing)return;
-  e.preventDefault();e.stopPropagation();
-  const svgId=planner==='slp'?'slp-pitch':'lp-pitch';
-  const svg=document.getElementById(svgId);
-  if(!svg)return;
-  const rect=svg.getBoundingClientRect();
-  const vb=svg.viewBox.baseVal;
-  _fmtDrag={planner,slotId,svg,rect,vb};
-  document.addEventListener('pointermove',fmtDragMove);
-  document.addEventListener('pointerup',fmtDragEnd,{once:true});
-}
 function fmtDragMove(e){
   if(!_fmtDrag)return;
   const {planner,slotId,rect,vb,svg}=_fmtDrag;
@@ -43373,7 +43330,6 @@ function fmtSetPos(planner,slotId,newPos){
 function slpClickSlot(e,slotId){
   e.stopPropagation();
   if(_fmtClickBlocked())return;   // the circle was just moved
-  if(slpState.editing)return; // edit mode: clicks don't open popup
   if(slpState.openSlot===slotId){slpClosePopup();return;}
   if(typeof _navArm==='function')_navArm(); // inside the tap → back closes the picker first
   slpState.openSlot=slotId;
@@ -43578,7 +43534,6 @@ let _slpDrag=null; // {pi, p, preview, startX, startY, currentTarget}
 function slpDragStart(ev,pi){
   if(!canEdit())return;
   // Don't start drag in edit mode (formation editing already uses pointer events)
-  if(slpState.editing)return;
   ev.preventDefault();ev.stopPropagation();
   const D=cd();
   const p=D&&D.players&&D.players[pi];
@@ -43676,15 +43631,6 @@ function slpRemoveFromSlot(slotId,idx){
     if(!slpState.slots[slotId].length)delete slpState.slots[slotId];
     slpRender();slpRenderPopup(slotId);
   }
-}
-
-function slpMovePrio(slotId,idx,dir){
-  const arr=slpState.slots[slotId];
-  if(!arr)return;
-  const ni=idx+dir;
-  if(ni<0||ni>=arr.length)return;
-  [arr[idx],arr[ni]]=[arr[ni],arr[idx]];
-  slpRender();slpRenderPopup(slotId);
 }
 
 function slpClosePopup(){
