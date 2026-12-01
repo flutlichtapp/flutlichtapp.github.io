@@ -188,6 +188,8 @@ ok(JSON.stringify(mv['k1025-1300m']) === '["Tom Berg"]' && JSON.stringify(mv['k1
 r = await inbox({ db, apply, ts: Date.UTC(2026, 9, 27, 8, 15) });
 ok(r.winners === 0, 'not written twice');
 ok(JSON.stringify(winners({ A: 2, B: 2 })) === '["A","B"]' && winners({ A: 2 }).length === 0 && winners({ A: 2, B: 2, C: 2 }).length === 0, 'winner rule as in the app');
+ok(JSON.stringify(winners({ A: 3, B: 2, C: 2 }, new Set(['A']))) === '["B","C"]' && JSON.stringify(winners({ A: 3, B: 2 }, new Set(['B']))) === '["A"]' && winners({ A: 3, B: 1 }, new Set(['A'])).length === 0,
+  'votes for who was never on the pitch do not count (1.2.170)');
 
 console.log(fails ? fails + ' FAILED' : 'all passed', `(${n - fails}/${n})`);
 process.exit(fails ? 1 : 0);

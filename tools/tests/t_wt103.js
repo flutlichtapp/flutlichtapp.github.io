@@ -82,6 +82,7 @@ const txt=(d,sel)=>d.evaluate(s=>{const e=document.querySelector(s);return e?e.i
  m=await map();
  ok(m[20261019]==='Breite*'&&m[20261026]==='Tiefe'&&m[20261102]==='Breite*','second anchor 19.10: '+JSON.stringify(m));
  const st=await d.evaluate(()=>{const D=cd();const a=D.sessions.findIndex(s=>s.date==='So 25.10'),b2=D.sessions.findIndex(s=>s.date==='So 01.11');
+   G.db['U19__rules']=Object.assign(G.db['U19__rules']||{},{perf:true});   // Einsatz switched on (1.2.170)
    D.players.forEach((p,i)=>{p.perf=p.perf||[];p.perf[a]=1+(i%2);p.perf[b2]=2+(i%2);});
    const card=dbRenderTopicCard({team:'U19',season:'2026/27',block:D,sessions:D.sessions,players:D.players});
    const ser=computeTopicSeries(findPlayerOccurrences(D.players[0].name,D.players[0].birthdate||''));

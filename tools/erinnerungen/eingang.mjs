@@ -15,7 +15,7 @@
 //
 // db: {get, update(map), claim(path, t, now) → bool, inc(n) → increment value}
 import fs from 'node:fs';
-import { decode, pathKey, sha, sortKey, berlin, addDays, metaKey } from './lib.mjs';
+import { decode, pathKey, sha, sortKey, berlin, addDays, metaKey, notUsed } from './lib.mjs';
 
 export const MVP_MIN_VOTES = 3;      // as in the app
 export const MVP_SHOW_DAYS = 7;
@@ -30,9 +30,11 @@ export function loadApply(file) {
 const dk = k => k.replace(/__SL__/g, '/').replace(/__DOT__/g, '.').replace(/__HASH__/g, '#').replace(/__LB__/g, '[').replace(/__RB__/g, ']');
 const ARR = ['s', 'ay', 'excOK', 'physio', 'preconfReason', 'rpe', 'rpeMin'];
 
-// Winners of a closed vote: as mvpResult in the app
-export function winners(c) {
-  const rows = Object.entries(c || {}).map(([n, v]) => ({ n, v: +v || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+// Winners of a closed vote: as mvpResult in the app. off: names of those who
+// were never on the pitch by the match report — votes for them do not count
+// (app 1.2.170, Artem 01.12.)
+export function winners(c, off) {
+  const rows = Object.entries(c || {}).map(([n, v]) => ({ n, v: +v || 0 })).filter(x => x.v > 0 && !(off && off.has(x.n))).sort((a, b) => b.v - a.v);
   const total = rows.reduce((a, b) => a + b.v, 0);
   if (total < MVP_MIN_VOTES || rows[0].v < 2) return [];
   const top = rows.filter(x => x.v === rows[0].v).map(x => x.n);
@@ -181,7 +183,9 @@ export async function inbox({ db, apply, ts = Date.now(), dry = false, log = () 
       if (!s || s.type !== 'match' || !s.mvp || !s.mvp.c) return;
       const end = addDays(sortKey(s.date, B.season), 1);
       if (today <= end || today > addDays(end, MVP_SHOW_DAYS + 1)) return;
-      const win = winners(s.mvp.c), k = metaKey(s);
+      const si = B.blk.sessions.indexOf(s);
+      const off = new Set((B.blk.players || []).filter(p => p && p.name && notUsed(s, p, si)).map(p => p.name));
+      const win = winners(s.mvp.c, off), k = metaKey(s);
       if (k && win.length) want[k] = win;
     });
     if (!Object.keys(want).length) continue;

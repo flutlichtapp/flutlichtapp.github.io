@@ -2,6 +2,8 @@
 // Vorschlag (Training zuerst, dann ▲ und Spieler des Spiels), Wahl/Zurücknehmen,
 // „Im Blick“, was im Teil der Mannschaft steht (keine Zahlen, Foto nur mit
 // Einwilligung), Übersicht und Karte der Spieler, Nur-Lesen ohne Knopf.
+// Seit 1.2.170 ist Einsatz (▲/▼) nur mit dem Schalter „Einsatz bewerten“ an —
+// october() schaltet ihn ein, damit die ▲-Hinweise geprüft werden.
 const {chromium}=require('playwright');const {NOW,setupTrainer,HTML}=require('./fx.js');
 const out=process.argv[3]||'';let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++;};
 const txt=(d,sel)=>d.evaluate(s=>{const e=document.querySelector(s);return e?e.innerText.replace(/\s+/g,' ').trim():'';},sel);
@@ -10,6 +12,7 @@ const IMG=()=>{const c=document.createElement('canvas');c.width=c.height=120;con
 // (▲ 1, Spieler des Spiels 1×) and Tom Berg (▲ 1, ▼ 1); Jonas Kraus misses four.
 function october(){
   const D=cd(),S=D.sessions;
+  G.db['U19__rules']=Object.assign(G.db['U19__rules']||{},{perf:true});
   const oct=S.map((s,si)=>({s,si})).filter(x=>/\.10$/.test(x.s.date));
   const tr=oct.filter(x=>x.s.type==='training').map(x=>x.si),ma=oct.filter(x=>x.s.type==='match').map(x=>x.si);
   D.players.forEach((p,pi)=>{

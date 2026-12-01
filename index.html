@@ -8419,8 +8419,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.169'; // v1.2.169: Belastung nach einem Spiel – wer laut Spielbericht nicht auf dem Platz war (nicht in der Startelf, nicht eingewechselt, oder 0 Minuten eingetragen), wird nicht gefragt und zählt nicht bei „r von n bewertet“; Trainer sehen „Nicht eingesetzt“; er kann trotzdem den Spieler des Spiels wählen, und auf „Meine Karte“ zählt das Spiel nicht gegen ihn. Ohne Spielbericht wie bisher alle aus dem Kader.
-const APP_VERSION_LABEL='1.2.169';
+const APP_VERSION='1.2.170'; // v1.2.170: Einsatz (▲/▼) nur noch, wenn er in den Einstellungen der Mannschaft eingeschaltet ist (Voreinstellung aus; Eingetragenes bleibt gespeichert). Spieler des Spiels: wer laut Spielbericht nicht auf dem Platz war, steht nicht zur Wahl, Stimmen für ihn zählen nicht.
+const APP_VERSION_LABEL='1.2.170';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -14674,6 +14674,7 @@ function setSessPlayerStatus(pi,si,val){
 const PERF_LABEL={1:'Stark',2:'Normal',3:'Schwach'};
 const PERF_ICON={1:'🟢',2:'🔵',3:'🟠'};
 function getPerf(pi,si){
+  if(!perfOn())return null;                      // Einsatz switched off (1.2.170)
   const D=cd();const p=D&&D.players&&D.players[pi];
   if(!p||!Array.isArray(p.perf))return null;
   const v=p.perf[si];
@@ -14682,6 +14683,7 @@ function getPerf(pi,si){
 // Grading is offered for both trainings AND matches, as long as the session
 // has already taken place (or started today) — see _isSessRollCallTime.
 function canGradeSession(si){
+  if(!perfOn())return false;                     // Einsatz switched off (1.2.170)
   const D=cd();const s=D&&D.sessions&&D.sessions[si];
   if(!s)return false;
   return typeof _isSessRollCallTime==='function'?_isSessRollCallTime(si):false;
@@ -19090,6 +19092,30 @@ function astSet(on){
   if(typeof showSaveFlash==='function')showSaveFlash('\u2713 Gespeichert');
   cardRulesRender();
 }
+// G.db[team+'__rules'].perf === true → Einsatz (▲ stark / ▼ schwach) is
+// recorded and shown (1.2.170). Off by default: in the U19 it was the head
+// coach's idea and has not been used since he left (Artem 01.12.: „идея оценок
+// была томаса, и после его ухода мы за них забыли“ — August 10 sessions,
+// November 0). Off hides it in "Anwesenheit erfassen", the session panel, the
+// profile, the statistics, "Wer braucht Aufmerksamkeit?", the weekly report,
+// Spieler des Monats and the planner's groups; grades already given stay in
+// the data and come back when it is switched on. Players never see Einsatz.
+function perfOn(team){
+  const r=(G&&G.db&&G.db[(team||UI.currentTeam)+'__rules'])||{};
+  return r.perf===true;
+}
+function perfSet(on){
+  if(!_teamSetGuard())return;
+  const t=UI.currentTeam;
+  snap();
+  if(!G.db[t+'__rules']||typeof G.db[t+'__rules']!=='object')G.db[t+'__rules']={};
+  if(on)G.db[t+'__rules'].perf=true;else delete G.db[t+'__rules'].perf;
+  saveG();
+  logAudit('Einsatz bewerten',t,on?'an':'aus');
+  if(typeof showSaveFlash==='function')showSaveFlash('\u2713 Gespeichert');
+  cardRulesRender();
+  try{if(typeof render==='function')render();}catch(e){}
+}
 // ── Einstellungen → Mannschaft: Karten und Sperren ──
 function cardRulesRender(){
   const box=document.getElementById('cardBox');if(!box)return;
@@ -19106,7 +19132,10 @@ function cardRulesRender(){
       <div class="setting-control">${sel('r',[[7,'1 Woche'],[14,'2 Wochen'],[21,'3 Wochen'],[28,'4 Wochen']])}</div></div>
     <div class="setting-label ay-h ast-h">⚽ Spielbericht</div>
     <div class="setting-row"><div><div class="setting-label"><label for="ast-on">Vorlagen erfassen</label></div><div class="setting-sub">${astOn(t)?'Vorlagen stehen im Spielbericht, in der Statistik und bei den Spielern.':'Aus: keine Vorlagen im Spielbericht, in der Statistik und bei den Spielern. Schon eingetragene bleiben gespeichert.'}</div></div>
-      <div class="setting-control"><label class="setting-switch"><input type="checkbox" id="ast-on" ${astOn(t)?'checked':''} onchange="astSet(this.checked)"><span class="setting-slider"></span></label></div></div>`;
+      <div class="setting-control"><label class="setting-switch"><input type="checkbox" id="ast-on" ${astOn(t)?'checked':''} onchange="astSet(this.checked)"><span class="setting-slider"></span></label></div></div>
+    <div class="setting-label ay-h ast-h">\u2b50 Training</div>
+    <div class="setting-row"><div><div class="setting-label"><label for="perf-on">Einsatz bewerten</label></div><div class="setting-sub">${perfOn(t)?'\u25b2 stark / \u25bc schwach in \u201eAnwesenheit erfassen\u201c, im Profil, in der Statistik und im Trainingsplaner. Die Spieler sehen es nie.':'Aus: kein Einsatz in \u201eAnwesenheit erfassen\u201c, im Profil, in der Statistik und im Trainingsplaner. Schon eingetragene Bewertungen bleiben gespeichert und sind beim Einschalten wieder da.'}</div></div>
+      <div class="setting-control"><label class="setting-switch"><input type="checkbox" id="perf-on" ${perfOn(t)?'checked':''} onchange="perfSet(this.checked)"><span class="setting-slider"></span></label></div></div>`;
 }
 function cardRuleSet(k,val){
   if(!_teamSetGuard())return;
@@ -21129,6 +21158,9 @@ function mvpVoted(p,s){
 // Who may be voted for: was at the match by the list or by his own answers
 function mvpEligible(p,s,si,season){
   if(!p||!p.name)return false;
+  // Never on the pitch by the match report: not to be chosen (1.2.170). Known
+  // once the report exists; until then everybody of the squad, as before.
+  if(typeof _rpeNotUsed==='function'&&_rpeNotUsed(s,p,si))return false;
   if(typeof _sessAfterJoin==='function'&&!_sessAfterJoin(p,s,season))return false;
   const st=(p.s&&si<p.s.length)?p.s[si]:3;
   if(st===0||st===2)return false;
@@ -21144,10 +21176,22 @@ function mvpCanVote(p,s,si,season){
   return mvpIsOpen(s,season)&&((Array.isArray(p.rpe)&&typeof p.rpe[si]==='number')||(_rpeNotAsked(s,p,si)&&mvpEligible(p,s,si,season)))&&!mvpVoted(p,s);
 }
 // Winner(s) once closed: null while open, with too few votes, or without votes
+// The names of those who were never on the pitch in this match (1.2.170):
+// votes for them — given before the report was filled in — do not count.
+// Only where the trainers' data is at hand; a player's copy has no report.
+function _mvpOffPitch(s){
+  try{
+    const D=cd();if(!D||!Array.isArray(D.players)||!Array.isArray(D.sessions))return null;
+    const si=D.sessions.indexOf(s);if(si<0)return null;
+    const out=new Set();D.players.forEach(p=>{if(p&&p.name&&_rpeNotUsed(s,p,si))out.add(p.name);});
+    return out.size?out:null;
+  }catch(e){return null;}
+}
 function mvpResult(s){
   const w=_mvpSpan(s);if(!w||Date.now()<=w.end)return null;
   const c=(s.mvp&&s.mvp.c&&typeof s.mvp.c==='object')?s.mvp.c:{};
-  const rows=Object.entries(c).map(([n,v])=>({n,v:+v||0})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  const off=_mvpOffPitch(s);
+  const rows=Object.entries(c).map(([n,v])=>({n,v:+v||0})).filter(x=>x.v>0&&!(off&&off.has(x.n))).sort((a,b)=>b.v-a.v);
   const total=rows.reduce((a,b)=>a+b.v,0);
   if(total<MVP_MIN_VOTES||rows[0].v<2)return {total,rows,winners:[]};
   // A tie at the top shares the title — two at most. Three or more level
@@ -25162,7 +25206,7 @@ function dbRenderWeekReportSection(data){
     html+='<div class="wr2-scorers">'+(sc.length?sc.map(x=>
       `<span class="wr2-sc" ${open(x.pi)}>${esc(nm(x.p))}${x.g?' ⚽'+(x.g>1?'×'+x.g:''):''}${x.a?' 🎯'+(x.a>1?'×'+x.a:''):''}</span>`).join('')
       :'<span class="wr2-muted">'+(astOn()?'Keine Tore/Vorlagen eingetragen':'Keine Tore eingetragen')+'</span>')+'</div>';
-    if(graded)html+=`<div class="wr2-perf"><span>🟢 ${perf[1]}</span><span>🔵 ${perf[2]}</span><span>🟠 ${perf[3]}</span><span class="wr2-muted">${graded} bewertet</span></div>`;
+    if(graded&&perfOn())html+=`<div class="wr2-perf"><span>🟢 ${perf[1]}</span><span>🔵 ${perf[2]}</span><span>🟠 ${perf[3]}</span><span class="wr2-muted">${graded} bewertet</span></div>`;
     {const r=(typeof mvpResult==='function')?mvpResult(s):null;
      if(r&&r.winners.length){const nmx=n=>{const q=players.find(x=>x&&x.name===n);return q?nm(q):n;};
        html+=`<div class="wr2-mvp">🏆 Spieler des Spiels: <b>${r.winners.map(n=>esc(nmx(n))).join(' & ')}</b> <span class="wr2-muted">${r.rows[0].v} von ${r.total} Stimmen</span></div>`;}}
@@ -25224,6 +25268,7 @@ function _dbCopyFallback(txt,cb){
 // average Leistungsnote per match, overall Ø, and an expandable per-player
 // ranking (the comparison payoff of the shared topic model).
 function dbRenderTopicCard(data){
+  if(!perfOn())return '';
   const {sessions,players,season}=data;
   const topics={};
   const _blk=data.block||{sessions},_tm=data.team||UI.currentTeam;
@@ -25368,7 +25413,7 @@ function _attCompute(D,season){
     // 4. Einsatz: weak twice or more in the four weeks
     let weak=0;
     seq.forEach(x=>{if(x.k>=wk&&x.v===1&&Array.isArray(p.perf)&&p.perf[x.si]===3)weak++;});
-    if(weak>=2)why.push({l:2,k:'perf',t:weak+'× schwacher Einsatz in den letzten 4 Wochen'});
+    if(weak>=2&&perfOn())why.push({l:2,k:'perf',t:weak+'× schwacher Einsatz in den letzten 4 Wochen'});
     // 5. Spielzeit: the same rule as Im Blick
     const r=pt&&pt.rows.find(x=>x.pi===pi);
     if(r&&r.low&&r.last[2]&&r.last[2].k>=pk)why.push({l:2,k:'play',t:'In den letzten 3 Spielen, für die er da war, zusammen '+r.lm+' von '+r.lp+' Min. gespielt'});
@@ -25821,6 +25866,7 @@ function dbExportPng(){
 // evalTopic where the player has a Leistungsnote. Grouped by topic string.
 function computeTopicSeries(occurrences){
   const byTopic={};
+  if(!perfOn())return byTopic;
   occurrences.forEach(occ=>{
     const ss=occ.block.sessions||[];
     const p=occ.p;
@@ -25863,6 +25909,7 @@ function _topicTrend(series){
 }
 function computePerfSeries(occurrences){
   const out=[];
+  if(!perfOn())return out;
   occurrences.forEach(occ=>{
     const ss=occ.block.sessions||[];
     const p=occ.p;
@@ -33212,7 +33259,7 @@ function _statsPlayerTable(D,opts){
   return `${opts.noHead?'':`    <div class="sec" style="margin-top:12px;margin-bottom:8px;">🏆 Alle Spieler</div>
 `}    <div style="${wrap}">
     <table class="full-table"><thead><tr>
-      ${th('nr','#')}${th('name','Spieler')}${th('pos','Pos.')}${th('tPct','Training')}${mS?th('mPct','Spiele'):''}${hasL?th('stSort','Startelf'):''}${hasS?th('subN','Eingew.'):''}${hasMin?th('minT','Min.'):''}${hasG?th('gSort',astOn()?'Tore · Vorl.':'Tore'):''}${hasC?th('cSort','Karten'):''}${hasM?`<th onclick="sortStats('mvp')" title="Spieler des Spiels">🏅 ${sa('mvp')}</th>`:''}${th('perfAvgSort','⭐ Einsatz')}
+      ${th('nr','#')}${th('name','Spieler')}${th('pos','Pos.')}${th('tPct','Training')}${mS?th('mPct','Spiele'):''}${hasL?th('stSort','Startelf'):''}${hasS?th('subN','Eingew.'):''}${hasMin?th('minT','Min.'):''}${hasG?th('gSort',astOn()?'Tore · Vorl.':'Tore'):''}${hasC?th('cSort','Karten'):''}${hasM?`<th onclick="sortStats('mvp')" title="Spieler des Spiels">🏅 ${sa('mvp')}</th>`:''}${perfOn()?th('perfAvgSort','⭐ Einsatz'):''}
     </tr></thead><tbody>
     ${_rowsAll.map((r,ix)=>{const bc=pctColor(r.tPct);
       const _g=_grp(r),_hd=(_g&&(ix===0||_grp(_rowsAll[ix-1])!==_g))?_gHead(_g):'';
@@ -33231,7 +33278,7 @@ function _statsPlayerTable(D,opts){
         :`<td class="st-gv" title="${r.goals} ${r.goals===1?'Tor':'Tore'}">${r.goals?`<b>${r.goals}</b>`:'–'}</td>`):''}
       ${hasC?`<td class="st-cards" title="${r.cy} Gelb, ${r.cgr} Gelb-Rot, ${r.cr} Rot">${r.cSort?[['y',r.cy],['gr',r.cgr],['r',r.cr]].filter(x=>x[1]).map(x=>_cardIc(x[0])+(x[1]>1?'<b>'+x[1]+'</b>':'')).join(' '):'–'}</td>`:''}
       ${hasM?`<td title="${r.mvp}× Spieler des Spiels">${r.mvp||'–'}</td>`:''}
-      <td style="font-weight:700;color:${perfColor};" title="${r.perfCount} bewertete Termine">${r.perfAvg!=null?r.perfAvg.toFixed(1).replace('.',','):'–'}</td>
+      ${perfOn()?`<td style="font-weight:700;color:${perfColor};" title="${r.perfCount} bewertete Termine">${r.perfAvg!=null?r.perfAvg.toFixed(1).replace('.',','):'–'}</td>`:''}
     </tr>`;}).join('')}${(_gN&&!window._statsFormer)?_gHead(2):''}
     </tbody></table></div>`;
 }
@@ -36839,7 +36886,7 @@ function _somCands(D,season,ym){
     let t=0,ta=0,sa=0,up=0,dn=0,cnt=0;
     SI.forEach(si=>{
       const s=D.sessions[si];if(!_sessCounts(p,s,season))return;cnt++;
-      const v=Array.isArray(p.s)?p.s[si]:null,pf=Array.isArray(p.perf)?p.perf[si]:null;
+      const v=Array.isArray(p.s)?p.s[si]:null,pf=(perfOn()&&Array.isArray(p.perf))?p.perf[si]:null;
       if(s.type==='match'){if(v===1)sa++;}
       else if(v===1||v===0||v===2){t++;if(v===1)ta++;}
       if(pf===1)up++;else if(pf===3)dn++;
@@ -39975,7 +40022,7 @@ function _tplDistribute(g){
   let field=R.yes.slice();const gk=[];
   if(g.gk)field=field.filter(x=>{if(x.line===0){gk.push(x);return false;}return true;});
   for(let i=field.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[field[i],field[j]]=[field[j],field[i]];}
-  if(g.perf)field.sort((a,b)=>a.perf-b.perf);     // strongest first, so they spread out
+  if(g.perf&&perfOn())field.sort((a,b)=>a.perf-b.perf);     // strongest first, so they spread out
   if(g.bal)field.sort((a,b)=>a.line-b.line);      // line by line (stable: keeps the order above)
   const groups=Array.from({length:g.n},()=>[]);
   const base=g.keep?_tplGrpPrev(g):null,bm=base?_tplGrpMap(base):null;
@@ -40154,7 +40201,7 @@ function _tplRenderGrp(){
         <div class="tpl-gstep"><button type="button" aria-label="Eine Gruppe weniger" onclick="tplGrpN(-1)"${g.n<=2?' disabled':''}>−</button><span aria-live="polite">${g.n}</span><button type="button" aria-label="Eine Gruppe mehr" onclick="tplGrpN(1)"${g.n>=TPL_GRP.length?' disabled':''}>+</button></div></div>
       <label class="tpl-chk"><input type="checkbox"${g.bal?' checked':''} onchange="tplGrpOpt('bal',this.checked)">Positionen ausgleichen</label>
       <label class="tpl-chk"><input type="checkbox"${g.gk?' checked':''} onchange="tplGrpOpt('gk',this.checked)">Torhüter separat</label>
-      <label class="tpl-chk"><input type="checkbox"${g.perf?' checked':''} onchange="tplGrpOpt('perf',this.checked)">Nach Einsatz mischen</label>
+      ${perfOn()?`<label class="tpl-chk"><input type="checkbox"${g.perf?' checked':''} onchange="tplGrpOpt('perf',this.checked)">Nach Einsatz mischen</label>`:''}
       ${prev?`<label class="tpl-chk" title="Wer kann, behält beim Wechsel aus Einteilung ${_tplE(prev.l)} seine Leibchenfarbe"><input type="checkbox"${g.keep?' checked':''} onchange="tplGrpOpt('keep',this.checked)">Wenige Leibchenwechsel ab ${_tplE(prev.l)}</label>`:''}
       <button type="button" class="tpl-gbtn" onclick="tplGrpShuffle()">Neu verteilen</button>
       ${many?`<button type="button" class="tpl-lnk tpl-gdel" onclick="tplGrpDel(this)">Einteilung ${_tplE(g.l)} löschen</button>`:''}
