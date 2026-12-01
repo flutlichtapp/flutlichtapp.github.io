@@ -8411,8 +8411,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.171'; // v1.2.171: Aufräumen ohne sichtbare Änderung – Reste des alten Bearbeiten-Modus der Aufstellung und des Saisonkaders (seit 1.2.153 ohne Knopf), slpMovePrio, alte Höhenregeln des Felds auf dem Telefon (seit 1.2.145 überdeckt).
-const APP_VERSION_LABEL='1.2.171';
+const APP_VERSION='1.2.172'; // v1.2.172: Demo – gespeicherter Saisonkader (Stammposition, kann auch, lernt) und eine späte Absage zum nächsten Spiel: im Spieltag „Zu klären“ und „Ersatz laut Saisonkader“, „Aus dem Saisonkader“ funktioniert.
+const APP_VERSION_LABEL='1.2.172';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -43875,6 +43875,14 @@ function _demoData(){
     const s=sessions[nm];
     s.squad={p:players.filter(p=>!p.trial&&p.s[nm]!==2).slice(0,15).map(p=>p.name),out:[],meet:'11:45',where:s.homeAway==='home'?'Kunstrasen':'Parkplatz am Sportplatz',t:nowMs-864e5,by:'Demo-Trainer'};
   }
+  // A late cancellation for the next match (1.2.172): Ali stands in the saved
+  // Aufstellung, so the Spieltag shows „Zu klären“ and „Ersatz laut Saisonkader“
+  if(nm>=0){const p=players[1];p.s[nm]=0;p.ay[nm]=null;}
+  // Saisonkader (1.2.172): every position at least twice; who plays elsewhere
+  // is „kann auch“ by himself, Elias learns IV
+  const slp={id:'slp_demo',teamSeason:key,name:'Kaderplan',formation:'4-2-3-1',customSlots:null,savedAt:nowMs-20*864e5,
+    slots:{gk:[0,14],rb:[3,2],cb1:[1,2],cb2:[2,1,6,13],lb:[4,3],dm1:[5,6],dm2:[13,7],mr:[9,8],mc:[8,6],ml:[10,9],st:[11,12]}};
+  players[13].slv={IV:'l'};
   // Aufstellung for the next match
   const lineups={};
   if(nm>=0){
@@ -43906,6 +43914,7 @@ function _demoData(){
   if(!Array.isArray(g.auditLog))g.auditLog=[];
   g.newsSeen={'demo-trainer':APP_NEWS[0].id};
   g.matchLineups=lineups;
+  g.seasonLineups=[slp];
   g.quickLinks=[{text:'Spielplan & Tabelle – fussball.de',url:'https://www.fussball.de'},
     {text:'Trainingsphilosophie Deutschland – DFB',url:'https://www.dfb.de/mehr-fussball/dfb-akademie/trainingsphilosophie-deutschland'},
     {text:'Fußball-Regeln 2026/27 (DFB, PDF)',url:'https://assets.dfb.de/uploads/000/336/376/original_REGELHEFT_SCHIRIS_2026_27_GESAMT_web.pdf'}];
