@@ -1,4 +1,5 @@
 // 1.2.164 (Artem 27.11. und 29.11.), angepasst in 1.2.165 und 1.2.167:
+// 1.2.174: nach einem Spiel endet der Text für die Gruppe mit „Danach Spieler des Spiels wählen.“, solange die Wahl offen ist (Artem 29.11. selbst so geschrieben).
 //  • „когда только открываешь сайт, показывает старые значения примерно
 //    секунду“ — until the server's first snapshot the copy from the device is
 //    on screen. 1.2.165 (Artem 30.11.: „не выглядит ли это так, будто запуск
@@ -48,10 +49,14 @@ const sync=p=>p.evaluate(()=>{if(typeof _bootSync==='function')_bootSync();});
   ok(g.a==='Belastung vom Training (Fr 06.11.) bitte bis 24 Uhr eintragen: App öffnen, Zahl tippen.'&&g.link,'A: am Tag danach mit Datum: „'+g.a+'“');
   await p.clock.setSystemTime(new Date(2026,10,8,14,20));
   g=await say('So 08.11');
-  ok(g.a==='Belastung vom Spiel heute bitte bis morgen 24 Uhr eintragen: App öffnen, Zahl tippen.'&&g.link,'A: am Spieltag „heute“: „'+g.a+'“');
+  // 1.2.174: after a match the vote follows, while it is open (Artem 29.11.)
+  ok(g.a==='Belastung vom Spiel heute bitte bis morgen 24 Uhr eintragen: App öffnen, Zahl tippen. Danach Spieler des Spiels wählen.'&&g.link,'A: am Spieltag „heute“, mit der Wahl: „'+g.a+'“');
   await p.clock.setSystemTime(new Date(2026,10,9,9,0));
   g=await say('So 08.11');
-  ok(g.a==='Belastung vom Spiel (So 08.11.) bitte bis 24 Uhr eintragen: App öffnen, Zahl tippen.','A: am Montag wieder mit Datum: „'+g.a+'“');
+  ok(g.a==='Belastung vom Spiel (So 08.11.) bitte bis 24 Uhr eintragen: App öffnen, Zahl tippen. Danach Spieler des Spiels wählen.','A: am Montag wieder mit Datum, Wahl noch offen: „'+g.a+'“');
+  await p.clock.setSystemTime(new Date(2026,10,10,9,0));
+  g=await say('So 08.11');
+  ok(!/Spieler des Spiels/.test(g.a),'A: Wahl geschlossen (Di) – ohne „Danach Spieler des Spiels wählen“: „'+g.a+'“');
   await p.clock.setSystemTime(new Date(2026,10,10,19,50));
   g=await say('Di 10.11');
   ok(g.a==='Belastung vom Training heute bitte bis morgen 24 Uhr eintragen: App öffnen, Zahl tippen.','A: am Trainingstag „heute“: „'+g.a+'“');

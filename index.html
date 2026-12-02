@@ -8411,8 +8411,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.173'; // v1.2.173: Demo – fünftes „Probier mal“ in der Begrüßung: „Aufstellung fürs nächste Spiel“ öffnet den Spieltag.
-const APP_VERSION_LABEL='1.2.173';
+const APP_VERSION='1.2.174'; // v1.2.174: „Erinnerung in die WhatsApp-Gruppe“ nach einem Spiel endet mit „Danach Spieler des Spiels wählen.“, solange die Wahl offen ist (wie Artem am 29.11.).
+const APP_VERSION_LABEL='1.2.174';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -16761,7 +16761,10 @@ function rpeRemindGroup(si){
   // on the date says which session is meant (1.2.164)
   const today=_dbSortKey(s.date,UI.currentSeason)===todaySK();
   const what=(s.type==='match'?'vom Spiel':'vom Training')+(today?' heute':' ('+String(s.date||'').trim()+'.)');
-  const txt='Belastung '+what+' bitte '+rpeCloseLabel(s,si).replace(/\u00a0/g,' ')+' eintragen: App \u00f6ffnen, Zahl tippen.\n'
+  // After a match the vote follows the rating (1.2.174): Artem wrote it himself
+  // on 29.11. — the best evening so far. Only while the vote is open.
+  const mvp=s.type==='match'&&typeof mvpIsOpen==='function'&&mvpIsOpen(s,UI.currentSeason)?' Danach Spieler des Spiels w\u00e4hlen.':'';
+  const txt='Belastung '+what+' bitte '+rpeCloseLabel(s,si).replace(/\u00a0/g,' ')+' eintragen: App \u00f6ffnen, Zahl tippen.'+mvp+'\n'
     +buildTeamLink(UI.currentTeam);
   _openWhatsAppGroupCompose(txt);
   try{s.rpeGrp={t:Date.now(),by:(CU&&CU.name)||''};saveG();setTimeout(()=>{try{if(document.getElementById('moRpeAll').classList.contains('open'))rpeAllOpen(si);}catch(e){}},50);}catch(e){}
