@@ -3063,6 +3063,15 @@ body.player-mode .rpo-mbtn.rpo-verify-ok{background:var(--fl-lamp);border-color:
 .load-nm{font-size:.74rem;color:var(--gd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:4px;}
 .load-c{font-size:.7rem;text-align:center;padding:5px 2px;border-radius:6px;background:var(--muted-bg);color:var(--gm);font-weight:600;}
 .load-c.spike{box-shadow:inset 0 0 0 2px var(--warn);}
+.load-c.est{font-style:italic;font-weight:500;}   /* 1.2.175: partly estimated */
+/* 1.2.175: on a phone the six weeks did not fit (96 + 6×46 px) and the newest
+   week — the one the hints talk about — was the one scrolled out of sight */
+@media(max-width:560px){
+  .load-head,.load-row{grid-template-columns:minmax(58px,1.25fr) repeat(6,minmax(0,1fr));gap:2px;}
+  .load-c{font-size:.62rem;padding:5px 0;letter-spacing:-.2px;}
+  .load-w{font-size:.56rem;}
+  .load-nm{font-size:.7rem;padding-right:2px;}
+}
 .load-note{font-size:.66rem;color:var(--gm);margin-top:8px;line-height:1.4;}
 .ico-loc{vertical-align:-.13em;opacity:.85;}
 .u-empty-icon .ico-loc{width:1.8rem;height:1.8rem;}
@@ -3225,6 +3234,7 @@ html:has(body.hub-mode){background:#080f22;}
 .wr2-lbar{flex:1;height:8px;background:var(--ow);border-radius:4px;overflow:hidden;}
 .wr2-lbar span{display:block;height:100%;background:#9b59b6;border-radius:4px;}
 .wr2-lbar span.hot{background:#e67e22;}
+.wr2-lbar span.est{opacity:.55;}   /* 1.2.175: partly estimated */
 .wr2-lv{width:44px;text-align:right;font-family:'Bebas Neue',sans-serif;font-size:.9rem;color:var(--bd);}
 .wr2-lch{width:44px;text-align:right;font-size:.68rem;color:var(--gm);font-weight:700;}
 .wr2-lch.hot{color:#e67e22;}
@@ -8411,8 +8421,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.174'; // v1.2.174: „Erinnerung in die WhatsApp-Gruppe“ nach einem Spiel endet mit „Danach Spieler des Spiels wählen.“, solange die Wahl offen ist (wie Artem am 29.11.).
-const APP_VERSION_LABEL='1.2.174';
+const APP_VERSION='1.2.175'; // v1.2.175: Belastung – wer da war und nicht bewertet hat, zählt mit dem Median der Einheit × seinen Minuten (ab 5 Bewertungen, als „≈“ gekennzeichnet, nirgends gespeichert); damit wieder Hinweise „Belastungssprung“ und „unter dem Team-Median“ (nur Trainer).
+const APP_VERSION_LABEL='1.2.175';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -20211,6 +20221,45 @@ function rpeLoad(s,p,si){
   if(typeof r!=='number')return null;
   return Math.round(r*rpePlayedMin(s,p,si));
 }
+// 1.2.175 (Artem 05.12./07.12.: „Да, делай“). About 60 % of those present
+// rate. A weekly sum of a player's OWN ratings then says how often he tapped,
+// not how hard he trained (the reason the hints went off in 1.2.135). So who
+// was there and did not rate counts with the session's median × his minutes:
+// an estimate, shown as one („≈“), computed when needed and stored nowhere
+// (nothing of it reaches a player's slice). Only when RPE_EST_MIN players
+// rated that session; below that nothing is filled in and the week counts as
+// incomplete for him (no hint from it).
+const RPE_EST_MIN=5;
+function rpeSessMedian(players,s,si){
+  const v=[];
+  (players||[]).forEach(p=>{
+    if(!p||_rpeNotUsed(s,p,si))return;        // never on the pitch: his answer does not count (1.2.169)
+    const r=Array.isArray(p.rpe)?p.rpe[si]:null;
+    if(typeof r==='number')v.push(r);
+  });
+  if(v.length<RPE_EST_MIN)return null;
+  v.sort((a,b)=>a-b);
+  const h=v.length>>1;
+  return v.length%2?v[h]:(v[h-1]+v[h])/2;
+}
+// One player's load in one session → {load, est, miss} or null (nothing to count):
+//   own rating                              → {load, est:false}
+//   marked present, never on the pitch       → {load:0, est:false}   a real 0
+//   marked present, no rating, median known  → {load, est:true}
+//   marked present, no rating, no median     → {load:null, miss:true}
+//   not marked present / „Ich war nicht dabei“ → null
+// med: the session's median if the caller has it already (undefined = compute)
+function rpeLoadX(players,s,si,p,med){
+  const own=rpeLoad(s,p,si);
+  if(typeof own==='number')return {load:own,est:false};
+  const st=(p&&p.s&&si<p.s.length)?p.s[si]:3;
+  if(st!==1)return null;
+  if(_rpeNotUsed(s,p,si))return {load:0,est:false};
+  if(rpeNotThere(p,s))return null;
+  if(med===undefined)med=rpeSessMedian(players,s,si);
+  if(med==null)return {load:null,est:false,miss:true};
+  return {load:Math.round(med*rpePlayedMin(s,p,si)),est:true};
+}
 // Who gave a rating, and when: p.rpeMeta[key] = {s, t, by, nd}
 //   s   'p' the player himself, 't' entered by a trainer (told, or corrected)
 //   t   when (ms)        by  the trainer's name, for 't'
@@ -20513,11 +20562,13 @@ function sessSetPlayerMinutes(si,pi,val){
 // warning sign for soft-tissue injuries; chronically low load flags players
 // who are drifting out of the squad's rhythm.
 const LOAD_SPIKE_PCT=30;
-// 1.2.135: off. A player's weekly load is the sum of his own ratings; while
-// players rate now and then, "+300 % zur Vorwoche" only says he rated three
-// sessions this week and one the week before. Back on with the load analysis,
-// once rating is a habit (fahrplan: Phase 4, Teil 2).
-const LOAD_HINTS_ON=false;
+// 1.2.135: off. A player's weekly load was the sum of his own ratings; while
+// players rate now and then, "+300 % zur Vorwoche" only said he rated three
+// sessions this week and one the week before.
+// 1.2.175: on again — the gaps are filled with the session's median
+// (rpeLoadX), and a hint needs both weeks complete for the player (no session
+// he attended without a value).
+const LOAD_HINTS_ON=true;
 function computeLoadMatrix(data,weeks){
   const {block,season,players}=data;
   weeks=weeks||6;
@@ -20536,20 +20587,30 @@ function computeLoadMatrix(data,weeks){
   });
   Object.entries(sessOf).sort((a,b)=>a[1].sk-b[1].sk).forEach(([k])=>weekKeys.push(k));
   const shown=weekKeys.slice(-weeks);
+  const _med={};
+  const medOf=si=>(si in _med)?_med[si]:(_med[si]=rpeSessMedian(players,block.sessions[si],si));
   players.forEach((p,pi)=>{
     if(!p)return;
     const row=shown.map(k=>{
-      let load=0,rated=0,possible=0;
+      // est: sessions counted with the median, estLoad: their share of the sum,
+      // miss: attended, but no value at all, there: sessions he attended or rated
+      let load=0,rated=0,possible=0,est=0,estLoad=0,miss=0,there=0;
       (sessOf[k]?sessOf[k].list:[]).forEach(si=>{
         if(!_sessCounts(p,block.sessions[si],season))return; // before he was on the team
         possible++;
         const r=Array.isArray(p.rpe)?p.rpe[si]:null;
         if(typeof r==='number'){
           load+=r*rpePlayedMin(block.sessions[si],p,si);
-          rated++;
+          rated++;there++;
+          return;
         }
+        const x=rpeLoadX(players,block.sessions[si],si,p,medOf(si));   // 1.2.175
+        if(!x)return;
+        there++;
+        if(x.miss)miss++;
+        else if(x.est){est++;estLoad+=x.load;load+=x.load;}
       });
-      return {load:Math.round(load),rated,possible};
+      return {load:Math.round(load),rated,possible,est,estLoad:Math.round(estLoad),miss,there};
     });
     if((_pGone(p)||p.trial)&&row.every(c=>!c.possible))return;   // 1.2.57
     perPlayer[pi]={name:getDisplayName?getDisplayName(p):p.name,row};
@@ -20632,20 +20693,26 @@ function dbRenderLoadCard(data){
   const spikes=[];
   const quiet=[];
   const lastLoads=[];
+  const tl=c=>(c&&c.est&&c.load>0?'≈':'')+(c?c.load:0);
   rows.forEach(([pi,v])=>{
-    const a=v.row[prev]?v.row[prev].load:0;
-    const b=v.row[last]?v.row[last].load:0;
+    const A=v.row[prev],B=v.row[last];
+    const a=A?A.load:0;
+    const b=B?B.load:0;
     if(b>0)lastLoads.push(b);
-    if(a>0&&b>0){
+    // 1.2.175: only where both weeks are complete for him
+    if(a>0&&b>0&&!A.miss&&!B.miss){
       const chg=Math.round((b-a)/a*100);
-      if(LOAD_HINTS_ON&&chg>=LOAD_SPIKE_PCT)spikes.push({name:v.name,a,b,chg});
+      if(LOAD_HINTS_ON&&chg>=LOAD_SPIKE_PCT)spikes.push({name:v.name,a,b,chg,ta:tl(A),tb:tl(B)});
     }
   });
   lastLoads.sort((x,y)=>x-y);
   const median=lastLoads.length?lastLoads[Math.floor(lastLoads.length/2)]:0;
   rows.forEach(([pi,v])=>{
-    const b=v.row[last]?v.row[last].load:0;
-    if(LOAD_HINTS_ON&&median>0&&b<median*0.6)quiet.push({name:v.name,load:b,median});
+    const B=v.row[last];
+    const b=B?B.load:0;
+    // 1.2.175: he trained that week (who was away is in the attendance, not
+    // here) and the week is complete for him
+    if(LOAD_HINTS_ON&&median>0&&B&&B.there>0&&!B.miss&&b<median*0.6)quiet.push({name:v.name,load:b,median,t:tl(B)});
   });
   const maxLoad=Math.max(1,...rows.flatMap(([,v])=>v.row.map(c=>c.load)));
   let html='<div class="db-section"><div class="db-h" style="display:flex;align-items:center;gap:8px;">'
@@ -20656,14 +20723,14 @@ function dbRenderLoadCard(data){
     spikes.sort((a,b)=>b.chg-a.chg).forEach(s=>{
       html+=`<div class="load-warn-row"><span>${escapeHtml(s.name)}</span>`
         +`<span class="load-warn-chg">+${s.chg}%</span>`
-        +`<span class="load-warn-num">${s.a} \u2192 ${s.b}</span></div>`;
+        +`<span class="load-warn-num">${s.ta} \u2192 ${s.tb}</span></div>`;
     });
     html+='</div>';
   }
   if(quiet.length){
     html+='<div class="load-quiet"><div class="load-quiet-h">\ud83d\udd0b Deutlich unter dem Team-Median ('+median+')</div><div class="load-quiet-list">';
     quiet.sort((a,b)=>a.load-b.load).forEach(q=>{
-      html+=`<span class="u-chip" style="font-size:.7rem;">${escapeHtml(q.name)} <b>${q.load}</b></span>`;
+      html+=`<span class="u-chip" style="font-size:.7rem;">${escapeHtml(q.name)} <b>${q.t}</b></span>`;
     });
     html+='</div></div>';
   }
@@ -20673,14 +20740,17 @@ function dbRenderLoadCard(data){
     html+='<div class="load-row"><span class="load-nm">'+escapeHtml(v.name)+'</span>';
     v.row.forEach((c,i)=>{
       const prevC=i>0?v.row[i-1].load:0;
-      const spike=LOAD_HINTS_ON&&(prevC>0&&c.load>0&&((c.load-prevC)/prevC*100)>=LOAD_SPIKE_PCT);
-      const inten=c.load?Math.max(.12,c.load/maxLoad):0;
+      const spike=LOAD_HINTS_ON&&(prevC>0&&c.load>0&&!c.miss&&!v.row[i-1].miss&&((c.load-prevC)/prevC*100)>=LOAD_SPIKE_PCT);
+      // 1.2.175: the estimated share makes the cell paler; „≈“ and italics say it in words
+      const isEst=c.est>0&&c.load>0;
+      const inten=c.load?Math.max(.12,c.load/maxLoad)*(isEst?1-.4*Math.min(1,c.estLoad/c.load):1):0;
       const style=c.load?`background:rgba(22,89,184,${inten.toFixed(2)});color:${inten>.55?'#fff':'var(--gd)'};`:'';
-      html+=`<span class="load-c${spike?' spike':''}" style="${style}" title="${c.rated}/${c.possible} bewertet">${c.load||'\u2013'}</span>`;
+      const tip=`${c.rated}/${c.possible} bewertet`+(c.est?` \u00b7 ${c.est} gesch\u00e4tzt (Median der Einheit)`:'')+(c.miss?` \u00b7 ${c.miss} ohne Wert (zu wenige Bewertungen)`:'');
+      html+=`<span class="load-c${spike?' spike':''}${isEst?' est':''}" style="${style}" title="${tip}">${isEst?'\u2248':''}${c.load||'\u2013'}</span>`;
     });
     html+='</div>';
   });
-  html+='</div><div class="load-note">Load = Bewertung \u00d7 Minuten. Grau = keine R\u00fcckmeldung.'
+  html+='</div><div class="load-note">Load = Bewertung \u00d7 Minuten. <b>\u2248</b> = teils gesch\u00e4tzt: Wer da war und nicht bewertet hat, z\u00e4hlt mit dem Median der Einheit \u00d7 seinen Minuten (ab '+RPE_EST_MIN+' Bewertungen). \u2013 = nicht da oder zu wenige Bewertungen.'
     +(LOAD_HINTS_ON?' Rahmen = Anstieg \u00fcber '+LOAD_SPIKE_PCT+'% zur Vorwoche.':'')+'</div></div>';
   return html;
 }
@@ -25087,11 +25157,16 @@ function dbRenderWeekReportSection(data){
     });
     return t?Math.round(a/t*100):null;
   };
-  const loadOf=(p,list)=>{
-    let l=0;
-    list.forEach(({s,si})=>{if(!_sessCounts(p,s,season))return;const x=rpeLoad(s,p,si);if(typeof x==='number')l+=x;});
-    return l;
+  // 1.2.175: with the session's median for who was there and did not rate
+  const _med={};
+  const medOf=(s,si)=>(si in _med)?_med[si]:(_med[si]=rpeSessMedian(players,s,si));
+  const loadInfo=(p,list)=>{
+    let l=0,est=0,miss=0;
+    list.forEach(({s,si})=>{if(!_sessCounts(p,s,season))return;const x=rpeLoadX(players,s,si,p,medOf(s,si));if(!x)return;
+      if(x.miss){miss++;return;}l+=x.load;if(x.est)est++;});
+    return {l,est,miss};
   };
+  const loadOf=(p,list)=>loadInfo(p,list).l;
   let html='<div class="wr2">';
   // ── Top row: player view + headline ──
   html+=`<div class="wr2-top">
@@ -25146,8 +25221,9 @@ function dbRenderWeekReportSection(data){
     if(miss>=2)flags.push({pi,p,cls:'bad',ic:'❌',t:miss+'× unentschuldigt gefehlt'});
     const unans=own.filter(x=>!x.held&&stat(p,x.si)===3).length;
     if(unans)flags.push({pi,p,cls:'warn',ic:'❔',t:unans+' Termin'+(unans>1?'e':'')+' nicht beantwortet'});
-    const lNow=loadOf(p,held),lPrev=loadOf(p,prevHeld);
-    if(LOAD_HINTS_ON&&lPrev>0&&lNow>lPrev*(1+LOAD_SPIKE_PCT/100))
+    const iNow=loadInfo(p,held),iPrev=loadInfo(p,prevHeld);
+    const lNow=iNow.l,lPrev=iPrev.l;
+    if(LOAD_HINTS_ON&&lPrev>0&&!iNow.miss&&!iPrev.miss&&lNow>lPrev*(1+LOAD_SPIKE_PCT/100))
       flags.push({pi,p,cls:'warn',ic:'📈',t:'Belastung +'+Math.round((lNow/lPrev-1)*100)+'% zur Vorwoche'});
     const phy=own.filter(x=>Array.isArray(p.physio)&&p.physio[x.si]===true);
     if(phy.length)flags.push({pi,p,cls:'info',ic:'🧑‍⚕️',t:'Physio: '+phy.map(x=>x.s.date).join(', ')});
@@ -25211,20 +25287,22 @@ function dbRenderWeekReportSection(data){
   const loads=players.map((p,pi)=>({p,pi})).filter(x=>x.p).map(x=>{
     const present=held.filter(h=>_sessCounts(x.p,h.s,season)&&stat(x.p,h.si)===1);
     const rated=present.filter(h=>Array.isArray(x.p.rpe)&&typeof x.p.rpe[h.si]==='number').length;
-    return Object.assign(x,{now:loadOf(x.p,held),pr:loadOf(x.p,prevHeld),present:present.length,rated});
+    const iN=loadInfo(x.p,held),iP=loadInfo(x.p,prevHeld);
+    return Object.assign(x,{now:iN.l,pr:iP.l,est:iN.est,gap:iN.miss||iP.miss,present:present.length,rated});
   }).filter(x=>x.present);
   if(loads.length){
     const missing=loads.filter(x=>x.rated<x.present);
     const max=Math.max(1,...loads.map(x=>x.now));
     html+='<div class="wr2-sec wr2s-load"><div class="db-h">💪 Belastung <span class="db-h-sub">(sRPE · Minuten × Anstrengung)</span></div>';
     html+='<div class="wr2-load">'+loads.filter(x=>x.now>0).sort((a,b)=>b.now-a.now).map(x=>{
-      const ch=(LOAD_HINTS_ON&&x.pr>0)?Math.round((x.now/x.pr-1)*100):null;
+      const ch=(LOAD_HINTS_ON&&x.pr>0&&!x.gap)?Math.round((x.now/x.pr-1)*100):null;
       const hot=ch!=null&&ch>LOAD_SPIKE_PCT;
       return `<div class="wr2-lrow" ${open(x.pi)}><span class="wr2-lnm">${esc(nm(x.p))}</span>
-        <span class="wr2-lbar"><span style="width:${Math.round(x.now/max*100)}%" class="${hot?'hot':''}"></span></span>
-        <span class="wr2-lv">${x.now}</span><span class="wr2-lch ${hot?'hot':''}">${ch==null?'':(ch>0?'+':'')+ch+'%'}</span></div>`;
+        <span class="wr2-lbar"><span style="width:${Math.round(x.now/max*100)}%" class="${hot?'hot':''}${x.est?' est':''}"></span></span>
+        <span class="wr2-lv">${x.est?'≈':''}${x.now}</span><span class="wr2-lch ${hot?'hot':''}">${ch==null?'':(ch>0?'+':'')+ch+'%'}</span></div>`;
     }).join('')+'</div>';
     if(missing.length)html+=`<div class="wr2-muted" style="margin-top:6px;">Nicht bewertet: ${missing.map(x=>`<a class="wr2-lnk" ${open(x.pi)}>${esc(nm(x.p))}</a>`).join(', ')}</div>`;
+    if(loads.some(x=>x.est&&x.now>0))html+='<div class="wr2-muted" style="margin-top:4px;">≈ = teils geschätzt: Median der Einheit × Minuten für alle, die da waren und nicht bewertet haben (ab '+RPE_EST_MIN+' Bewertungen).</div>';
     html+='</div>';
   }
   html+='</div>';

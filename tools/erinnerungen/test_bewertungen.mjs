@@ -1,5 +1,5 @@
 // node test_bewertungen.mjs — Zahlen der Übersicht „Bewertungen“ (erfundene Daten)
-import { summary, usage, pushTrainer } from './bewertungen.mjs';
+import { summary, usage, pushTrainer, line } from './bewertungen.mjs';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'FAIL') + ' ' + m); if (!c) fails++; };
 const now = Date.UTC(2026, 10, 26, 12);
 const S = [{ date: '20.11.', type: 'training', start: '18:30' }, { date: '24.11.', type: 'training', start: '18:30' }];
@@ -36,4 +36,23 @@ const subs = { tAAA: { a: { e: 'https://fcm.googleapis.com/x', dev: 'android', t
 const pt = pushTrainer(subs, now);
 ok(pt.length === 1 && /^Trainer 1: 3 Geräte – Android \(Google\), zuletzt erneuert 25\.11\.; Computer \(Microsoft\), zuletzt erneuert 24\.11\.; Android \(Google\), zuletzt erneuert 14\.11\. – seit 12 Tagen nicht$/.test(pt[0]), 'Push Trainer: ' + pt[0]);
 ok(!/BBB|AAA|fcm\.googleapis\.com\/x/.test(pt.join()), 'keine Kennungen, keine Adressen');
+// Median und Spanne (07.12.): erst ab fünf Bewertungen, ohne die der nicht Eingesetzten
+{
+  const mk = (n, v) => ({ name: n, seen, s: [1], rpe: v == null ? [] : [v] });
+  const S2 = [{ date: '01.12.', type: 'training', start: '18:30' }];
+  const now2 = Date.UTC(2026, 11, 3, 12);
+  let q = summary({ sessions: S2, players: [mk('A', 4), mk('B', 6), mk('C', 8), mk('D', 7), mk('E', null)] }, '2026/27', now2)[0];
+  ok(q.rated === 4 && q.med === null && !/Median/.test(line(q)), 'vier Bewertungen: kein Median – ' + line(q));
+  q = summary({ sessions: S2, players: [mk('A', 4), mk('B', 6), mk('C', 8), mk('D', 7), mk('E', 6), mk('F', null)] }, '2026/27', now2)[0];
+  ok(q.med === 6 && q.lo === 4 && q.hi === 8 && /, Median 6 \(4–8\)$/.test(line(q)), 'fünf Bewertungen: Median 6 (4–8) – ' + line(q));
+  q = summary({ sessions: S2, players: [mk('A', 4), mk('B', 6), mk('C', 8), mk('D', 7), mk('E', 6), mk('F', 5)] }, '2026/27', now2)[0];
+  ok(q.med === 6 && /Median 6 \(4–8\)/.test(line(q)), 'sechs Bewertungen: Median = Mitte der beiden mittleren (6) – ' + line(q));
+  q = summary({ sessions: S2, players: [mk('A', 4), mk('B', 5), mk('C', 8), mk('D', 7), mk('E', 6), mk('F', 9)] }, '2026/27', now2)[0];
+  ok(q.med === 6.5, 'gerade Zahl: 6 und 7 → 6.5 – ' + line(q));
+  // Spiel: die Bewertung eines nicht Eingesetzten zählt nicht in den Median
+  const M = [{ date: '29.11.', type: 'match', start: '13:00', rep: { st: ['A', 'B', 'C', 'D', 'E'], sub: [] } }];
+  q = summary({ sessions: M, players: [mk('A', 8), mk('B', 8), mk('C', 8), mk('D', 8), mk('E', 8), mk('Bank', 2)] }, '2026/27', now2)[0];
+  ok(q.nu === 1 && q.rated === 5 && q.lo === 8 && q.med === 8, 'Spiel: Bank-Bewertung nicht im Median – ' + line(q));
+  ok(!/\bA\b|Bank/.test(line(q)), 'keine Namen in der Zeile');
+}
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);
