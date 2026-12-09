@@ -8421,8 +8421,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.175'; // v1.2.175: Belastung – wer da war und nicht bewertet hat, zählt mit dem Median der Einheit × seinen Minuten (ab 5 Bewertungen, als „≈“ gekennzeichnet, nirgends gespeichert); damit wieder Hinweise „Belastungssprung“ und „unter dem Team-Median“ (nur Trainer).
-const APP_VERSION_LABEL='1.2.175';
+const APP_VERSION='1.2.176'; // v1.2.176: Belastung – kein Hinweis (Belastungssprung, unter dem Team-Median, „+N % zur Vorwoche“) für einen Spieler, dessen Wert für ein Spiel geschätzt ist; in der Tabelle bleibt die Schätzung („≈“).
+const APP_VERSION_LABEL='1.2.176';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -20568,6 +20568,12 @@ const LOAD_SPIKE_PCT=30;
 // 1.2.175: on again — the gaps are filled with the session's median
 // (rpeLoadX), and a hint needs both weeks complete for the player (no session
 // he attended without a value).
+// 1.2.176 (Artem 09.12.: „да“): and no estimated MATCH in either week. First
+// real medians (Bewertungen 09.12.): trainings lie close together (mostly
+// 2–5), matches spread over almost the whole scale (1–10, 3–10, 4–10, 0–7) —
+// there the median is a rough stand-in, and the match is the week's biggest
+// load. The table keeps the estimate („≈“), so the weekly sum is not too low;
+// a hint needs the player's own match rating.
 const LOAD_HINTS_ON=true;
 function computeLoadMatrix(data,weeks){
   const {block,season,players}=data;
@@ -20594,7 +20600,7 @@ function computeLoadMatrix(data,weeks){
     const row=shown.map(k=>{
       // est: sessions counted with the median, estLoad: their share of the sum,
       // miss: attended, but no value at all, there: sessions he attended or rated
-      let load=0,rated=0,possible=0,est=0,estLoad=0,miss=0,there=0;
+      let load=0,rated=0,possible=0,est=0,estLoad=0,miss=0,there=0,estM=0;   // estM: estimated matches (1.2.176)
       (sessOf[k]?sessOf[k].list:[]).forEach(si=>{
         if(!_sessCounts(p,block.sessions[si],season))return; // before he was on the team
         possible++;
@@ -20608,9 +20614,9 @@ function computeLoadMatrix(data,weeks){
         if(!x)return;
         there++;
         if(x.miss)miss++;
-        else if(x.est){est++;estLoad+=x.load;load+=x.load;}
+        else if(x.est){est++;estLoad+=x.load;load+=x.load;if(block.sessions[si].type==='match')estM++;}
       });
-      return {load:Math.round(load),rated,possible,est,estLoad:Math.round(estLoad),miss,there};
+      return {load:Math.round(load),rated,possible,est,estLoad:Math.round(estLoad),miss,there,estM};
     });
     if((_pGone(p)||p.trial)&&row.every(c=>!c.possible))return;   // 1.2.57
     perPlayer[pi]={name:getDisplayName?getDisplayName(p):p.name,row};
@@ -20700,7 +20706,7 @@ function dbRenderLoadCard(data){
     const b=B?B.load:0;
     if(b>0)lastLoads.push(b);
     // 1.2.175: only where both weeks are complete for him
-    if(a>0&&b>0&&!A.miss&&!B.miss){
+    if(a>0&&b>0&&!A.miss&&!B.miss&&!A.estM&&!B.estM){   // 1.2.176: and his own match rating
       const chg=Math.round((b-a)/a*100);
       if(LOAD_HINTS_ON&&chg>=LOAD_SPIKE_PCT)spikes.push({name:v.name,a,b,chg,ta:tl(A),tb:tl(B)});
     }
@@ -20712,7 +20718,7 @@ function dbRenderLoadCard(data){
     const b=B?B.load:0;
     // 1.2.175: he trained that week (who was away is in the attendance, not
     // here) and the week is complete for him
-    if(LOAD_HINTS_ON&&median>0&&B&&B.there>0&&!B.miss&&b<median*0.6)quiet.push({name:v.name,load:b,median,t:tl(B)});
+    if(LOAD_HINTS_ON&&median>0&&B&&B.there>0&&!B.miss&&!B.estM&&b<median*0.6)quiet.push({name:v.name,load:b,median,t:tl(B)});
   });
   const maxLoad=Math.max(1,...rows.flatMap(([,v])=>v.row.map(c=>c.load)));
   let html='<div class="db-section"><div class="db-h" style="display:flex;align-items:center;gap:8px;">'
@@ -20740,18 +20746,18 @@ function dbRenderLoadCard(data){
     html+='<div class="load-row"><span class="load-nm">'+escapeHtml(v.name)+'</span>';
     v.row.forEach((c,i)=>{
       const prevC=i>0?v.row[i-1].load:0;
-      const spike=LOAD_HINTS_ON&&(prevC>0&&c.load>0&&!c.miss&&!v.row[i-1].miss&&((c.load-prevC)/prevC*100)>=LOAD_SPIKE_PCT);
+      const spike=LOAD_HINTS_ON&&(prevC>0&&c.load>0&&!c.miss&&!v.row[i-1].miss&&!c.estM&&!v.row[i-1].estM&&((c.load-prevC)/prevC*100)>=LOAD_SPIKE_PCT);
       // 1.2.175: the estimated share makes the cell paler; „≈“ and italics say it in words
       const isEst=c.est>0&&c.load>0;
       const inten=c.load?Math.max(.12,c.load/maxLoad)*(isEst?1-.4*Math.min(1,c.estLoad/c.load):1):0;
       const style=c.load?`background:rgba(22,89,184,${inten.toFixed(2)});color:${inten>.55?'#fff':'var(--gd)'};`:'';
-      const tip=`${c.rated}/${c.possible} bewertet`+(c.est?` \u00b7 ${c.est} gesch\u00e4tzt (Median der Einheit)`:'')+(c.miss?` \u00b7 ${c.miss} ohne Wert (zu wenige Bewertungen)`:'');
+      const tip=`${c.rated}/${c.possible} bewertet`+(c.est?` \u00b7 ${c.est} gesch\u00e4tzt (Median der Einheit)`:'')+(c.miss?` \u00b7 ${c.miss} ohne Wert (zu wenige Bewertungen)`:'')+(c.estM?' \u00b7 Spiel gesch\u00e4tzt: kein Hinweis':'');
       html+=`<span class="load-c${spike?' spike':''}${isEst?' est':''}" style="${style}" title="${tip}">${isEst?'\u2248':''}${c.load||'\u2013'}</span>`;
     });
     html+='</div>';
   });
   html+='</div><div class="load-note">Load = Bewertung \u00d7 Minuten. <b>\u2248</b> = teils gesch\u00e4tzt: Wer da war und nicht bewertet hat, z\u00e4hlt mit dem Median der Einheit \u00d7 seinen Minuten (ab '+RPE_EST_MIN+' Bewertungen). \u2013 = nicht da oder zu wenige Bewertungen.'
-    +(LOAD_HINTS_ON?' Rahmen = Anstieg \u00fcber '+LOAD_SPIKE_PCT+'% zur Vorwoche.':'')+'</div></div>';
+    +(LOAD_HINTS_ON?' Rahmen = Anstieg \u00fcber '+LOAD_SPIKE_PCT+'% zur Vorwoche. Hinweise nur, wenn der Spieler seine Spiele selbst bewertet hat.':'')+'</div></div>';
   return html;
 }
 // Everyone a session's rating concerns, in three groups: rated, says he was
@@ -25161,10 +25167,10 @@ function dbRenderWeekReportSection(data){
   const _med={};
   const medOf=(s,si)=>(si in _med)?_med[si]:(_med[si]=rpeSessMedian(players,s,si));
   const loadInfo=(p,list)=>{
-    let l=0,est=0,miss=0;
+    let l=0,est=0,miss=0,estM=0;
     list.forEach(({s,si})=>{if(!_sessCounts(p,s,season))return;const x=rpeLoadX(players,s,si,p,medOf(s,si));if(!x)return;
-      if(x.miss){miss++;return;}l+=x.load;if(x.est)est++;});
-    return {l,est,miss};
+      if(x.miss){miss++;return;}l+=x.load;if(x.est){est++;if(s.type==='match')estM++;}});
+    return {l,est,miss,estM};
   };
   const loadOf=(p,list)=>loadInfo(p,list).l;
   let html='<div class="wr2">';
@@ -25223,7 +25229,7 @@ function dbRenderWeekReportSection(data){
     if(unans)flags.push({pi,p,cls:'warn',ic:'❔',t:unans+' Termin'+(unans>1?'e':'')+' nicht beantwortet'});
     const iNow=loadInfo(p,held),iPrev=loadInfo(p,prevHeld);
     const lNow=iNow.l,lPrev=iPrev.l;
-    if(LOAD_HINTS_ON&&lPrev>0&&!iNow.miss&&!iPrev.miss&&lNow>lPrev*(1+LOAD_SPIKE_PCT/100))
+    if(LOAD_HINTS_ON&&lPrev>0&&!iNow.miss&&!iPrev.miss&&!iNow.estM&&!iPrev.estM&&lNow>lPrev*(1+LOAD_SPIKE_PCT/100))
       flags.push({pi,p,cls:'warn',ic:'📈',t:'Belastung +'+Math.round((lNow/lPrev-1)*100)+'% zur Vorwoche'});
     const phy=own.filter(x=>Array.isArray(p.physio)&&p.physio[x.si]===true);
     if(phy.length)flags.push({pi,p,cls:'info',ic:'🧑‍⚕️',t:'Physio: '+phy.map(x=>x.s.date).join(', ')});
@@ -25288,7 +25294,7 @@ function dbRenderWeekReportSection(data){
     const present=held.filter(h=>_sessCounts(x.p,h.s,season)&&stat(x.p,h.si)===1);
     const rated=present.filter(h=>Array.isArray(x.p.rpe)&&typeof x.p.rpe[h.si]==='number').length;
     const iN=loadInfo(x.p,held),iP=loadInfo(x.p,prevHeld);
-    return Object.assign(x,{now:iN.l,pr:iP.l,est:iN.est,gap:iN.miss||iP.miss,present:present.length,rated});
+    return Object.assign(x,{now:iN.l,pr:iP.l,est:iN.est,gap:iN.miss||iP.miss||iN.estM||iP.estM,present:present.length,rated});
   }).filter(x=>x.present);
   if(loads.length){
     const missing=loads.filter(x=>x.rated<x.present);

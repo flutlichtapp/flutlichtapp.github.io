@@ -8,6 +8,12 @@
 // Team-Median“) nur, wenn beide Wochen für den Spieler vollständig sind.
 // Sa 07.11.2026 10:00. KW 44: Di 27.10, Fr 30.10, So 01.11. KW 45: Di 03.11,
 // Fr 06.11 (erst 3 Bewertungen → kein Median; dann 6).
+// 1.2.176 (Artem 09.12.: „да“): kein Hinweis für einen Spieler, dessen Wert
+// für ein SPIEL geschätzt ist (echte Mediane: Spiele streuen über fast die
+// ganze Skala). Die Tabelle behält die Schätzung. Deshalb hat Max im
+// Wochenbericht keine Prozentzahl mehr (KW 44 mit geschätztem Spiel), und am
+// Ende: Luca 10 Minuten im Spiel, nicht bewertet → kein Sprung; mit eigener
+// Bewertung → Sprung.
 // node tools/tests/t_last175.js [index.html] [shotdir]
 const {chromium}=require('playwright');const {NOW,setupTrainer,HTML}=require('./fx.js');
 const out=process.argv[3]||'';
@@ -84,7 +90,7 @@ const card=()=>{const b=document.getElementById('moDashboard');const q=s=>[...b.
   ok(!!mz&&mz[0].t==='≈1710'&&mz[0].est&&mz[1].t==='1080'&&!mz[1].est,tag+'Max: KW 44 „≈1710“ (teils geschätzt), KW 45 „1080“ (alles selbst)');
   ok(r.quiet.some(q=>q.startsWith(N[11]+' ')&&/≈540/.test(q))&&r.quiet.some(q=>q.startsWith(N[9]+' '))&&!r.quiet.some(q=>q.startsWith(N[8]+' '))&&r.quiet.length===2,
     tag+'„Deutlich unter dem Team-Median“: Paul und Ben (je eine von zwei Einheiten), nicht Emil (fehlte ganz) ['+r.quiet.join(' | ')+']');
-  ok(/≈ = teils geschätzt/.test(r.note)&&/ab 5 Bewertungen/.test(r.note)&&/Rahmen = Anstieg über 30% zur Vorwoche/.test(r.note),tag+'Erklärung unter der Tabelle nennt „≈“, „ab 5 Bewertungen“ und den Rahmen');
+  ok(/≈ = teils geschätzt/.test(r.note)&&/ab 5 Bewertungen/.test(r.note)&&/Rahmen = Anstieg über 30% zur Vorwoche/.test(r.note)&&/Hinweise nur, wenn der Spieler seine Spiele selbst bewertet hat\./.test(r.note),tag+'Erklärung unter der Tabelle nennt „≈“, „ab 5 Bewertungen“, den Rahmen und „Hinweise nur, wenn der Spieler seine Spiele selbst bewertet hat.“');
   ok(r.rows.every(x=>x.c.every(k=>k.fit)),tag+'jede Zahl passt in ihre Zelle (auch „≈1710“)');
   ok(r.tab,tag+'alle sechs Wochen ohne Querscrollen sichtbar – die neueste Woche steht nicht außerhalb');
   if(out){await p.evaluate(()=>{const e=document.querySelector('#moDashboard .load-table');if(e)e.scrollIntoView({block:'center'});});await p.waitForTimeout(200);await p.screenshot({path:out+'/last175_'+vp.width+'_tab.png'});
@@ -100,12 +106,29 @@ const card=()=>{const b=document.getElementById('moDashboard');const q=s=>[...b.
   const wl=n=>r.rows.find(x=>x.n===n);
   ok(r.flags.some(f=>f.includes(N[10])&&/Belastung \+100% zur Vorwoche/.test(f))&&!r.flags.some(f=>f.includes(N[3])&&/Belastung \+/.test(f)),tag+'Wochenbericht „Auffällig“: Luca „Belastung +100% zur Vorwoche“, Max nicht');
   ok(!!wl(N[7])&&wl(N[7]).v==='≈1080'&&wl(N[7]).est&&!!wl(N[3])&&wl(N[3]).v==='1080'&&!wl(N[3]).est,tag+'Wochenbericht Belastung: Jonas „≈1080“ (heller), Max „1080“');
-  ok(!!wl(N[3])&&wl(N[3]).ch==='-37%'&&!!wl(N[10])&&wl(N[10]).ch==='+100%',tag+'Veränderung: Max −37 % (1710 → 1080), Luca +100 %');
+  ok(!!wl(N[3])&&wl(N[3]).ch===''&&!!wl(N[10])&&wl(N[10]).ch==='+100%',tag+'Veränderung: Luca +100 %; Max ohne Prozentzahl – sein Spiel in KW 44 ist geschätzt (1.2.176)');
   ok(/Nicht bewertet:/.test(r.note)&&/≈ = teils geschätzt: Median der Einheit × Minuten/.test(r.note),tag+'Wochenbericht nennt weiter „Nicht bewertet: …“ und erklärt „≈“');
   if(out){await p.evaluate(()=>{const e=document.querySelector('#wr-content .wr2s-load');if(e)e.scrollIntoView({block:'center'});});await p.waitForTimeout(200);await p.screenshot({path:out+'/last175_wb_'+vp.width+'.png'});}
   // ── nothing stored: Statistik and Wochenbericht only compute ──
   r=await p.evaluate(()=>({now:JSON.stringify(G.db[UI.currentTeam+'__'+UI.currentSeason]),jon:Array.isArray(cd().players[7].rpe)&&cd().players[7].rpe.some(v=>typeof v==='number')}));
   ok(r.now===before&&!r.jon,tag+'nichts gespeichert: Daten der Mannschaft nach Statistik und Wochenbericht unverändert, Jonas hat weiter keine Bewertung');
+  // ── 1.2.176: an estimated match → no hint; his own match rating → hint ──
+  await p.evaluate(()=>{closeM('moWeekReport');const P=cd().players,m=_si('So 01.11');P[10].s[m]=1;P[10].rpeMin=[];P[10].rpeMin[m]=10;openDashboard();});await p.waitForTimeout(500);
+  r=await p.evaluate(()=>Object.assign(_card(),{c:_cell(10,44),d:_cell(10,45)}));
+  let lu=row(r,10)&&row(r,10).c.slice(-2);
+  ok(r.c.load===620&&r.c.estM===1&&r.d.load===1080&&!r.warn.length,tag+'Luca 10 Min. im Spiel, nicht bewertet: KW 44 = 540 + 8×10 = ≈620 mit geschätztem Spiel → kein „Belastungssprung“, obwohl 620 → 1080 = +74 %');
+  ok(!!lu&&lu[0].t==='≈620'&&/Spiel geschätzt: kein Hinweis/.test(lu[0].tip)&&!lu[1].spike&&lu[1].t==='≈1080',tag+'Tabelle behält „≈620“, Hinweis in der Zelle „Spiel geschätzt: kein Hinweis“, KW 45 ohne Rahmen');
+  ok(r.quiet.length===2,tag+'„unter dem Team-Median“ unverändert (KW 45 hat kein Spiel)');
+  await p.evaluate(()=>{const P=cd().players,m=_si('So 01.11');P[10].rpe[m]=8;closeM('moDashboard');openDashboard();});await p.waitForTimeout(500);
+  r=await p.evaluate(()=>Object.assign(_card(),{c:_cell(10,44)}));
+  lu=row(r,10)&&row(r,10).c.slice(-2);
+  ok(r.c.load===620&&r.c.estM===0&&r.c.est===1&&r.warn.length===1&&r.warn[0].includes(N[10])&&/\+74%/.test(r.warn[0])&&!!lu&&lu[1].spike,tag+'Luca bewertet das Spiel selbst (8 × 10 Min.): „Belastungssprung +74%“ ['+r.warn.join(' | ')+']');
+  await p.evaluate(()=>{closeM('moDashboard');_dbState.weekReportOffset=0;renderWeekReportModal();openM('moWeekReport');});await p.waitForTimeout(400);
+  r=await p.evaluate(()=>[...document.querySelectorAll('#wr-content .wr2-flags > *')].map(x=>x.textContent.replace(/\s+/g,' ').trim()));
+  ok(r.some(f=>f.includes(N[10])&&/Belastung \+74% zur Vorwoche/.test(f)),tag+'Wochenbericht: Luca „Belastung +74% zur Vorwoche“ mit eigener Spielbewertung');
+  await p.evaluate(()=>{const P=cd().players,m=_si('So 01.11');delete P[10].rpe[m];renderWeekReportModal();});await p.waitForTimeout(300);
+  r=await p.evaluate(()=>[...document.querySelectorAll('#wr-content .wr2-flags > *')].map(x=>x.textContent.replace(/\s+/g,' ').trim()));
+  ok(!r.some(f=>f.includes(N[10])&&/Belastung \+/.test(f)),tag+'Wochenbericht: ohne eigene Spielbewertung kein „Belastung +…“ für Luca');
   ok(!errs.length,tag+'keine Fehler'+(errs.length?': '+errs[0]:''));
   await c.close();}
  await b.close();console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0);})();
