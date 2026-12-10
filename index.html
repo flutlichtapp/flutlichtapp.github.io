@@ -5556,6 +5556,34 @@ body.design-heute.hxk-dk .fmt-chip.on{background:#F2C230;border-color:#F2C230;co
 body.design-heute.hxk-dk .fmt-mv{border-color:var(--hk-line);color:var(--hk-ink);}
 .fmt-reset{white-space:nowrap;}
 @media(min-width:768px){body.design-heute :is(#lp-popup,#slp-popup){max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;}}
+/* 1.2.177 (Artem 10.12., Saisonkader auf dem Handy): „Schließen“ und „Position
+   ändern/verschieben“ lagen unter dem Rand des Blatts – das Blatt scrollte, und
+   darin scrollte die Liste noch einmal. Jetzt eine Spalte: Titel und ✕ oben,
+   nur die Spielerliste scrollt, die Positions-Werkzeuge stehen immer unten.
+   Nach unten wischen schließt (_sheetSwipe). Der Computer bleibt, wie er war. */
+.slp-sheet-x{display:none;}
+@media(max-width:767px){
+  .slp-popup{max-height:none !important;overflow:hidden !important;padding-top:8px;touch-action:pan-y;}
+  .slp-popup::before{margin-bottom:4px;}
+  body.design-heute .slp-popup::before{background:#C5CEDD;}
+  body.design-heute.hxk-dk .slp-popup::before{background:var(--hk-line);}
+  .slp-sheet{display:flex;flex-direction:column;min-height:0;max-height:calc(78vh - 34px - env(safe-area-inset-bottom,0px));max-height:calc(78dvh - 34px - env(safe-area-inset-bottom,0px));}
+  .slp-sheet-head{display:flex;align-items:center;gap:8px;flex:none;min-height:44px;}
+  .slp-sheet-head .slp-popup-title{flex:1;min-width:0;margin:0 !important;}
+  .slp-sheet-x{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin-right:-8px;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.85);font-size:1.05rem;cursor:pointer;}
+  body.design-heute .slp-sheet-x{color:var(--hx-ink);}
+  body.design-heute .slp-sheet-x:active{background:var(--hx-ground);}
+  body.design-heute.hxk-dk .slp-sheet-x{color:var(--hk-ink);}
+  .slp-sheet > .slp-sheet-cur{flex:none;max-height:32vh;overflow-y:auto;overscroll-behavior:contain;}
+  .slp-sheet > .slp-sb-label{flex:none;}
+  .slp-sheet > .slp-player-picker{flex:0 1 auto;min-height:92px;max-height:none !important;overflow-y:auto;overscroll-behavior:contain;}
+  .slp-sheet > .fmt-pf{flex:none;position:relative;margin-top:6px;padding-top:8px;}
+  .slp-sheet > .fmt-pf .fmt-pf-h{height:30px;line-height:30px;margin:0 0 4px;}
+  .slp-sheet > .fmt-pf .fmt-pf-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+  .slp-sheet > .fmt-pf .fmt-chip{min-width:0;height:34px;padding:0;}
+  .slp-sheet > .fmt-pf .fmt-mv{position:absolute;top:8px;right:0;width:auto;height:30px;margin:0;padding:0 12px;}
+  .slp-sheet > .slp-popup-close{display:none;}
+}
 /* the reset under the schema, not beside it (the column is narrow) */
 body.design-heute .lp-ntop :is(#lp-fmt-btns,#slp-fmt-btns){flex-wrap:wrap !important;flex-shrink:1 !important;min-width:0;max-width:100%;}
 body.design-heute .lp-ntop :is(#lp-fmt-btns,#slp-fmt-btns) select{max-width:100%;min-width:0;}
@@ -8421,8 +8449,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.176'; // v1.2.176: Belastung – kein Hinweis (Belastungssprung, unter dem Team-Median, „+N % zur Vorwoche“) für einen Spieler, dessen Wert für ein Spiel geschätzt ist; in der Tabelle bleibt die Schätzung („≈“).
-const APP_VERSION_LABEL='1.2.176';
+const APP_VERSION='1.2.177'; // v1.2.177: Handy – Auswahl-Blatt in Saisonkader und Aufstellung: Titel und ✕ immer oben, nur die Spielerliste scrollt, „Position ändern/verschieben“ ohne Scrollen sichtbar, nach unten wischen schließt. „Bestätigt und spielberechtigt“ ohne Spieler, die nicht mehr dabei sind.
+const APP_VERSION_LABEL='1.2.177';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -42734,10 +42762,12 @@ function slpRenderStatusList(){
     if(stEl)stEl.textContent='';
     return;
   }
-  const sortedPis=[...players.keys()].sort((a,b)=>{
+  // 1.2.177 (Artem 10.12.): who is no longer on the team is not listed (and not counted)
+  const sortedPis=[...players.keys()].filter(pi=>players[pi]&&!_pGone(players[pi])).sort((a,b)=>{
     const pa=players[a],pb=players[b];
     return posRank(pa)-posRank(pb)||(+pa.nr||99)-(+pb.nr||99);
   });
+  if(!sortedPis.length){el.innerHTML='<p style="padding:14px;color:var(--gm);text-align:center;">Keine Spieler im Kader.</p>';const stE=document.getElementById('slp-status-stats');if(stE)stE.textContent='';return;}
   let html='';
   // Column headers — always shown since both columns are now always visible (pre-season)
   html+=`<div style="display:flex;align-items:center;gap:9px;padding:6px 12px;border-bottom:2px solid var(--gl);background:rgba(0,0,0,.02);font-size:.66rem;font-weight:700;color:var(--gm);text-transform:uppercase;letter-spacing:.5px;">
@@ -42772,9 +42802,9 @@ function slpRenderStatusList(){
   }).join('');
   el.innerHTML=html;
   // Stats line
-  const total=players.length;
-  const confCount=players.filter((_,i)=>conf[i]).length;
-  const regCount=players.filter((_,i)=>isRegistered(i)).length;
+  const total=sortedPis.length;
+  const confCount=sortedPis.filter(i=>conf[i]).length;
+  const regCount=sortedPis.filter(i=>isRegistered(i)).length;
   const dirtyMark=(typeof _slpStatusEffectivelyDirty==='function'&&_slpStatusEffectivelyDirty())?' · <span style="color:#a02525;font-weight:700;">● Ungespeicherte Änderungen</span>':'';
   const stEl=document.getElementById('slp-status-stats');
   if(stEl)stEl.innerHTML=`${confCount} / ${total} bestätigt · ${regCount} / ${total} spielberechtigt${dirtyMark}`;
@@ -43775,6 +43805,55 @@ function slpClearAll(){
   slpClosePopup();slpRender();
 }
 
+// 1.2.177: on the phone the picker is a sheet — pulling it down closes it.
+// The pull may start anywhere on the sheet, except on a list that is scrolled
+// down (there the finger scrolls the list). The sheet follows the finger;
+// let go after 90 px (or a quick 40 px flick) and it closes, otherwise it
+// springs back.
+function _sheetSwipe(id,closeFn){
+  const el=document.getElementById(id);
+  if(!el||el._sw)return;el._sw=1;
+  let x0=0,y0=null,dy=0,act=false,t0=0;
+  const phone=()=>window.matchMedia('(max-width:767px)').matches;
+  el.addEventListener('touchstart',e=>{
+    y0=null;act=false;
+    if(!phone()||e.touches.length!==1)return;
+    for(let n=e.target;n&&n!==el;n=n.parentNode){if(n.scrollTop>0)return;}   // a scrolled list scrolls
+    x0=e.touches[0].clientX;y0=e.touches[0].clientY;dy=0;t0=Date.now();
+  },{passive:true});
+  el.addEventListener('touchmove',e=>{
+    if(y0==null)return;
+    const t=e.touches[0];dy=t.clientY-y0;
+    if(!act){
+      const dx=Math.abs(t.clientX-x0);
+      if(dy<-8||dx>Math.max(8,dy)){y0=null;return;}     // up or sideways: not ours
+      if(dy<=8)return;
+      act=true;el.style.transition='none';
+    }
+    if(e.cancelable)e.preventDefault();
+    el.style.transform='translateY('+Math.max(0,dy)+'px)';
+  },{passive:false});
+  const end=()=>{
+    if(y0==null)return;
+    const d=dy,was=act;y0=null;act=false;
+    if(!was)return;
+    el.style.transition='transform .17s ease-out';
+    if(d>90||(d>40&&Date.now()-t0<260)){
+      el.style.transform='translateY(100%)';
+      setTimeout(()=>{el.style.transform='';el.style.transition='';try{closeFn();}catch(_){}},170);
+    }else{
+      el.style.transform='';
+      setTimeout(()=>{el.style.transition='';},190);
+    }
+  };
+  el.addEventListener('touchend',end);
+  el.addEventListener('touchcancel',end);
+}
+(function(){
+  const go=()=>{_sheetSwipe('slp-popup',()=>slpClosePopup());_sheetSwipe('lp-popup',()=>lpClosePopup());};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+
 // Close popups when clicking outside
 document.addEventListener('click',(e)=>{
   // SLP popup
@@ -44140,12 +44219,14 @@ _pubCleanupSchedule();
   <!-- Body -->
   <!-- Match planner popup -->
   <div class="slp-popup" id="lp-popup" style="display:none;z-index:900;" onclick="event.stopPropagation()">
-    <div class="slp-popup-title" id="lp-popup-title">Position</div>
-    <div id="lp-popup-current"></div>
+    <div class="slp-sheet">
+    <div class="slp-sheet-head"><div class="slp-popup-title" id="lp-popup-title">Position</div><button type="button" class="slp-sheet-x" aria-label="Schließen" onclick="lpClosePopup()">✕</button></div>
+    <div class="slp-sheet-cur" id="lp-popup-current"></div>
     <div class="slp-sb-label" style="font-size:.57rem;margin-bottom:5px;">Anderen Spieler wählen:</div>
     <div class="slp-player-picker" id="lp-popup-picker"></div>
     <div class="fmt-pf" id="lp-popup-fmt" hidden></div>
     <button class="slp-popup-close" onclick="lpClosePopup()">Schließen</button>
+    </div>
   </div>
   <div class="lp-body">
     <div class="lp-pcard">
@@ -44802,12 +44883,14 @@ _pubCleanupSchedule();
   </div>
   <!-- Slot popup (positioned by JS) -->
   <div class="slp-popup" id="slp-popup" style="display:none;" onclick="event.stopPropagation()">
-    <div class="slp-popup-title" id="slp-popup-title">Position</div>
-    <div class="slp-assigned" id="slp-popup-assigned"></div>
+    <div class="slp-sheet">
+    <div class="slp-sheet-head"><div class="slp-popup-title" id="slp-popup-title">Position</div><button type="button" class="slp-sheet-x" aria-label="Schließen" onclick="slpClosePopup()">✕</button></div>
+    <div class="slp-assigned slp-sheet-cur" id="slp-popup-assigned"></div>
     <div class="slp-sb-label" style="font-size:.57rem;margin-bottom:5px;">Hinzufügen:</div>
     <div class="slp-player-picker" id="slp-popup-picker"></div>
     <div class="fmt-pf" id="slp-popup-fmt" hidden></div>
     <button class="slp-popup-close" onclick="slpClosePopup()">Schließen</button>
+    </div>
   </div>
 </div>
 
