@@ -5252,6 +5252,17 @@ body.design-heute .slp-leg2-lv b{color:var(--hx-ink);}
 .slp-lv{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.08);flex-shrink:0;}
 .slp-lv button{border:none;background:transparent;color:rgba(255,255,255,.7);font:600 .66rem 'Barlow',sans-serif;padding:3px 7px;border-radius:999px;cursor:pointer;}
 .slp-lv button.on{background:#F2C230;color:#14213D;}
+/* 1.2.178: the question for a third Stammposition, and „Profil: …“ */
+.slp-lvask{margin:0 0 8px;padding:10px 12px;border-radius:10px;background:rgba(242,194,48,.14);border:1px solid rgba(242,194,48,.6);}
+.slp-lvask-t{font:500 .8rem/1.35 'Barlow',sans-serif;color:#fff;margin-bottom:8px;}
+.slp-lvask-b{display:flex;gap:6px;flex-wrap:wrap;}
+.slp-lvask-b button{min-height:36px;padding:0 16px;border-radius:999px;border:1px solid #F2C230;background:#F2C230;color:#0E2350;font:700 .8rem 'Barlow',sans-serif;cursor:pointer;}
+.slp-lvask-b button.x{background:transparent;border-color:rgba(255,255,255,.35);color:#fff;font-weight:600;}
+body.design-heute .slp-lvask-t{color:var(--hx-ink);}
+body.design-heute .slp-lvask-b button.x{border-color:#B9C5D8;color:var(--hx-ink);}
+body.design-heute.hxk-dk .slp-lvask-t{color:var(--hk-ink);}
+body.design-heute.hxk-dk .slp-lvask-b button.x{border-color:var(--hk-line);color:var(--hk-ink);}
+.slp-pfd{display:block;font:600 .62rem 'Barlow',sans-serif;color:#E0912F;margin-top:1px;}
 body.design-heute .slp-lv{background:var(--hx-card2);}
 body.design-heute .slp-lv button{color:var(--hx-muted);}
 body.design-heute .slp-lv button.on{background:var(--hx-solid,#14213D);color:var(--hx-on-solid,#fff);}
@@ -8449,8 +8460,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.177'; // v1.2.177: Handy – Auswahl-Blatt in Saisonkader und Aufstellung: Titel und ✕ immer oben, nur die Spielerliste scrollt, „Position ändern/verschieben“ ohne Scrollen sichtbar, nach unten wischen schließt. „Bestätigt und spielberechtigt“ ohne Spieler, die nicht mehr dabei sind.
-const APP_VERSION_LABEL='1.2.177';
+const APP_VERSION='1.2.178'; // v1.2.178: Saisonkader – wer nicht mehr dabei ist, steht nicht mehr im Kaderplan (und zählt nicht bei der Besetzung, kein „Ersatz“-Hinweis im Spieltag); höchstens zwei Stammpositionen je Spieler (bei der dritten fragt das Fenster, welche „kann auch“ wird); das Profil zeigt den Saisonkader des Spielers, im Fenster steht „Profil: …“, wenn die Stammposition nicht zu den Positionen im Profil passt. Nur Trainer.
+const APP_VERSION_LABEL='1.2.178';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -27121,6 +27132,8 @@ function openPlayerStats(pi,opts){
       // Spielzeit (1.2.58)
       try{const _pt=computePlayTime(_D,UI.currentSeason).rows.find(r=>r.pi===pi);
         if(_pt)info.push(_row('Spielzeit',_pt.share+'\u00a0% <span class="tp-note">('+_pt.mins+' von '+_pt.poss+' Min.'+(_pt.last.length?' · zuletzt '+_pt.last.map(x=>x.m).join(' · '):'')+')</span>'));}catch(e){}
+      // Saisonkader (1.2.178): where the trainers' plan has him
+      try{const _sk=slpPlanOf(pi);if(_sk)info.push(_row('Saisonkader',_sk));}catch(e){}
       const _nb=sbNextBan(p,_D,UI.currentSeason);
       if(_nb)info.push(_row('Gesperrt',escapeHtml(sbBanText(_nb,_D).replace(/^gesperrt /,''))+' \u2013 fehlt am '+escapeHtml(_D.sessions[_nb.ti].date)));
     }
@@ -32567,7 +32580,7 @@ function _lpSlpCtx(){
   const att=pi=>{const p=P[pi];let a=0,n=0;tr.forEach(x=>{if(!join(p,x.ss))return;const v=p.s&&p.s[x.i];if(v===1||v===0||v===2){n++;if(v===1)a++;}});return n?a/n:0;};
   const disc=pi=>{try{return typeof lpDisciplineState==='function'&&lpDisciplineState(pi)?1:0;}catch(e){return 0;}};
   const psl=fmtSlots(plan.formation,plan.customSlots);
-  const cand=sl=>{const res=[];psl.forEach(ps=>{if(ps.lbl!==sl.lbl&&!(Array.isArray(sl.pos)&&Array.isArray(ps.pos)&&ps.pos[0]===sl.pos[0]))return;(plan.slots[ps.id]||[]).forEach(pi=>{if(P[pi]&&!res.some(o=>o.pi===pi))res.push({pi,l:_slpLv(P[pi],ps)});});});return res;};
+  const cand=sl=>{const res=[];psl.forEach(ps=>{if(ps.lbl!==sl.lbl&&!(Array.isArray(sl.pos)&&Array.isArray(ps.pos)&&ps.pos[0]===sl.pos[0]))return;(plan.slots[ps.id]||[]).forEach(pi=>{if(P[pi]&&!_pGone(P[pi])&&!res.some(o=>o.pi===pi))res.push({pi,l:_slpLv(P[pi],ps)});});});return res;};   // 1.2.178: not who has left (he was „nicht dabei → Ersatz“ before every match)
   return {D,s,si,P,plan,can,out,att,disc,cand};
 }
 function lpFromSeason(){
@@ -42811,7 +42824,7 @@ function slpRenderStatusList(){
 }
 
 // ══ SEASON LINEUP PLANNER ════════════════════════════════════
-let slpState={formation:'4-2-3-1',slots:{},currentId:null,openSlot:null,editing:false};
+let slpState={formation:'4-2-3-1',slots:{},currentId:null,openSlot:null,editing:false,lvAsk:null};
 let _slpMeasureCtx=null;
 // slots: { slotId: [playerIdx, playerIdx, ...] }  priority order
 
@@ -43047,12 +43060,69 @@ function _slpLv(p,sl){
 function _slpSlot(id){return fmtSlots(slpState.formation,slpState.customSlots).find(x=>x.id===id)||(FORMATIONS[slpState.formation]||[]).find(x=>x.id===id);}
 // Who really covers a position: Stammposition and kann auch, not who learns it
 function _slpCover(sl){const P=(cd()||{}).players||[];return (slpState.slots[sl.id]||[]).filter(pi=>P[pi]&&_slpLv(P[pi],sl)!=='l').length;}
+// 1.2.178 (Artem 10.12.: „Согласен со всем“): at most two Stammpositionen per
+// player. With Stamm on every position „Aus dem Saisonkader“ cannot know where
+// he goes first. „kann auch“ and „lernt“ stay unlimited — depth is the point
+// of the plan. Counted are the positions (by name, two IV count once) he
+// stands on in the plan that is open.
+const SLP_STAMM_MAX=2;
+function _slpStammOf(pi){
+  const P=(cd()||{}).players||[],p=P[pi],res=[];
+  if(!p)return res;
+  fmtSlots(slpState.formation,slpState.customSlots).forEach(sl=>{
+    if(!(slpState.slots[sl.id]||[]).includes(pi)||res.includes(sl.lbl))return;
+    if(_slpLv(p,sl)==='s')res.push(sl.lbl);
+  });
+  return res;
+}
 function slpSetLv(slotId,pi,lv){
   if(typeof canEdit==='function'&&!canEdit())return;
   const D=cd(),p=D&&D.players&&D.players[pi],sl=_slpSlot(slotId);
   if(!p||!sl||!SLP_LV[lv])return;
+  slpState.lvAsk=null;
+  if(lv==='s'&&_slpLv(p,sl)!=='s'){
+    const has=_slpStammOf(pi).filter(l=>l!==sl.lbl);
+    // a third one: the window asks which of the others becomes „kann auch“
+    if(has.length>=SLP_STAMM_MAX){slpState.lvAsk={slotId,pi,has};slpRenderPopup(slotId);return;}
+  }
   const nx=Object.assign({},p.slv||{});nx[sl.lbl]=lv;p.slv=nx;
   snap();saveG();slpRender();slpRenderPopup(slotId);
+}
+function slpLvSwap(i){
+  const a=slpState.lvAsk;slpState.lvAsk=null;
+  if(!a||(typeof canEdit==='function'&&!canEdit()))return;
+  const D=cd(),p=D&&D.players&&D.players[a.pi],sl=_slpSlot(a.slotId),old=a.has[i];
+  if(!p||!sl||!old)return;
+  const nx=Object.assign({},p.slv||{});nx[old]='k';nx[sl.lbl]='s';p.slv=nx;
+  snap();saveG();slpRender();slpRenderPopup(a.slotId);
+}
+function slpLvAskCancel(){const a=slpState.lvAsk;slpState.lvAsk=null;if(a)slpRenderPopup(a.slotId);}
+// Put on a position that would be his third Stammposition (his position in
+// the profile, or one he was Stamm on before): here he is „kann auch“
+function _slpStammCap(slotId,pi){
+  const D=cd(),p=D&&D.players&&D.players[pi],sl=_slpSlot(slotId);
+  if(!p||!sl||_slpLv(p,sl)!=='s')return false;
+  const has=_slpStammOf(pi).filter(l=>l!==sl.lbl);
+  if(has.length<SLP_STAMM_MAX)return false;
+  const nx=Object.assign({},p.slv||{});nx[sl.lbl]='k';p.slv=nx;
+  try{saveG();}catch(e){}
+  if(typeof showSaveFlash==='function')showSaveFlash('Stamm ist schon '+has.join(' und ')+' \u2013 hier \u201ekann auch\u201c');
+  return true;
+}
+// The profile's row „Saisonkader“ (1.2.178): where the last saved plan has
+// him, with the level. For the trainers only — plan and levels are in no
+// player's slice.
+function slpPlanOf(pi){
+  const D=cd(),P=(D&&D.players)||[],p=P[pi],plan=_slpLatestPlan();
+  if(!p||_pGone(p)||!plan||!plan.slots)return '';
+  const out=[];
+  fmtSlots(plan.formation,plan.customSlots).forEach(sl=>{
+    if(!(plan.slots[sl.id]||[]).includes(pi)||out.some(o=>o.lbl===sl.lbl))return;
+    out.push({lbl:sl.lbl,l:_slpLv(p,sl)});
+  });
+  if(!out.length)return '';
+  out.sort((a,b)=>'skl'.indexOf(a.l)-'skl'.indexOf(b.l));
+  return out.map(o=>escapeHtml(o.lbl)+' <span class="tp-note">'+(o.l==='s'?'Stamm':o.l==='k'?'kann auch':'lernt')+'</span>').join(' \u00b7 ');
 }
 
 function slpSetFormation(f){
@@ -43093,7 +43163,10 @@ function slpRender(){
   const players=(D&&D.players)||[];
   // Defensive: clean up stale refs (indices that don't point to existing players).
   // This happens when players were deleted but slpState wasn't refreshed.
-  const _isValidPi=(pi)=>typeof pi==='number'&&pi>=0&&pi<players.length&&players[pi];
+  // 1.2.178 (Artem 10.12.): and who is no longer on the team. He kept
+  // standing on his positions, the plan said „doppelt besetzt“ with one of
+  // the two gone. The saved plan loses him with the next „Kaderplan speichern“.
+  const _isValidPi=(pi)=>typeof pi==='number'&&pi>=0&&pi<players.length&&players[pi]&&!_pGone(players[pi]);
   Object.keys(slpState.slots).forEach(slotId=>{
     const arr=slpState.slots[slotId];
     if(!Array.isArray(arr))return;
@@ -43449,7 +43522,7 @@ function slpClickSlot(e,slotId){
   if(_fmtClickBlocked())return;   // the circle was just moved
   if(slpState.openSlot===slotId){slpClosePopup();return;}
   if(typeof _navArm==='function')_navArm(); // inside the tap → back closes the picker first
-  slpState.openSlot=slotId;
+  slpState.openSlot=slotId;slpState.lvAsk=null;
   slpRender();
   // Position popup near the slot
   const svgEl=document.getElementById('slp-pitch');
@@ -43496,11 +43569,17 @@ function slpRenderPopup(slotId){
     if(!assigned.length){
       assignedEl.innerHTML='<div style="font-size:.7rem;color:rgba(255,255,255,.6);padding:3px 0 6px;font-style:italic;">Noch keine Spieler</div>';
     } else {
-      assignedEl.innerHTML=assigned.map((pi,i)=>{
+      // 1.2.178: a third Stammposition — which of the others gives way?
+      const ask=slpState.lvAsk&&slpState.lvAsk.slotId===slotId&&players[slpState.lvAsk.pi]?slpState.lvAsk:null;
+      const askHtml=ask?`<div class="slp-lvask" role="alertdialog"><div class="slp-lvask-t"><b>${escapeHtml(getDisplayName(players[ask.pi]))}</b> hat schon ${ask.has.length===2?'zwei':ask.has.length} Stammpositionen: ${escapeHtml(ask.has.length>1?ask.has.slice(0,-1).join(', ')+' und '+ask.has[ask.has.length-1]:ask.has[0])}. Welche wird „kann auch“?</div><div class="slp-lvask-b">${ask.has.map((l,i)=>`<button type="button" onclick="slpLvSwap(${i})">${escapeHtml(l)}</button>`).join('')}<button type="button" class="x" onclick="slpLvAskCancel()">Abbrechen</button></div></div>`:'';
+      assignedEl.innerHTML=askHtml+assigned.map((pi,i)=>{
         const p=players[pi];if(!p)return'';
+        // Stamm on a position the profile does not name: say what the profile says
+        const _pf=[p.pos,p.pos2].filter(Boolean);
+        const _pfd=_slpLv(p,slot)==='s'&&_pf.length&&!_pf.some(x=>x===slot.lbl||(Array.isArray(slot.pos)&&slot.pos.includes(x)));
         return `<div class="slp-assigned-row">
           <span class="nr">${p.nr||'–'}</span>
-          <span class="name ${_slpSbCls(pi)}">${getDisplayName(p)}</span>
+          <span class="name ${_slpSbCls(pi)}">${getDisplayName(p)}${_pfd?`<small class="slp-pfd">Profil: ${escapeHtml(_pf.join(' / '))}</small>`:''}</span>
           <span class="slp-lv" role="group" aria-label="Stufe">${['s','k','l'].map(k=>`<button type="button" class="${_slpLv(p,slot)===k?'on':''}" onclick="slpSetLv('${slotId}',${pi},'${k}')" title="${SLP_LV[k]}">${k==='s'?'Stamm':k==='k'?'kann':'lernt'}</button>`).join('')}</span>
           <span class="del-btn" onclick="slpRemoveFromSlot('${slotId}',${i})">✕</span>
         </div>`;
@@ -43546,6 +43625,7 @@ function slpAddToSlot(slotId,pi){
   if(!slpState.slots[slotId])slpState.slots[slotId]=[];
   if(!slpState.slots[slotId].includes(pi)){
     slpState.slots[slotId].push(pi);
+    _slpStammCap(slotId,pi);   // 1.2.178
     slpRender();slpRenderPopup(slotId);
     _slpAnimateDrop(slotId,pi);
   }
@@ -43717,10 +43797,11 @@ function slpAssignViaDrop(slotId,pi){
   }
   snap();
   slpState.slots[slotId].push(pi);
+  const _cap=_slpStammCap(slotId,pi);   // 1.2.178
   saveG();
   slpRender();
   _slpAnimateDrop(slotId,pi);
-  if(typeof showSaveFlash==='function')showSaveFlash('✓ Zugewiesen');
+  if(!_cap&&typeof showSaveFlash==='function')showSaveFlash('✓ Zugewiesen');
 }
 // The pitch is drawn anew after a drop, so nothing would show where the player
 // went: the position's circle pulses once and his name lights up briefly.
@@ -43753,7 +43834,7 @@ function slpRemoveFromSlot(slotId,idx){
 function slpClosePopup(){
   const p=document.getElementById('slp-popup');
   if(p)p.style.display='none';
-  slpState.openSlot=null;
+  slpState.openSlot=null;slpState.lvAsk=null;
   slpRender();
 }
 
