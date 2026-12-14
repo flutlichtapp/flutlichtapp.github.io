@@ -14,6 +14,11 @@
 // Wochenbericht keine Prozentzahl mehr (KW 44 mit geschätztem Spiel), und am
 // Ende: Luca 10 Minuten im Spiel, nicht bewertet → kein Sprung; mit eigener
 // Bewertung → Sprung.
+// 1.2.179 (Artem 14.12., erste echte Hinweise): in einer Woche mit EINER
+// Einheit ist die Wochensumme eine einzige Bewertung – zwei „Sprünge“ und zwei
+// „unter dem Median“ waren Rauschen. Hinweise nur für Wochen mit mindestens
+// zwei Einheiten (für den Sprung: beide Wochen). Am Ende: Mi 04.11. (KW 45 hat
+// nur das Dienstagstraining) – kein Hinweis; Sa 07.11. – Hinweis.
 // node tools/tests/t_last175.js [index.html] [shotdir]
 const {chromium}=require('playwright');const {NOW,setupTrainer,HTML}=require('./fx.js');
 const out=process.argv[3]||'';
@@ -90,7 +95,7 @@ const card=()=>{const b=document.getElementById('moDashboard');const q=s=>[...b.
   ok(!!mz&&mz[0].t==='≈1710'&&mz[0].est&&mz[1].t==='1080'&&!mz[1].est,tag+'Max: KW 44 „≈1710“ (teils geschätzt), KW 45 „1080“ (alles selbst)');
   ok(r.quiet.some(q=>q.startsWith(N[11]+' ')&&/≈540/.test(q))&&r.quiet.some(q=>q.startsWith(N[9]+' '))&&!r.quiet.some(q=>q.startsWith(N[8]+' '))&&r.quiet.length===2,
     tag+'„Deutlich unter dem Team-Median“: Paul und Ben (je eine von zwei Einheiten), nicht Emil (fehlte ganz) ['+r.quiet.join(' | ')+']');
-  ok(/≈ = teils geschätzt/.test(r.note)&&/ab 5 Bewertungen/.test(r.note)&&/Rahmen = Anstieg über 30% zur Vorwoche/.test(r.note)&&/Hinweise nur, wenn der Spieler seine Spiele selbst bewertet hat\./.test(r.note),tag+'Erklärung unter der Tabelle nennt „≈“, „ab 5 Bewertungen“, den Rahmen und „Hinweise nur, wenn der Spieler seine Spiele selbst bewertet hat.“');
+  ok(/≈ = teils geschätzt/.test(r.note)&&/ab 5 Bewertungen/.test(r.note)&&/Rahmen = Anstieg über 30% zur Vorwoche/.test(r.note)&&/Hinweise nur für Wochen mit mindestens 2 Einheiten und wenn der Spieler seine Spiele selbst bewertet hat\./.test(r.note),tag+'Erklärung unter der Tabelle nennt „≈“, „ab 5 Bewertungen“, den Rahmen und „Hinweise nur für Wochen mit mindestens 2 Einheiten und wenn der Spieler seine Spiele selbst bewertet hat.“');
   ok(r.rows.every(x=>x.c.every(k=>k.fit)),tag+'jede Zahl passt in ihre Zelle (auch „≈1710“)');
   ok(r.tab,tag+'alle sechs Wochen ohne Querscrollen sichtbar – die neueste Woche steht nicht außerhalb');
   if(out){await p.evaluate(()=>{const e=document.querySelector('#moDashboard .load-table');if(e)e.scrollIntoView({block:'center'});});await p.waitForTimeout(200);await p.screenshot({path:out+'/last175_'+vp.width+'_tab.png'});
@@ -129,6 +134,25 @@ const card=()=>{const b=document.getElementById('moDashboard');const q=s=>[...b.
   await p.evaluate(()=>{const P=cd().players,m=_si('So 01.11');delete P[10].rpe[m];renderWeekReportModal();});await p.waitForTimeout(300);
   r=await p.evaluate(()=>[...document.querySelectorAll('#wr-content .wr2-flags > *')].map(x=>x.textContent.replace(/\s+/g,' ').trim()));
   ok(!r.some(f=>f.includes(N[10])&&/Belastung \+/.test(f)),tag+'Wochenbericht: ohne eigene Spielbewertung kein „Belastung +…“ für Luca');
+  // ── 1.2.179: a week with one event gives no hint ──
+  // Mika: week 44 only Tuesday (≈540), Tuesday of week 45 rated 10 (900 → +67 %). Tom rated that Tuesday 2 (180).
+  await p.evaluate(()=>{closeM('moWeekReport');const P=cd().players,d=_si('Di 03.11');P[14].s[_si('Fr 30.10')]=0;P[14].rpe[d]=10;P[2].rpe[d]=2;});
+  await p.clock.setSystemTime(new Date('2026-11-04T12:00:00+01:00'));
+  await p.evaluate(()=>openDashboard());await p.waitForTimeout(500);
+  r=await p.evaluate(()=>{const m=computeLoadMatrix(dbGetData(),6);return Object.assign(_card(),{nEv:m.nEv.slice(-2),wk:m.weeks.slice(-2),mika:_cell(14,45),mika44:_cell(14,44),tom:_cell(2,45)});});
+  let mk=row(r,14)&&row(r,14).c.slice(-1)[0];
+  ok(r.wk.join()==='44,45'&&r.nEv.join()==='3,1'&&r.mika44.load===540&&r.mika.load===900&&r.tom.load===180,tag+'Mi 04.11.: KW 45 hat eine Einheit; Mika 540 → 900 (+67 %), Tom 180 (Median der Woche weit darüber)');
+  ok(!r.warn.length&&!r.quiet.length&&!!mk&&mk.t==='900'&&!mk.spike,tag+'Woche mit einer Einheit: kein „Belastungssprung“, kein „unter dem Team-Median“, kein Rahmen');
+  await p.evaluate(()=>{closeM('moDashboard');_dbState.weekReportOffset=0;renderWeekReportModal();openM('moWeekReport');});await p.waitForTimeout(400);
+  r=await p.evaluate(()=>({f:[...document.querySelectorAll('#wr-content .wr2-flags > *')].map(x=>x.textContent.replace(/\s+/g,' ').trim()),ch:[...document.querySelectorAll('#wr-content .wr2-lrow')].map(x=>x.querySelector('.wr2-lch').textContent).filter(Boolean)}));
+  ok(!r.f.some(f=>/Belastung \+/.test(f))&&!r.ch.length,tag+'Wochenbericht derselben Woche: kein „Belastung +…“, keine Prozentzahlen');
+  await p.evaluate(()=>closeM('moWeekReport'));
+  await p.clock.setSystemTime(NOW);
+  await p.evaluate(()=>openDashboard());await p.waitForTimeout(500);
+  r=await p.evaluate(()=>Object.assign(_card(),{nEv:computeLoadMatrix(dbGetData(),6).nEv.slice(-2),mika:_cell(14,45)}));
+  ok(r.nEv.join()==='3,2'&&r.mika.load===1440&&r.warn.length===1&&r.warn[0].includes(N[14])&&/\+167%/.test(r.warn[0]),tag+'Sa 07.11. (zwei Einheiten in KW 45): Mika 540 → ≈1440, „Belastungssprung +167%“ ['+r.warn.join(' | ')+']');
+  ok(r.quiet.length===2&&!r.quiet.some(q=>q.startsWith(N[2]+' ')),tag+'„unter dem Team-Median“ wieder wie vorher (Paul, Ben), Tom mit 180 + 540 nicht');
+  await p.evaluate(()=>closeM('moDashboard'));
   ok(!errs.length,tag+'keine Fehler'+(errs.length?': '+errs[0]:''));
   await c.close();}
  await b.close();console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0);})();

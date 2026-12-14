@@ -551,7 +551,7 @@ body.no-anim *,body.no-anim *::before,body.no-anim *::after{transition:none !imp
 /* Appearance: compact mode */
 body.compact td{padding:3px 5px !important;}
 body.compact .pl-row{padding:3px 8px !important;font-size:.72rem !important;}
-body.compact .mob{padding:14px 16px !important;}
+body.compact .mob{padding:14px 16px !important;--mob-px:16px;}
 body.compact .toolbar{padding:3px 14px !important;}
 
 /* Appearance: dark mode (modals & lists) */
@@ -842,7 +842,7 @@ tr:hover .drb{color:var(--gm);}
 /* Calendar */
 .cal-wrap{display:flex;flex-direction:column;gap:14px;}
 .mo.open{display:flex;}
-.mob{background:#fff;border-radius:14px;padding:20px 24px;max-width:96vw;box-shadow:0 10px 44px rgba(0,0,0,.25);max-height:92vh;overflow-y:auto;}
+.mob{background:#fff;border-radius:14px;padding:20px 24px;max-width:96vw;box-shadow:0 10px 44px rgba(0,0,0,.25);max-height:92vh;overflow-y:auto;--mob-px:24px;}
 /* Sticky header: keeps close (×) / back buttons visible while scrolling long modals.
    Targets first child of .mob that contains a close button (.btn.bs). Works in
    all modern browsers (Chrome 105+, Safari 15.4+, FF 121+). Background bleeds
@@ -850,8 +850,14 @@ tr:hover .drb{color:var(--gm);}
 .mob > *:first-child:has(button.bs){
   position:sticky;
   top:-20px;
-  margin:-20px -24px 12px;
-  padding:16px 24px 10px;
+  /* 1.2.179 (Artem 14.12.: „Trainingsprofil lässt sich auf dem Handy ein
+     bisschen nach links und rechts schieben“): the row bled a fixed 24 px to
+     each side, but the window's side padding is 16 px in the compact layout
+     (the default) — it stuck out 8 px and every window with a pinned first
+     row scrolled sideways, on the phone and on the computer. --mob-px is set
+     wherever the side padding of .mob is set. */
+  margin:-20px calc(-1 * var(--mob-px,24px)) 12px;
+  padding:16px var(--mob-px,24px) 10px;
   background:var(--hx-card,#fff);
   z-index:100;
   border-bottom:1px solid rgba(0,0,0,.06);
@@ -1683,7 +1689,7 @@ select.slp-fmt-btn option:checked{background:var(--bm);color:#fff;}
   .mob{
     width:100% !important;max-width:100vw !important;
     border-radius:18px 18px 0 0;
-    padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));
+    padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));--mob-px:16px;
     max-height:88vh;box-sizing:border-box;
     display:block;overflow-y:auto;overscroll-behavior:contain;
     animation:sheetUp .24s cubic-bezier(.22,1,.36,1);
@@ -4696,7 +4702,7 @@ body.design-heute{--hx-pw:460px;}
 @keyframes hxPanelUp{from{transform:translateY(24px);opacity:.3;}to{transform:none;opacity:1;}}
 @media(min-width:768px){
   body.design-heute .mo.hx-panel{left:auto;right:0;width:min(var(--hx-pw),calc(100vw - var(--hx-navw,232px)));background:none;backdrop-filter:none;align-items:stretch;justify-content:stretch;padding:0 !important;}
-  body.design-heute .mo.hx-panel > .mob{width:100% !important;max-width:none !important;height:100% !important;max-height:none !important;border-radius:22px 0 0 22px;box-shadow:-30px 0 60px -24px rgba(14,35,80,.4),-1px 0 0 var(--hx-line);animation:hxPanelIn .22s cubic-bezier(.22,1,.36,1);box-sizing:border-box;padding:22px 24px 28px !important;}
+  body.design-heute .mo.hx-panel > .mob{width:100% !important;max-width:none !important;height:100% !important;max-height:none !important;border-radius:22px 0 0 22px;box-shadow:-30px 0 60px -24px rgba(14,35,80,.4),-1px 0 0 var(--hx-line);animation:hxPanelIn .22s cubic-bezier(.22,1,.36,1);box-sizing:border-box;padding:22px 24px 28px !important;--mob-px:24px;}
   /* Detail statistics on top of the profile: give it a backdrop over the rest */
   body.design-heute :is(#moPlayerStatsExt,#moSessAtt,#moRpeAll).hx-panel > .mob{box-shadow:-40px 0 80px -20px rgba(14,35,80,.5),-1px 0 0 var(--hx-line);}
 }
@@ -8460,8 +8466,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.178'; // v1.2.178: Saisonkader – wer nicht mehr dabei ist, steht nicht mehr im Kaderplan (und zählt nicht bei der Besetzung, kein „Ersatz“-Hinweis im Spieltag); höchstens zwei Stammpositionen je Spieler (bei der dritten fragt das Fenster, welche „kann auch“ wird); das Profil zeigt den Saisonkader des Spielers, im Fenster steht „Profil: …“, wenn die Stammposition nicht zu den Positionen im Profil passt. Nur Trainer.
-const APP_VERSION_LABEL='1.2.178';
+const APP_VERSION='1.2.179'; // v1.2.179: Fenster (Trainings- und Spielerprofil und 20 weitere) ließen sich seitlich ein paar Pixel schieben – die angeheftete Kopfzeile ragte 8 px über den Rand. Belastung: Hinweise nur für Wochen mit mindestens zwei Einheiten (in einer Woche mit einem Training waren sie Rauschen).
+const APP_VERSION_LABEL='1.2.179';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -20614,6 +20620,7 @@ const LOAD_SPIKE_PCT=30;
 // load. The table keeps the estimate („≈“), so the weekly sum is not too low;
 // a hint needs the player's own match rating.
 const LOAD_HINTS_ON=true;
+const LOAD_MIN_EV=2;   // 1.2.179: a hint needs a week with at least two events
 function computeLoadMatrix(data,weeks){
   const {block,season,players}=data;
   weeks=weeks||6;
@@ -20660,7 +20667,8 @@ function computeLoadMatrix(data,weeks){
     if((_pGone(p)||p.trial)&&row.every(c=>!c.possible))return;   // 1.2.57
     perPlayer[pi]={name:getDisplayName?getDisplayName(p):p.name,row};
   });
-  return {weeks:shown.map(k=>parseInt(k.split('-W')[1],10)),perPlayer};
+  // nEv: how many events took place in each week (1.2.179)
+  return {weeks:shown.map(k=>parseInt(k.split('-W')[1],10)),perPlayer,nEv:shown.map(k=>sessOf[k]?sessOf[k].list.length:0)};
 }
 // Every rating in one place. The load table shows weekly SUMS; this shows the
 // raw values per session, which is what you need to check whether a figure is
@@ -20734,6 +20742,12 @@ function dbRenderLoadCard(data){
       +'<div class="u-empty-txt">Noch keine Belastungs-R\u00fcckmeldungen. Sobald Spieler nach dem Training bewerten, erscheint hier die Wochenauswertung.</div></div></div>';
   }
   const last=m.weeks.length-1,prev=last-1;
+  // 1.2.179 (Artem 14.12., first real hints): the last week had one training,
+  // and the hints it produced were noise – with a single event the weekly sum
+  // is one rating. A hint needs a week with at least LOAD_MIN_EV events; a
+  // jump needs it in both weeks (after a one-training week everyone would
+  // „jump“).
+  const wOk=i=>i>=0&&(m.nEv||[])[i]>=LOAD_MIN_EV;
   // Spikes: last week vs the one before, only where both weeks carry data
   const spikes=[];
   const quiet=[];
@@ -20745,7 +20759,7 @@ function dbRenderLoadCard(data){
     const b=B?B.load:0;
     if(b>0)lastLoads.push(b);
     // 1.2.175: only where both weeks are complete for him
-    if(a>0&&b>0&&!A.miss&&!B.miss&&!A.estM&&!B.estM){   // 1.2.176: and his own match rating
+    if(a>0&&b>0&&wOk(prev)&&wOk(last)&&!A.miss&&!B.miss&&!A.estM&&!B.estM){   // 1.2.176: and his own match rating
       const chg=Math.round((b-a)/a*100);
       if(LOAD_HINTS_ON&&chg>=LOAD_SPIKE_PCT)spikes.push({name:v.name,a,b,chg,ta:tl(A),tb:tl(B)});
     }
@@ -20757,7 +20771,7 @@ function dbRenderLoadCard(data){
     const b=B?B.load:0;
     // 1.2.175: he trained that week (who was away is in the attendance, not
     // here) and the week is complete for him
-    if(LOAD_HINTS_ON&&median>0&&B&&B.there>0&&!B.miss&&!B.estM&&b<median*0.6)quiet.push({name:v.name,load:b,median,t:tl(B)});
+    if(LOAD_HINTS_ON&&median>0&&wOk(last)&&B&&B.there>0&&!B.miss&&!B.estM&&b<median*0.6)quiet.push({name:v.name,load:b,median,t:tl(B)});
   });
   const maxLoad=Math.max(1,...rows.flatMap(([,v])=>v.row.map(c=>c.load)));
   let html='<div class="db-section"><div class="db-h" style="display:flex;align-items:center;gap:8px;">'
@@ -20785,7 +20799,7 @@ function dbRenderLoadCard(data){
     html+='<div class="load-row"><span class="load-nm">'+escapeHtml(v.name)+'</span>';
     v.row.forEach((c,i)=>{
       const prevC=i>0?v.row[i-1].load:0;
-      const spike=LOAD_HINTS_ON&&(prevC>0&&c.load>0&&!c.miss&&!v.row[i-1].miss&&!c.estM&&!v.row[i-1].estM&&((c.load-prevC)/prevC*100)>=LOAD_SPIKE_PCT);
+      const spike=LOAD_HINTS_ON&&(prevC>0&&c.load>0&&wOk(i)&&wOk(i-1)&&!c.miss&&!v.row[i-1].miss&&!c.estM&&!v.row[i-1].estM&&((c.load-prevC)/prevC*100)>=LOAD_SPIKE_PCT);
       // 1.2.175: the estimated share makes the cell paler; „≈“ and italics say it in words
       const isEst=c.est>0&&c.load>0;
       const inten=c.load?Math.max(.12,c.load/maxLoad)*(isEst?1-.4*Math.min(1,c.estLoad/c.load):1):0;
@@ -20796,7 +20810,7 @@ function dbRenderLoadCard(data){
     html+='</div>';
   });
   html+='</div><div class="load-note">Load = Bewertung \u00d7 Minuten. <b>\u2248</b> = teils gesch\u00e4tzt: Wer da war und nicht bewertet hat, z\u00e4hlt mit dem Median der Einheit \u00d7 seinen Minuten (ab '+RPE_EST_MIN+' Bewertungen). \u2013 = nicht da oder zu wenige Bewertungen.'
-    +(LOAD_HINTS_ON?' Rahmen = Anstieg \u00fcber '+LOAD_SPIKE_PCT+'% zur Vorwoche. Hinweise nur, wenn der Spieler seine Spiele selbst bewertet hat.':'')+'</div></div>';
+    +(LOAD_HINTS_ON?' Rahmen = Anstieg \u00fcber '+LOAD_SPIKE_PCT+'% zur Vorwoche. Hinweise nur f\u00fcr Wochen mit mindestens '+LOAD_MIN_EV+' Einheiten und wenn der Spieler seine Spiele selbst bewertet hat.':'')+'</div></div>';
   return html;
 }
 // Everyone a session's rating concerns, in three groups: rated, says he was
@@ -25268,7 +25282,7 @@ function dbRenderWeekReportSection(data){
     if(unans)flags.push({pi,p,cls:'warn',ic:'❔',t:unans+' Termin'+(unans>1?'e':'')+' nicht beantwortet'});
     const iNow=loadInfo(p,held),iPrev=loadInfo(p,prevHeld);
     const lNow=iNow.l,lPrev=iPrev.l;
-    if(LOAD_HINTS_ON&&lPrev>0&&!iNow.miss&&!iPrev.miss&&!iNow.estM&&!iPrev.estM&&lNow>lPrev*(1+LOAD_SPIKE_PCT/100))
+    if(LOAD_HINTS_ON&&lPrev>0&&held.length>=LOAD_MIN_EV&&prevHeld.length>=LOAD_MIN_EV&&!iNow.miss&&!iPrev.miss&&!iNow.estM&&!iPrev.estM&&lNow>lPrev*(1+LOAD_SPIKE_PCT/100))
       flags.push({pi,p,cls:'warn',ic:'📈',t:'Belastung +'+Math.round((lNow/lPrev-1)*100)+'% zur Vorwoche'});
     const phy=own.filter(x=>Array.isArray(p.physio)&&p.physio[x.si]===true);
     if(phy.length)flags.push({pi,p,cls:'info',ic:'🧑‍⚕️',t:'Physio: '+phy.map(x=>x.s.date).join(', ')});
@@ -25333,7 +25347,7 @@ function dbRenderWeekReportSection(data){
     const present=held.filter(h=>_sessCounts(x.p,h.s,season)&&stat(x.p,h.si)===1);
     const rated=present.filter(h=>Array.isArray(x.p.rpe)&&typeof x.p.rpe[h.si]==='number').length;
     const iN=loadInfo(x.p,held),iP=loadInfo(x.p,prevHeld);
-    return Object.assign(x,{now:iN.l,pr:iP.l,est:iN.est,gap:iN.miss||iP.miss||iN.estM||iP.estM,present:present.length,rated});
+    return Object.assign(x,{now:iN.l,pr:iP.l,est:iN.est,gap:iN.miss||iP.miss||iN.estM||iP.estM||held.length<LOAD_MIN_EV||prevHeld.length<LOAD_MIN_EV,present:present.length,rated});
   }).filter(x=>x.present);
   if(loads.length){
     const missing=loads.filter(x=>x.rated<x.present);
