@@ -155,8 +155,12 @@ try {
         const sessions = decode(await db.get(blk + '/sessions')) || [];
         const c0 = lastSession({ sessions, players: [], season, now });
         if (!c0) continue;
-        const c = lastSession({ sessions, players: decode(await db.get(blk + '/players')) || [], season, now });
-        console.log(`::notice title=Последнее событие ${t}::${c.match ? 'игра' : 'тренировка'} ${c.date} ${c.time}: в команде ${c.n}; был ${c.a}${c.pa ? ` (+${c.pa} Probetraining)` : ''}, не был ${c.f}, уваж. ${c.e}${c.nk ? `, не в составе ${c.nk}` : ''}, не отмечено ${c.open}; нагрузку поставили ${c.rated} (сами ${c.self}, тренер ${c.coach}), «не был» ${c.nd}; открывали приложение после начала ${c.seen}; с push ${c.push}`);
+        const players = decode(await db.get(blk + '/players')) || [];
+        const c = lastSession({ sessions, players, season, now });
+        // Karten an einem Termin, der kein Spiel ist: bis 1.2.179 blieben sie beim
+        // Einfügen oder Löschen eines früheren Termins auf ihrer alten Nummer
+        const off = players.reduce((a, p) => a + (p && Array.isArray(p.cards) ? p.cards.filter((x, i) => x && (sessions[i] || {}).type !== 'match').length : 0), 0);
+        console.log(`::notice title=Последнее событие ${t}::${c.match ? 'игра' : 'тренировка'} ${c.date} ${c.time}: в команде ${c.n}; был ${c.a}${c.pa ? ` (+${c.pa} Probetraining)` : ''}, не был ${c.f}, уваж. ${c.e}${c.nk ? `, не в составе ${c.nk}` : ''}, не отмечено ${c.open}; нагрузку поставили ${c.rated} (сами ${c.self}, тренер ${c.coach}), «не был» ${c.nd}; открывали приложение после начала ${c.seen}; с push ${c.push}; карточек не у игры: ${off}`);
       }
     } catch (e) { console.log('::warning title=Последнее событие::' + String((e && e.message) || e).slice(0, 160)); }
   }

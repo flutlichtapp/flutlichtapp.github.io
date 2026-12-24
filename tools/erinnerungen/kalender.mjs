@@ -10,18 +10,13 @@
 //   fcf_cal/<team>        {url, t}                   members (trainers with an account) read it
 // Never print the address or the gist id: the job's log is public.
 import crypto from 'node:crypto';
-import { decode, pathKey, sortKey, addDays } from './lib.mjs';
+import { decode, pathKey, sortKey, addDays, seasonOf } from './lib.mjs';
+export { seasonOf };
 
 const CLUB = 'FC Frohlinde';
 const SITE = 'https://flutlichtapp.de/';
 const BACK_DAYS = 30;
 
-// The season a Berlin day belongs to: July to June
-export function seasonOf(day) {
-  const y = Math.floor(day / 10000), m = Math.floor(day / 100) % 100;
-  const y1 = m >= 7 ? y : y - 1;
-  return y1 + '/' + String((y1 + 1) % 100).padStart(2, '0');
-}
 // A team's key in fcf_cal and the feed's file name: letters and digits only
 export const slug = team => String(team || '').normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'team';
 

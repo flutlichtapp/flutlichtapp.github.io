@@ -849,14 +849,14 @@ tr:hover .drb{color:var(--gm);}
    the inner padding so it looks integrated with the modal frame. */
 .mob > *:first-child:has(button.bs){
   position:sticky;
-  top:-20px;
+  top:calc(-1 * var(--mob-pt,20px));   /* 1.2.180: the side panel's own top padding, see --mob-pt */
   /* 1.2.179 (Artem 14.12.: „Trainingsprofil lässt sich auf dem Handy ein
      bisschen nach links und rechts schieben“): the row bled a fixed 24 px to
      each side, but the window's side padding is 16 px in the compact layout
      (the default) — it stuck out 8 px and every window with a pinned first
      row scrolled sideways, on the phone and on the computer. --mob-px is set
      wherever the side padding of .mob is set. */
-  margin:-20px calc(-1 * var(--mob-px,24px)) 12px;
+  margin:calc(-1 * var(--mob-pt,20px)) calc(-1 * var(--mob-px,24px)) 12px;
   padding:16px var(--mob-px,24px) 10px;
   background:var(--hx-card,#fff);
   z-index:100;
@@ -1442,6 +1442,10 @@ select.lp-fmt-btn option:checked{background:var(--bm);color:#fff;}
 .mdc-mob .mob-btns{margin-top:0;}
 .mdc-mob .mdc-drop{margin-left:auto;background:#C0392B;color:#fff;border:1px solid #C0392B;font-weight:700;}
 .mdc-mob .mdc-drop:hover{background:#A93226;}
+#moConfirmDestructive.calm #mcd-title{color:var(--hx-ink,var(--bd)) !important;}
+#moConfirmDestructive.calm #mcd-confirm{background:var(--hx-nav,#0E2350) !important;}
+body.design-heute.hxk-dk #moConfirmDestructive.calm #mcd-title{color:var(--hk-ink) !important;}
+body.design-heute.hxk-dk #moConfirmDestructive.calm #mcd-confirm{background:var(--hk-solid) !important;color:var(--hk-on-solid) !important;}
 .mcd-list-title{font-size:.74rem;font-weight:700;color:var(--bd);margin-bottom:7px;letter-spacing:.3px;text-transform:uppercase;}
 .mcd-row{display:flex;align-items:center;gap:9px;padding:5px 0;border-bottom:1px dashed rgba(0,0,0,.06);font-size:.82rem;}
 .mcd-row:last-child{border-bottom:none;}
@@ -4702,7 +4706,7 @@ body.design-heute{--hx-pw:460px;}
 @keyframes hxPanelUp{from{transform:translateY(24px);opacity:.3;}to{transform:none;opacity:1;}}
 @media(min-width:768px){
   body.design-heute .mo.hx-panel{left:auto;right:0;width:min(var(--hx-pw),calc(100vw - var(--hx-navw,232px)));background:none;backdrop-filter:none;align-items:stretch;justify-content:stretch;padding:0 !important;}
-  body.design-heute .mo.hx-panel > .mob{width:100% !important;max-width:none !important;height:100% !important;max-height:none !important;border-radius:22px 0 0 22px;box-shadow:-30px 0 60px -24px rgba(14,35,80,.4),-1px 0 0 var(--hx-line);animation:hxPanelIn .22s cubic-bezier(.22,1,.36,1);box-sizing:border-box;padding:22px 24px 28px !important;--mob-px:24px;}
+  body.design-heute .mo.hx-panel > .mob{width:100% !important;max-width:none !important;height:100% !important;max-height:none !important;border-radius:22px 0 0 22px;box-shadow:-30px 0 60px -24px rgba(14,35,80,.4),-1px 0 0 var(--hx-line);animation:hxPanelIn .22s cubic-bezier(.22,1,.36,1);box-sizing:border-box;padding:22px 24px 28px !important;--mob-px:24px;--mob-pt:22px;}
   /* Detail statistics on top of the profile: give it a backdrop over the rest */
   body.design-heute :is(#moPlayerStatsExt,#moSessAtt,#moRpeAll).hx-panel > .mob{box-shadow:-40px 0 80px -20px rgba(14,35,80,.5),-1px 0 0 var(--hx-line);}
 }
@@ -8466,8 +8470,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.179'; // v1.2.179: Fenster (Trainings- und Spielerprofil und 20 weitere) ließen sich seitlich ein paar Pixel schieben – die angeheftete Kopfzeile ragte 8 px über den Rand. Belastung: Hinweise nur für Wochen mit mindestens zwei Einheiten (in einer Woche mit einem Training waren sie Rauschen).
-const APP_VERSION_LABEL='1.2.179';
+const APP_VERSION='1.2.180'; // v1.2.180: Karten ziehen mit dem Spiel mit, wenn davor ein Termin dazukommt, wegfällt oder verlegt wird. Neue Saison: nichts aus der alten Saison an Terminen der neuen, und die alte bleibt unberührt. Mannschaft umbenennen: Trainingspläne, Bibliothek, Videos, Erinnerungen und Papierkorb ziehen mit um.
+const APP_VERSION_LABEL='1.2.180';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -8537,7 +8541,7 @@ function initUI(){
   const lt=localStorage.getItem('fcf_currentTeam');
   const ls=localStorage.getItem('fcf_currentSeason');
   UI.currentTeam=(lt&&Array.isArray(G.teamList)&&G.teamList.includes(lt))?lt:(G.teamList?.[0]||null);
-  UI.currentSeason=(ls&&Array.isArray(G.seasonList)&&G.seasonList.includes(ls))?ls:(G.seasonList?.[G.seasonList.length-1]||null);
+  UI.currentSeason=(ls&&Array.isArray(G.seasonList)&&G.seasonList.includes(ls))?ls:(G.seasonList?.includes?.(_seasonNow())?_seasonNow():(G.seasonList?.[G.seasonList.length-1]||null));   // 1.2.180: not a season created ahead
   saveUI();
 }
 let tableSort={col:'nr',asc:true}; // nr, name, pos
@@ -9299,7 +9303,11 @@ function dispToISO(s){
 // session must shift all of them together: shifting only s and perf left
 // ratings, match minutes, physio bookings, excuses, goals and assists on the
 // neighbouring session.
-const SESS_PLAYER_FIELDS=['s','perf','rpe','rpeMin','physio','excOK','preconfReason','goals','assists','ay'];
+// 1.2.180: cards too. They stayed at their number when an event before the match
+// was added, removed or moved: the red card then stood at a training, was gone
+// from the Spielbericht, and so was the suspension. Every list of these fields
+// (padding, reading from Firebase, a new season) comes from here.
+const SESS_PLAYER_FIELDS=['s','perf','rpe','rpeMin','physio','excOK','preconfReason','goals','assists','ay','cards'];
 function _sessFieldBlank(f){return f==='s'?3:(f==='preconfReason'?'':null);}
 // Opens a slot at `at` in each array; vals gives values for it (e.g. restore)
 function _sessInsertAt(p,at,vals){
@@ -9346,6 +9354,19 @@ function _sessSetAt(p,at,vals){
     while(a.length<at)a.push(blank);
     a[at]=v;
   });
+}
+// A player's record for another season or another team (1.2.180): who he is goes
+// along; what is filed by event number (above) or by event date (rpeMeta, mvpV)
+// stays where it happened. A copy of its own: the old and the new record used to
+// share their arrays until the first sync, so filling the new season's schedule
+// also shifted last season's ratings, goals and minutes.
+function _playerCopy(p,nSess){
+  const q=JSON.parse(JSON.stringify(p||{}));
+  SESS_PLAYER_FIELDS.forEach(f=>{delete q[f];});
+  delete q.rpeMeta;delete q.mvpV;
+  q.s=new Array(nSess||0).fill(3);
+  q.perf=new Array(nSess||0).fill(null);
+  return q;
 }
 function insertSorted(D,sess){
   const k=dispToSortKey(sess.date);let at=D.sessions.length;
@@ -9612,6 +9633,19 @@ function _fbLocalDirty(){
   if(!G||!_fbBase||G.__sanitized)return false;
   if(!(_userActAt>_fbBaseAt||(typeof _pvMerging!=='undefined'&&_pvMerging)))return false;
   try{return !_fbEq(_fbBase,fbEncode(G));}catch(e){return false;}
+}
+// A team or season this device has just deleted or renamed (1.2.180): its block
+// is missing on purpose — it is no longer in the list of teams or seasons, and
+// the copy this one was built from did hold its players. The check for an
+// incomplete copy (in the listener) took that for a broken cache and loaded the
+// server's state over it, so neither renaming nor deleting a team or a season
+// lasted longer than the journal entry that followed.
+function _fbGoneHere(k){
+  const i=String(k).indexOf('__');
+  if(i<0||!G||!G.db||G.db[k]||!_fbBase||!_fbBase.db)return false;
+  const had=_fbBase.db[_fbPathKey(k)],pl=had&&had.players&&(had.players.v||had.players);
+  if(!pl||Object.values(pl).filter(Boolean).length<5)return false;
+  return !(G.teamList||[]).includes(k.slice(0,i))||!(G.seasonList||[]).includes(k.slice(i+2));
 }
 function _fbAdoptLate(){
   if(_fbLateRaw===undefined)return;
@@ -10033,7 +10067,18 @@ function _adoptData(data){
     return;
   }
   G=clean;
+  try{_cuTeamsSync();}catch(e){}
   try{pvSchedule(6000);}catch(e){}
+}
+// The signed-in trainer's teams as the trainer list has them now (1.2.180).
+// The next start would carry them over anyway (_acctVerify); without this he
+// could only look until then once his team had a new name.
+function _cuTeamsSync(){
+  const t=_myTrainer();
+  if(!t||!Array.isArray(t.teams)||t.teams.join('|')===(CU.teams||[]).join('|'))return;
+  CU.teams=t.teams.slice();
+  try{localStorage.setItem(AUTH_SK,JSON.stringify(CU));}catch(e){}
+  applyRoleUI();
 }
 // Player mode must not persist its reduced copy to this device either: the
 // next trainer session on the same browser reads that cache.
@@ -10537,8 +10582,8 @@ function _padPlayerArrays(g){
       const need=blk.sessions.length;
       blk.players.forEach(p=>{
         if(!p)return;
-        ['rpe','rpeMin','perf','physio','excOK','preconfReason','goals','assists','ay'].forEach(f=>{
-          if(!Array.isArray(p[f]))return;
+        SESS_PLAYER_FIELDS.forEach(f=>{
+          if(f==='s'||!Array.isArray(p[f]))return;
           while(p[f].length<need)p[f].push(null);
         });
       });
@@ -10621,7 +10666,8 @@ function sanitizeG(data){
         keys.forEach(k=>{out[k]=inner[k];});
         return out;
       };
-      ['rpe','rpeMin','perf','physio','excOK','goals','assists','ay'].forEach(f=>{
+      SESS_PLAYER_FIELDS.forEach(f=>{
+        if(f==='s'||f==='preconfReason')return;   // s above, the reasons below
         if(p[f]!=null&&!Array.isArray(p[f]))p[f]=_byIndex(p[f]);
       });
       // Validate preconfReason: must be array of strings if present
@@ -11043,7 +11089,7 @@ function startFbListener(){
         Object.keys(_rem).forEach(k=>{
           const there=_cnt(_rem[k]);
           const here=_cnt(G&&G.db&&G.db[k]);
-          if(there>=5&&here<Math.ceil(there/2))_suspect=k+': '+here+' statt '+there;
+          if(there>=5&&here<Math.ceil(there/2)&&!_fbGoneHere(k))_suspect=k+': '+here+' statt '+there;
         });
         if(_suspect){
           console.error('[SCHUTZ] Lokaler Stand verworfen \u2014 unvollst\u00e4ndig ('+_suspect+'). Server-Stand wird geladen.');
@@ -16675,10 +16721,16 @@ function _amCountSessionResponses(si){
 // Was this player at a match in the last two days?
 // Turns "Hi Fynn! 👋" into "Fynn," and leaves everything else alone. Applied
 // only to players who were at a match in the last two days.
+// The season running now by the calendar, July to June: "2026/27"
+function _seasonNow(){const d=new Date(),y=d.getMonth()>=6?d.getFullYear():d.getFullYear()-1;return y+'/'+String(y+1).slice(-2);}
 function findPlayerByToken(token){
   if(!token||!G||!G.db)return null;
   const teams=Array.isArray(G.teamList)?G.teamList:[];
-  const seasons=Array.isArray(G.seasonList)?G.seasonList:[];
+  // He stands in every season of his team: a new one copies the squad with its
+  // links. The running season counts, else the latest before it (1.2.180).
+  const now=_seasonNow(),rank=s=>s===now?0:s<now?1:2;
+  const seasons=(Array.isArray(G.seasonList)?G.seasonList.slice():[])
+    .sort((a,b)=>rank(a)-rank(b)||(rank(a)===1?String(b).localeCompare(a):String(a).localeCompare(b)));
   for(const t of teams){
     for(const s of seasons){
       const block=G.db[t+'__'+s];
@@ -17554,22 +17606,25 @@ function pvSchedule(ms){
   clearTimeout(_pvTimer);
   _pvTimer=setTimeout(()=>{_pvTimer=null;pvWriteAll();},ms||4000);
 }
-// The blocks players can reach: the season running now (or the one on
-// screen) of every team this trainer works with
+// The blocks players can reach: of every team this trainer works with the
+// season running now, and the one on screen only if the team has no running one.
+// Never both (1.2.180): a new season copies the squad with its links, so both
+// wrote to the same pages. With next season open on a trainer's screen the
+// players saw it, empty, instead of the running one, and an answer for
+// tomorrow's match was looked up there, not found and dropped.
 function _pvBlocks(){
-  const out=[],today=new Date(),y=today.getMonth()>=6?today.getFullYear():today.getFullYear()-1;
-  const active=y+'/'+String(y+1).slice(-2);
+  const now=_seasonNow(),by={};
   Object.keys(G.db||{}).forEach(key=>{
     const i=key.indexOf('__');if(i<0)return;
     const team=key.slice(0,i),season=key.slice(i+2);
     if(!/^\d{4}\/\d{2}$/.test(season))return;
-    if(season!==active&&season!==UI.currentSeason)return;
+    if(season!==now&&season!==UI.currentSeason)return;
     if(CU.role!=='admin'&&!(Array.isArray(CU.teams)&&CU.teams.includes(team)))return;
     const b=G.db[key];
     if(!b||!Array.isArray(b.players)||!b.players.some(p=>p&&p.name))return;
-    out.push({key,team,season});
+    if(!by[team]||season===now)by[team]={key,team,season};
   });
-  return out;
+  return Object.values(by);
 }
 async function pvWriteAll(){
   if(_pvBusy){_pvAgain=true;return;}
@@ -19143,10 +19198,8 @@ function astSet(on){
   cardRulesRender();
 }
 // G.db[team+'__rules'].perf === true → Einsatz (▲ stark / ▼ schwach) is
-// recorded and shown (1.2.170). Off by default: in the U19 it was the head
-// coach's idea and has not been used since he left (Artem 01.12.: „идея оценок
-// была томаса, и после его ухода мы за них забыли“ — August 10 sessions,
-// November 0). Off hides it in "Anwesenheit erfassen", the session panel, the
+// recorded and shown (1.2.170). Off by default: it had fallen out of use
+// (August 10 sessions, November 0). Off hides it in "Anwesenheit erfassen", the session panel, the
 // profile, the statistics, "Wer braucht Aufmerksamkeit?", the weekly report,
 // Spieler des Monats and the planner's groups; grades already given stay in
 // the data and come back when it is switched on. Players never see Einsatz.
@@ -22210,7 +22263,7 @@ async function pushAdminTest(){
     const owner='t'+(await _pushSha('trainer:'+(CU.name||''))).slice(0,24);
     await _pushStore(sub,owner,Object.assign({test:Date.now(),trainer:CU.name||''},tpushState()==='on'?{tp:1}:{}));
     alert('Angemeldet. Die Test-Benachrichtigung kommt mit der nächsten Runde, spätestens in etwa 15–30 Minuten.');
-  }catch(e){alert('Hat nicht geklappt: '+(e&&e.message));}
+  }catch(e){alert(_tpErrText(e));}
 }
 function _pushAgo(t){
   if(!t)return '';
@@ -22284,6 +22337,17 @@ async function _tpPub(){
   try{const x=await fbDb.ref('fcf_push/pub').once('value');_pushPub=x.val()||null;}catch(e){}
   return _pushPub;
 }
+// "push service error" comes from the phone's or browser's own notification
+// service, not from Flutlicht, and just trying again later does not help
+// (Artem 15.12.). Trainers only; the players' message is unchanged.
+function _tpErrText(e){
+  const m=String((e&&e.message)||e||'');
+  if(!/push service/i.test(m))return 'Hat nicht geklappt ('+m+'). Bitte später noch einmal versuchen.';
+  const and=_pushDev()==='android';
+  return (and?'Dein Handy':'Dein Browser')+' erreicht den Benachrichtigungsdienst gerade nicht. An Flutlicht liegt es nicht.\n\nDas hilft meistens:\n'
+    +(and?'• Handy neu starten, dann noch einmal einschalten\n• VPN, Werbeblocker oder „Privates DNS“ dafür kurz ausschalten\n• Chrome und „Google Play-Dienste“ aktualisieren'
+         :'• Browser neu starten, dann noch einmal einschalten\n• VPN oder Werbeblocker dafür kurz ausschalten');
+}
 async function tpushEnable(){
   if(!canEdit()||!pushCan())return;
   let perm='default';try{perm=await Notification.requestPermission();}catch(e){perm='denied';}
@@ -22300,7 +22364,7 @@ async function tpushEnable(){
   }catch(e){
     console.warn('[TPush] enable',e);
     _tpOn=false;
-    alert('Hat nicht geklappt ('+((e&&e.message)||e)+'). Bitte später noch einmal versuchen.');
+    alert(_tpErrText(e));
   }
   tpushRender();
 }
@@ -33504,10 +33568,10 @@ async function addSeason(){
   // Copy roster from current season for each team
   G.teamList.forEach(t=>{
     const prev=G.db[t+'__'+prevSeason];
-    const players=prev?prev.players.map(p=>{const q={...p,s:[],perf:[]};delete q.ziele;return q;}):[];   // goals belong to their season (1.2.59)
+    const players=prev?prev.players.filter(Boolean).map(p=>{const q=_playerCopy(p);delete q.ziele;return q;}):[];   // goals belong to their season (1.2.59)
     G.db[t+'__'+n]={sessions:[],players};
   });
-  UI.currentSeason=n;saveG();render();closeM('moSeason');
+  UI.currentSeason=n;saveUI();saveG();render();closeM('moSeason');   // saveUI: else the next sync went back to the old one
   logAudit('Saison erstellt',n,'');
   // Auto-prompt: apply saved schedule pattern for each team (if any)
   setTimeout(()=>_promptApplySchedulePatterns(n),300);
@@ -33972,6 +34036,7 @@ function confirmDestructive(opts){
       resolve(confirm(txt));
       return;
     }
+    ov.classList.toggle('calm',!!opts.calm);   // a question, nothing is lost (1.2.180)
     document.getElementById('mcd-title').textContent=opts.title||'Wirklich löschen?';
     document.getElementById('mcd-subtitle').textContent=opts.subtitle||'';
     document.getElementById('mcd-items').innerHTML=opts.itemsHtml||'';
@@ -34152,7 +34217,7 @@ function addTeam(){
   snap();G.teamList.push(n);
   G.seasonList.forEach(s=>{G.db[n+'__'+s]={sessions:[],players:[]};});
   G.db[n+'__focuses']=[...DEF_FOCUSES];
-  UI.currentTeam=n;saveG();render();closeM('moNewTeam');document.getElementById('newTeam').value='';
+  UI.currentTeam=n;saveUI();saveG();render();closeM('moNewTeam');document.getElementById('newTeam').value='';
   logAudit('Mannschaft erstellt',n,'');
 }
 
@@ -34554,6 +34619,13 @@ function doGen(){
   if(tD.some(d=>!_genSlots[d]||_rsMin(_genSlots[d].time)==null))return alert('Bitte für jeden Trainingstag eine Uhrzeit eingeben.');
   const tTime=tD.length?_genSlots[_RS_ORDER.find(d=>tD.includes(d))].time:(document.getElementById('genTimeT').value||'18:30');
   const D=cd();
+  // Prevent same day for training AND match. Before anything is removed: the
+  // check used to come after, so this message had already emptied the period,
+  // and the next save kept it that way (1.2.180)
+  const tSet=new Set(tD),mSet=new Set(mD);
+  const overlap=[...tSet].filter(d=>mSet.has(d));
+  if(overlap.length){alert('Achtung: Einige Wochentage sind sowohl als Training als auch als Spiel ausgewählt. Bitte auswählen, nicht überlappen.');return;}
+  snap();   // before the removal, so that undo brings the old events back
   // Remove sessions within the date window
   const startKey=isoToSortKey(sIso),endKey=isoToSortKey(eIso);
   const toRemove=[];
@@ -34567,16 +34639,12 @@ function doGen(){
   });
   // Remove in reverse order
   toRemove.reverse().forEach(i=>{D.sessions.splice(i,1);D.players.forEach(p=>_sessRemoveAt(p,i));shiftMatchLineupsIndices(UI.currentTeam,i,-1);});
-  // Prevent same day for training AND match
-  const tSet=new Set(tD),mSet=new Set(mD);
-  const overlap=[...tSet].filter(d=>mSet.has(d));
-  if(overlap.length){alert('Achtung: Einige Wochentage sind sowohl als Training als auch als Spiel ausgewählt. Bitte auswählen, nicht überlappen.');return;}
   // Don't generate on dates already occupied by named matches
   const namedMatchDates=new Set(D.sessions.filter(s=>s.type==='match'&&s.label&&s.label.trim()).map(s=>s.date));
   const ns=genRange(new Date(sIso),new Date(eIso),tD,mD,tTime,mTime).filter(x=>!(x.type==='match'&&namedMatchDates.has(x.date)));
   _applySlotsTo(ns,_genSlots);
   if(typeof rememberLocation==='function')tD.forEach(d=>{if(_genSlots[d]&&_genSlots[d].loc)rememberLocation(_genSlots[d].loc);});
-  snap();ns.forEach(x=>insertSorted(D,x));
+  ns.forEach(x=>insertSorted(D,x));
   // Persist the pattern so we can re-apply automatically next season
   _saveSchedulePattern(tD,mD,tTime,mTime);
   {const p=G.db[UI.currentTeam+'__schedule'];p.slots=_slotsStore(tD,_genSlots);const v0=_slotOf(p.slots,_RS_ORDER.find(d=>tD.includes(d)));if(v0)p.durT=v0.dur;}
@@ -34591,7 +34659,7 @@ function doGen(){
 // timetable) and there are breaks. Both used to mean editing session after
 // session. Only trainings that have not taken place are touched, matches never.
 // Team-wide entries in G.db besides __focuses: they move and go with the team.
-const TEAM_WIDE_KEYS=['schedule','rules','news','gegner','som'];
+const TEAM_WIDE_KEYS=['schedule','rules','news','gegner','som','vids'];   // vids since 1.2.180
 const _rsDate=k=>new Date(Math.floor(k/10000),Math.floor(k/100)%100-1,k%100);
 const _rsK=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
 const _rsIso=k=>Math.floor(k/10000)+'-'+String(Math.floor(k/100)%100).padStart(2,'0')+'-'+String(k%100).padStart(2,'0');
@@ -35430,15 +35498,11 @@ async function applyBulkMoveTeam(){
   sel.forEach(pi=>{
     const src=D.players[pi];
     if(!src)return;
-    // Deep copy player fields (skip attendance array)
-    const newP={...src};
+    // Fresh attendance for the target's sessions, nothing by event number:
+    // ratings, goals and cards were tied to the source team's sessions
+    const newP=_playerCopy(src,targetBlock.sessions.length);
     // Drop number if collision
     if(newP.nr&&targetNrs.has(String(newP.nr)))newP.nr='';
-    // Fresh attendance for target sessions
-    newP.s=new Array(targetBlock.sessions.length).fill(3);
-    // Fresh Leistungsnote too — old grades were tied to the source team's
-    // training sessions, which don't correspond to the target team's sessions.
-    newP.perf=new Array(targetBlock.sessions.length).fill(null);
     targetBlock.players.push(newP);
     if(newP.nr)targetNrs.add(String(newP.nr));
     copied.push(src.name);
@@ -35644,30 +35708,122 @@ function renderAdminTeams(){
       <button class="tr-del" onclick="adminDelTeam('${t}')">✕</button>
     </div><div class="vw-tr">Trainer: ${_trOf(t)||'–'}</div>`).join('');
 }
-function adminRenameTeam(old){
-  if(!isAdmin())return;
+// ── A new name for a team ──
+// Everything of a team is filed under its name, and two things lie outside G:
+// the trainers' plans with library, templates and standard (fcf_plans/<team>)
+// and the switches of the automatic reminders (fcf_push/config/<team>). Until
+// 1.2.179 those stayed under the old name, and the videos did too: planner and
+// videos were empty after a rename. The order matters: copy, rename, and only
+// when the server has the new name does the old copy go. Whatever fails in
+// between, the plans lie under the name the team has.
+let _renBusy=false;
+function _renWait(p,ms){return Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms||15000))]);}
+async function _renRead(team){
+  if(!fbDb)return {plans:null,cfg:null,cal:null};
+  const get=p=>_renWait(fbDb.ref(p).once('value')).then(x=>x.val());
+  const [plans,cfg,cal]=await Promise.all([get(_tplBase(team)),get('fcf_push/config/'+_fbPathKey(team)),
+    get('fcf_cal/'+_calSlug(team)).catch(()=>null)]);
+  return {plans,cfg,cal};
+}
+const _REN_LISTS=['plans','idx','lib','tpl'];
+// Entry by entry: what already lies under the new name (left by a team of that
+// name) stays beside it. had: what has been copied before, only newer ones then.
+function _renCopy(far,neu,upd,had){
+  const b=_tplBase(neu),P=far.plans||{},H=had&&had.plans||{};
+  Object.keys(P).forEach(k=>{
+    const v=P[k];
+    if(_REN_LISTS.includes(k)&&v&&typeof v==='object')Object.keys(v).forEach(id=>{
+      const z=(H[k]||{})[id];
+      if(!z||((v[id]&&v[id].upd)||0)>(z.upd||0))upd[b+'/'+k+'/'+id]=v[id];
+    });
+    else if(!had||((v&&v.upd)||0)>((H[k]&&H[k].upd)||0))upd[b+'/'+k]=v;
+  });
+  if(far.cfg&&!had)upd['fcf_push/config/'+_fbPathKey(neu)]=far.cfg;
+  return upd;
+}
+// Plans on this device that are not online yet, and the remembered summaries
+function _renLocal(old,neu){
+  const from=_tplBase(old)+'/',to=_tplBase(neu)+'/',loc=_tplLocal();
+  let n=0;
+  Object.keys(loc).forEach(k=>{if(k.startsWith(from)){loc[to+k.slice(from.length)]=loc[k];delete loc[k];n++;}});
+  if(n)_tplLocalSave(loc);
+  if(TPL.team===old)TPL.team=neu;
+  if(TPL.idxCache[old])TPL.idxCache[neu]=TPL.idxCache[old];
+  delete TPL.idxCache[old];delete TPL.idxCache['__'+old];
+  try{const v=localStorage.getItem('fcf_tpl_idx_'+old);localStorage.removeItem('fcf_tpl_idx_'+old);if(v)localStorage.setItem('fcf_tpl_idx_'+neu,v);}catch(e){}
+  return n;
+}
+async function adminRenameTeam(old){
+  if(!isAdmin()||_renBusy)return;
   const inp=document.getElementById('atnm_'+old);
   if(!inp)return;
-  const newName=inp.value.trim();
-  if(!newName||newName===old)return;
-  if(G.teamList.includes(newName))return alert('Name bereits vergeben.');
-  snap();
-  // Rename in teamList
-  const idx=G.teamList.indexOf(old);
-  if(idx>=0)G.teamList[idx]=newName;
-  // Rename all DB keys
-  G.seasonList.forEach(s=>{
-    if(G.db[old+'__'+s]){G.db[newName+'__'+s]=G.db[old+'__'+s];delete G.db[old+'__'+s];}
-  });
-  if(G.db[old+'__focuses']){G.db[newName+'__focuses']=G.db[old+'__focuses'];delete G.db[old+'__focuses'];}
-  TEAM_WIDE_KEYS.forEach(x=>{if(G.db[old+'__'+x]){G.db[newName+'__'+x]=G.db[old+'__'+x];delete G.db[old+'__'+x];}});
-  // Update trainers
-  G.trainers.forEach(t=>{t.teams=t.teams.map(x=>x===old?newName:x);});
-  // Migrate all team-keyed structures
-  renameTeamReferences(old,newName);
-  if(UI.currentTeam===old)UI.currentTeam=newName;
-  saveG();render();renderAdminTeams();
-  logAudit('Mannschaft umbenannt',newName,'früher: '+old);
+  const neu=inp.value.trim().replace(/\s+/g,' '),lc=x=>String(x).toLowerCase();
+  if(!neu||neu===old)return;
+  if(neu.includes('__'))return alert('Bitte einen Namen ohne „__“ wählen.');
+  // … or one that ends up at the same place in the database (# $ [ ] become _)
+  if(G.teamList.some(x=>x!==old&&(lc(x)===lc(neu)||_tplBase(x)===_tplBase(neu))))return alert('Name bereits vergeben.');
+  const same=_tplBase(old)===_tplBase(neu);
+  if(!_guardDestructive())return;
+  const say=t=>{if(typeof showSaveFlash==='function')showSaveFlash(t);};
+  const no=e=>{
+    console.warn('[Umbenennen]',e&&e.message);
+    alert(/permission/i.test(String(e&&(e.code||e.message)||''))
+      ?'Der Name ist nicht geändert: Die Datenbank hat den Umzug der Trainingspläne abgelehnt.'
+      :'Der Name ist nicht geändert: Gerade ist keine Verbindung da, und die Trainingspläne müssen mit umziehen. Bitte mit Internet noch einmal versuchen.');
+  };
+  _renBusy=true;
+  say('Einen Moment …');
+  try{
+    if(TPL.saveT)_tplSaveNow();
+    let far;
+    try{far=await _renRead(old);}catch(e){no(e);return;}
+    const n=o=>(o&&typeof o==='object')?Object.keys(o).length:0,P=far.plans||{};
+    const line=(ic,t)=>`<div class="mcd-row"><span class="mcd-row-icon">${ic}</span><span class="mcd-row-label">${t}</span></div>`;
+    const cal=!!far.cal&&_calSlug(old)!==_calSlug(neu);
+    const what=[['📝','Trainingspläne',n(P.plans)],['📚','Übungen in der Bibliothek',n(P.lib)],['🎬','Videos',_vdList(old).length]].filter(x=>x[2]);
+    const ok=await confirmDestructive({calm:true,
+      title:`„${old}“ in „${neu}“ umbenennen?`,
+      subtitle:'Alles zieht mit um. Am besten, wenn gerade kein anderer Trainer in Flutlicht arbeitet.',
+      itemsHtml:(what.length?_impactRowsHtml(what.map(x=>({icon:x[0],label:x[1],value:x[2]}))):line('✓','Spieler, Termine und Einstellungen'))
+        +line('🔗','Die Links der Spieler und der Gruppenlink gelten weiter.')
+        +(cal?line('📅','Das Kalender-Abo bekommt eine neue Adresse: danach einmal neu abonnieren.'):''),
+      confirmLabel:'Umbenennen'
+    });
+    if(!ok||!G.teamList.includes(old)||G.teamList.includes(neu))return;
+    say('Wird umbenannt …');
+    if(typeof autoBackupBeforeOp==='function')autoBackupBeforeOp('Mannschaft umbenannt: '+old+' → '+neu);
+    // 1. copy
+    const upd=same?{}:_renCopy(far,neu,{});
+    if(fbDb&&Object.keys(upd).length)try{await _renWait(fbDb.ref().update(upd));}catch(e){no(e);return;}
+    // 2. rename
+    const pend=same?0:_renLocal(old,neu);
+    const at=G.teamList.indexOf(old);
+    if(at>=0)G.teamList[at]=neu;
+    Object.keys(G.db).forEach(k=>{if(k.startsWith(old+'__')){G.db[neu+k.slice(old.length)]=G.db[k];delete G.db[k];}});
+    (G.trainers||[]).forEach(t=>{if(t&&Array.isArray(t.teams))t.teams=t.teams.map(x=>x===old?neu:x);});
+    renameTeamReferences(old,neu);
+    if(UI.currentTeam===old)UI.currentTeam=neu;
+    saveUI();
+    // Undo would bring the old name back without the plans: rename again instead
+    undoStack.length=0;redoStack.length=0;updateUndoBtns();
+    saveG();render();renderAdminTeams();
+    logAudit('Mannschaft umbenannt',neu,'früher: '+old);
+    if(typeof _updateAppTitle==='function')_updateAppTitle();
+    say('✓ Umbenannt in „'+neu+'“');
+    if(pend)_tplFlush();
+    // 3. the old copy goes once the server has the new name
+    if(same||!fbDb||!fbRef||!(far.plans||far.cfg)||!getUserPref('autoSync',true))return;
+    try{
+      clearTimeout(_fbDebounce);_fbDebounce=null;
+      await _renWait(_fbWriteWithStamp(G),20000);
+      const tl=_fbBase&&_fbBase.teamList;   // what the server has confirmed; a blocked write comes back too
+      if(!Object.values((tl&&tl.v)||tl||{}).includes(neu))throw new Error('Name noch nicht auf dem Server');
+      const now=await _renRead(old),last=_renCopy(now,neu,{},far);   // saved under the old name meanwhile
+      last[_tplBase(old)]=null;
+      if(now.cfg)last['fcf_push/config/'+_fbPathKey(old)]=null;
+      await _renWait(fbDb.ref().update(last));
+    }catch(e){console.warn('[Umbenennen] Kopie unter dem alten Namen bleibt:',e&&e.message);}
+  }finally{_renBusy=false;}
 }
 function renameTeamReferences(oldTeam,newTeam){
   // Match lineups: team__sessIdx
@@ -35717,6 +35873,12 @@ function renameTeamReferences(oldTeam,newTeam){
     });
     G.slpConfirmations=newConf;
   }
+  // Recycle bin: an entry finds its way back by team and season (1.2.180)
+  (Array.isArray(G.trash)?G.trash:[]).forEach(x=>{
+    if(!x)return;
+    if(x.teamName===oldTeam)x.teamName=newTeam;
+    if(typeof x.teamSeason==='string'&&x.teamSeason.startsWith(oldTeam+'__'))x.teamSeason=newTeam+x.teamSeason.slice(oldTeam.length);
+  });
 }
 function addTeamAdmin(){
   if(!isAdmin())return;
@@ -35725,7 +35887,7 @@ function addTeamAdmin(){
   snap();G.teamList.push(n);
   G.seasonList.forEach(s=>{G.db[n+'__'+s]={sessions:[],players:[]};});
   G.db[n+'__focuses']=[...DEF_FOCUSES];
-  UI.currentTeam=n;saveG();render();renderAdminTeams();
+  UI.currentTeam=n;saveUI();saveG();render();renderAdminTeams();
   document.getElementById('adminNewTeam').value='';
   logAudit('Mannschaft erstellt',n,'');
 }

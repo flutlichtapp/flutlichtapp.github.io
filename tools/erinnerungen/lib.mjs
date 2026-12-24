@@ -49,6 +49,12 @@ export const sha = t => crypto.createHash('sha256').update(String(t)).digest('he
 export const ownerOf = token => 'p' + sha(token).slice(0, 24);
 
 // ── dates, as the app reads them ──
+// The season a Berlin day belongs to: July to June
+export function seasonOf(day) {
+  const y = Math.floor(day / 10000), m = Math.floor(day / 100) % 100;
+  const y1 = m >= 7 ? y : y - 1;
+  return y1 + '/' + String((y1 + 1) % 100).padStart(2, '0');
+}
 export function sortKey(dateStr, season) {
   const m = String(dateStr || '').match(/(\d+)\.(\d+)/);
   if (!m) return 99999999;

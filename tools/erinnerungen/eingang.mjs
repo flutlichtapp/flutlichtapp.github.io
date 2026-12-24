@@ -15,7 +15,7 @@
 //
 // db: {get, update(map), claim(path, t, now) → bool, inc(n) → increment value}
 import fs from 'node:fs';
-import { decode, pathKey, sha, sortKey, berlin, addDays, metaKey, notUsed } from './lib.mjs';
+import { decode, pathKey, sha, sortKey, berlin, addDays, metaKey, notUsed, seasonOf } from './lib.mjs';
 
 export const MVP_MIN_VOTES = 3;      // as in the app
 export const MVP_SHOW_DAYS = 7;
@@ -76,8 +76,14 @@ export async function inbox({ db, apply, ts = Date.now(), dry = false, log = () 
     const blk = decode(r);
     if (!blk || !Array.isArray(blk.players)) continue;
     blocks[ek] = { key, team: key.slice(0, i), season: key.slice(i + 2), blk, raw: r };
-    blk.players.forEach((p, pi) => { if (p && p.confirmToken) map[sha('fcf-pv|' + p.confirmToken)] = { ek, pi }; });
   }
+  // A player stands in every season of his team: a new one copies the squad with
+  // its links. His answers belong to the season now running, without one to the
+  // latest before it (1.2.180) — it used to be the last one read, so a season
+  // created ahead caught every answer and dropped it as an unknown date.
+  const run = seasonOf(berlin(ts).day), rank = s => s === run ? 2 : s < run ? 1 : 0;
+  Object.keys(blocks).sort((a, b) => { const x = blocks[a].season, y = blocks[b].season; return rank(x) - rank(y) || (rank(x) ? x.localeCompare(y) : y.localeCompare(x)); })
+    .forEach(ek => blocks[ek].blk.players.forEach((p, pi) => { if (p && p.confirmToken) map[sha('fcf-pv|' + p.confirmToken)] = { ek, pi }; }));
   // The teams' rules (Absage-Regel, 1.2.45): pvApply decides with them
   const rules = {};
   for (const [ek, r] of Object.entries(raw || {})) { const key = dk(ek); if (key.endsWith('__rules')) rules[key.slice(0, -7)] = decode(r) || {}; }

@@ -309,6 +309,18 @@ ok(JSON.stringify(kindsOf(null)) === JSON.stringify(TKINDS) && kindsOf({ bday: f
   const w = absences([{ team: 'U19', season: '2026/27', name: 'Ali Kaya', f: 20261026, u: 20261101, v: 0, t: at(21, 14, 0) }], { team: 'U19', season: '2026/27', sessions: [] }, { ts: at(21, 14, 5) });
   ok(w.length === 1 && w[0].body === 'Abwesenheit 26.10.–1.11. zurückgezogen.', 'absence withdrawn: its own notice');
 }
+// ── a new season, a new team name (1.2.180): the record still says the old one ──
+{
+  const edit = W => { W.players[1].birthdate = '2008-10-21'; };
+  const names = async (change, ts) => { const { db } = world(edit); change(db.root); const c = await run(db, ts || at(21, 9, 7)); return [...new Set(B(c).map(x => x.to))].sort().join() + '|' + [...new Set(B(c).map(x => new URL(x.p.url).searchParams.get('gt')))].join(); };
+  const ren = r => { const d = r.fcf_data; d.db['A-Junioren__2026__SL__27'] = d.db['U19__2026__SL__27']; delete d.db['U19__2026__SL__27'];
+    d.teamList = enc(['A-Junioren', 'U17']); d.seasonList = enc(['2026/27']); d.trainers = enc([{ name: 'Artem', teams: ['A-Junioren'] }, { name: 'Kai', teams: ['A-Junioren'] }, { name: 'Udo', teams: ['U17'] }]); };
+  let r = await names(ren);
+  ok(r === 'artem,kai|A-Junioren', 'the team has a new name: its trainers still get their notifications, the link leads there: ' + r);
+  r = await names(x => { x.fcf_data.teamList = enc(['U19', 'U17']); x.fcf_data.seasonList = enc(['2026/27', '2027/28']);
+    for (const o of Object.values(x.fcf_push.subs)) for (const d of Object.values(o)) if (d.tp) d.season = '2027/28'; });
+  ok(r === 'artem,kai|U19', 'he last had next season open: the running one counts: ' + r);
+}
 // ── who gets nothing ──
 {
   const { db } = world(W => { W.players[1].birthdate = '2008-10-21'; W.meta = { t: 1 }; });

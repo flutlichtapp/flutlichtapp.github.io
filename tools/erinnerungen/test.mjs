@@ -476,4 +476,36 @@ function world() {
     players: [pl(1), pl(1), pl(0), pl(2), pl(5), pl(3), pl(1, { trial: '2026-11-01' }), pl(0, { trial: '2026-11-01' })] });
   ok(c && c.n === 6 && c.a === 2 && c.f === 1 && c.e === 1 && c.nk === 1 && c.open === 1 && c.pa === 1, 'last event: team 6 (2 there, 1 F, 1 E, 1 N, 1 open) + 1 Probetraining there: ' + JSON.stringify(c && { n: c.n, a: c.a, f: c.f, e: c.e, nk: c.nk, open: c.open, pa: c.pa }));
 }
+// ── a new season, a new team name (1.2.180): the devices' records still say the old one ──
+{
+  const { sess, players } = data();
+  const ti = sess.findIndex(s => s.date === 'Do 22.10');
+  players[1].s[ti] = 4;
+  const subs = { [ownerOf('tok0')]: { a: dev('max') }, [ownerOf('tok1')]: { a: dev('ali') } };            // record: U19, 2026/27
+  const blk = (s, p) => ({ sessions: enc(s), players: enc(p) }), to = push => push.calls.map(c => c.ep.split('/').pop()).sort().join();
+  const empty = players.map(p => ({ name: p.name, nr: p.nr, confirmToken: p.confirmToken, s: [] }));
+  const at = Date.UTC(2026, 9, 21, 16, 5);                                                                 // Wed 18:05: who has not answered
+  let push = makePush();
+  let db = makeDb({ fcf_data: { teamList: enc(['A-Junioren']), seasonList: enc(['2026/27']), db: { 'A-Junioren__2026__SL__27': blk(sess, players) } }, fcf_push: { subs } });
+  await round({ db, push, ts: at, log: q });
+  ok(to(push) === 'max', 'the team has a new name: the reminder still comes: ' + to(push));
+  push = makePush(); await round({ db, push, ts: at + 15 * 60e3, log: q });
+  ok(!push.calls.length, '… once');
+  // the switches of the reminders moved to the new name
+  push = makePush();
+  db = makeDb({ fcf_data: { teamList: enc(['A-Junioren']), seasonList: enc(['2026/27']), db: { 'A-Junioren__2026__SL__27': blk(sess, players) } }, fcf_push: { subs, config: { 'A-Junioren': { rsvp: false } } } });
+  await round({ db, push, ts: at, log: q });
+  ok(!push.calls.length, '… and not when it is switched off under the new name');
+  // next season created ahead, the squad copied: the running one counts
+  push = makePush();
+  db = makeDb({ fcf_data: { teamList: enc(['U19']), seasonList: enc(['2026/27', '2027/28']), db: { 'U19__2026__SL__27': blk(sess, players), 'U19__2027__SL__28': blk(sess, empty) } }, fcf_push: { subs } });
+  await round({ db, push, ts: at, log: q });
+  ok(to(push) === 'max', 'next season created ahead: one reminder, from the running season: ' + to(push));
+  // the new season runs, nobody has opened Flutlicht since
+  push = makePush();
+  const nx = [{ date: 'Do 15.07', type: 'training', time: '18:30', duration: 90 }];
+  db = makeDb({ fcf_data: { teamList: enc(['U19']), seasonList: enc(['2026/27', '2027/28']), db: { 'U19__2026__SL__27': blk(sess, players), 'U19__2027__SL__28': blk(nx, empty) } }, fcf_push: { subs } });
+  await round({ db, push, ts: Date.UTC(2027, 6, 14, 16, 5), log: q });
+  ok(to(push) === 'ali,max' && push.calls[0].p.title === 'Morgen Training, 18:30', 'the new season runs: its first training is announced: ' + to(push));
+}
 console.log(fails ? fails + ' FAILED' : 'all passed');

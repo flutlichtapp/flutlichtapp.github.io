@@ -191,5 +191,34 @@ ok(JSON.stringify(winners({ A: 2, B: 2 })) === '["A","B"]' && winners({ A: 2 }).
 ok(JSON.stringify(winners({ A: 3, B: 2, C: 2 }, new Set(['A']))) === '["B","C"]' && JSON.stringify(winners({ A: 3, B: 2 }, new Set(['B']))) === '["A"]' && winners({ A: 3, B: 1 }, new Set(['A'])).length === 0,
   'votes for who was never on the pitch do not count (1.2.170)');
 
+// ── next season created ahead, the squad copied with its links (1.2.180) ──
+{
+  const S1 = [{ date: 'So 06.06', time: '13:00', type: 'match' }, { date: 'Di 08.06', time: '18:30', type: 'training' }];
+  const S2 = [{ date: 'Di 13.07', time: '18:30', type: 'training' }];
+  const two = ns => memDb({ fcf_data: { db: { [ek('U19__2026/27')]: enc({ sessions: S1, players: [{ name: 'Max Müller', confirmToken: 'p0', s: [4, 4] }] }),
+    [ek('U19__2027/28')]: enc({ sessions: ns, players: [{ name: 'Max Müller', confirmToken: 'p0', s: ns.map(() => 3) }] }), U19__rules: { lk: LK } } } });
+  const at = Date.UTC(2027, 5, 7, 10);                                   // Mon 07.06.2027
+  let d = two([]);
+  d.root.fcf_in = { [pk(0)]: { 'a_k0608-1830t': { a: 'rsvp', k: 'k0608-1830t', si: 1, v: 0, t: at }, 'r_k0606-1300m': { a: 'rpe', k: 'k0606-1300m', si: 0, v: 6, t: at } } };
+  d.root.fcf_data.db[ek('U19__2026/27')].players.v[0].s.v[0] = 1;
+  let r2 = await inbox({ db: d, apply, ts: at + 60e3 });
+  const old = () => decode(d.root.fcf_data.db[ek('U19__2026/27')]), neu = () => decode(d.root.fcf_data.db[ek('U19__2027/28')]);
+  ok(r2.merged === 2 && old().players[0].s[1] === 0 && old().players[0].rpe[0] === 6, 'answers of the running season land there although a newer season exists: ' + JSON.stringify(r2.why));
+  ok(!(neu().players[0].rpe || []).length && !(neu().players[0].s || []).length, '… and nothing in the new one');
+  // the new season runs
+  const t7 = Date.UTC(2027, 6, 12, 10);
+  d = two(S2);
+  d.root.fcf_in = { [pk(0)]: { 'a_k0713-1830t': { a: 'rsvp', k: 'k0713-1830t', si: 0, v: 0, t: t7 } } };
+  r2 = await inbox({ db: d, apply, ts: t7 + 60e3 });
+  ok(r2.merged === 1 && neu().players[0].s[0] === 0 && old().players[0].s[0] === 4, 'from July on: in the new season');
+  // it does not exist yet: the latest one before
+  d = memDb({ fcf_data: { db: { [ek('U19__2025/26')]: enc({ sessions: [], players: [{ name: 'Max Müller', confirmToken: 'p0', s: [] }] }),
+    [ek('U19__2026/27')]: enc({ sessions: [{ date: 'Mi 30.06', time: '18:30', type: 'training' }], players: [{ name: 'Max Müller', confirmToken: 'p0', s: [1] }] }) } } });
+  const t8 = Date.UTC(2027, 6, 1, 8);
+  d.root.fcf_in = { [pk(0)]: { 'r_k0630-1830t': { a: 'rpe', k: 'k0630-1830t', si: 0, v: 5, t: t8 } } };
+  await inbox({ db: d, apply, ts: t8 + 60e3 });
+  ok(((old().players[0].rpe) || [])[0] === 5, 'no season for July yet: the last one before it');
+}
+
 console.log(fails ? fails + ' FAILED' : 'all passed', `(${n - fails}/${n})`);
 process.exit(fails ? 1 : 0);

@@ -19,7 +19,7 @@
 //   fcf_push/cal/<team>, fcf_cal/<team>  the calendar feed (kalender.mjs)
 //
 // db: {get(path), set(path,v), remove(path)}; push: web-push or a stand-in.
-import { decode, pathKey, berlin, plan, anyDue, quiet, addDays, newsFresh, planNews, squadPending, planSquad, metaKey } from './lib.mjs';
+import { decode, pathKey, berlin, plan, anyDue, quiet, addDays, newsFresh, planNews, squadPending, planSquad, metaKey, seasonOf } from './lib.mjs';
 import { trainerOwner, allowed, kindsOf, needsPlayers, birthdays, rollCall, cancellations, lineup, rpeAsk, rpeAskDue,
   messages, machinery, absences, BDAY_DAY, BDAY_EVE, ATT_FROM } from './trainer.mjs';
 import { publishCalendars } from './kalender.mjs';
@@ -90,6 +90,14 @@ export async function round({ db, push, ts = Date.now(), log = console.log, dry 
       }
     }
 
+    // A device's record keeps the team and season of the last visit. After a new
+    // season or a new team name its owner would get nothing until he opens
+    // Flutlicht again, so the teams of the running season are looked at as well
+    // (1.2.180). Who is meant is decided by his own key, not by this record.
+    const seasonNow = seasonOf(now.day), some = !quiet(now) && Object.keys(subs).length > 0;
+    const teamsNow = some ? (decode(await db.get('fcf_data/teamList')) || []).filter(t => typeof t === 'string' && t) : [];
+    const running = some && (decode(await db.get('fcf_data/seasonList')) || []).includes(seasonNow);
+
     // Player reminders, block by block (team + season of the subscriptions)
     const blocks = new Map();
     for (const [owner, devs] of Object.entries(subs)) {
@@ -97,6 +105,7 @@ export async function round({ db, push, ts = Date.now(), log = console.log, dry 
       for (const d of Object.values(devs || {}))
         if (d && d.team && d.season) blocks.set(d.team + '__' + d.season, { team: d.team, season: d.season });
     }
+    if (running) for (const t of teamsNow) blocks.set(t + '__' + seasonNow, { team: t, season: seasonNow });
     const owners = new Set(Object.keys(subs).filter(o => o.startsWith('p')));
     if (!quiet(now) && owners.size) {
       const configs = (await db.get('fcf_push/config')) || {};
@@ -143,6 +152,9 @@ export async function round({ db, push, ts = Date.now(), log = console.log, dry 
       const trainers = decode(await db.get('fcf_data/trainers')) || [];
       const rs = [];
       for (const r of recips) {
+        if (running) r.season = seasonNow;
+        // his team has a new name: the one the trainer list has for him now
+        if (teamsNow.length && !teamsNow.includes(r.team)) r.team = teamsNow.find(t => allowed(r.name, t, trainers)) || r.team;
         if (!allowed(r.name, r.team, trainers)) { log('Kein Trainer der Mannschaft', r.team + ':', r.name); continue; }
         r.kinds = kindsOf(decode(await db.get(`fcf_data/userAutomation/${pathKey(r.name)}/push`)));
         rs.push(r);
