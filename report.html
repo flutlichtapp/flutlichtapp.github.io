@@ -552,7 +552,7 @@ function renderReport(r){
   const wk=r.week||{};
   const crest=r.clubLogo
     ? `<img class="hero-crest" src="${esc(r.clubLogo)}" alt="">`
-    : `<div class="hero-crest-fallback">${esc(initials(r.club||'FC'))}</div>`;
+    : r.club?`<div class="hero-crest-fallback">${esc(initials(r.club))}</div>`:'';
 
   // Sessions strip
   const sessHtml=(wk.sessions||[]).map(s=>{
@@ -758,7 +758,7 @@ function renderPlayerStats(d){
         ${rare.length?`<div class="ps-legend">Andere Tage: ${rare.map(w=>esc(WD[w.day]||w.day)+' '+esc(w.a)+' von '+esc(w.total)).join(', ')}</div>`:''}</div>`;
     }
   }
-  html+=`<div class="ps-foot">Stand: ${new Date(d.publishedAt).toLocaleDateString('de-DE')} \u00b7 ${esc(d.club||'')}</div>`;
+  html+=`<div class="ps-foot">Stand: ${new Date(d.publishedAt).toLocaleDateString('de-DE')}${d.club?' \u00b7 '+esc(d.club):''}</div>`;
   const root=document.getElementById('app')||document.body;
   root.innerHTML='<div class="ps-wrap">'+html+'</div>';
   balAll(root);

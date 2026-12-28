@@ -13,7 +13,6 @@ import crypto from 'node:crypto';
 import { decode, pathKey, sortKey, addDays, seasonOf } from './lib.mjs';
 export { seasonOf };
 
-const CLUB = 'FC Frohlinde';
 const SITE = 'https://flutlichtapp.de/';
 const BACK_DAYS = 30;
 
@@ -68,12 +67,13 @@ function vevent({ uid, k, time, minutes, summary, location, description, stamp }
 // The squad of a match as the app keeps it, if published and not withdrawn
 const squadOf = s => { const q = s && s.squad; return (q && typeof q === 'object' && Array.isArray(q.p) && typeof q.t === 'number' && !q.off) ? q : null; };
 
+const named = (...a) => a.map(x => String(x || '')).filter(Boolean).join(' ');   // a club without a name leaves no gap
 // The feed of one team for one season. now: berlin(ts)
-export function buildIcs({ team, season, sessions, events, now, club = CLUB }) {
+export function buildIcs({ team, season, sessions, events, now, club = '' }) {
   const from = addDays(now.day, -BACK_DAYS), sl = slug(team);
   const stamp = new Date(now.ts).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Flutlicht//Kalender-Abo//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    'X-WR-CALNAME:' + esc(club + ' ' + team), 'X-WR-TIMEZONE:Europe/Berlin',
+    'X-WR-CALNAME:' + esc(named(club, team)), 'X-WR-TIMEZONE:Europe/Berlin',
     'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H', ...VTZ];
   const list = [];
   (sessions || []).forEach(s => {
@@ -127,20 +127,22 @@ export async function publishCalendars({ db, now, token, fetchFn, load, log = co
   if (!token) { out.off = 1; return out; }
   const season = seasonOf(now.day);
   const teams = decode(await db.get('fcf_data/teamList')) || [];
-  const club = (await db.get('fcf_data/clubName')) || CLUB;
+  const cn = await db.get('fcf_data/clubName'), club = typeof cn === 'string' ? cn : '';
   for (const team of teams) {
     if (typeof team !== 'string' || !team) continue;
     const bk = team + '__' + season;
     const sessions = await load(bk, 'sessions');
     if (!sessions || !sessions.length) continue;
     const events = decode(await db.get(`fcf_data/calEvents/${pathKey(bk)}`)) || [];
-    const ics = buildIcs({ team, season, sessions, events, now, club: typeof club === 'string' ? club : CLUB });
+    const ics = buildIcs({ team, season, sessions, events, now, club });
     const h = icsHash(ics), sl = slug(team), state = (await db.get(`fcf_push/cal/${sl}`)) || {};
     out.n++;
     if (state.h === h && state.gist) continue;
     if (dry) { log('[dry] Kalender', team, 'würde aktualisiert'); continue; }
-    const file = 'fc-frohlinde-' + sl.toLowerCase() + '.ics';
-    const description = 'Flutlicht · Kalender ' + (typeof club === 'string' ? club : CLUB) + ' ' + team;
+    // The file name is part of the address people subscribed to: a feed that
+    // exists keeps the one it was made with, only a new feed gets the neutral one
+    const file = state.gist ? (state.file || 'fc-frohlinde-' + sl.toLowerCase() + '.ics') : 'kalender-' + sl.toLowerCase() + '.ics';
+    const description = 'Flutlicht · Kalender ' + named(club, team);
     let r = state.gist ? await gh(fetchFn, token, 'PATCH', '/gists/' + state.gist, { description, files: { [file]: { content: ics } } }) : null;
     if (!r || r.status === 404) r = await gh(fetchFn, token, 'POST', '/gists', { description, public: false, files: { [file]: { content: ics } } });
     if (!r.ok || !r.j || !r.j.id || !r.j.owner || !r.j.owner.login) { out.err = r.status || 1; log('Kalender', team + ': GitHub antwortet', r.status); continue; }

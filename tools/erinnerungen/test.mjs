@@ -410,7 +410,7 @@ function world() {
     { date: 'Do 29.10', type: 'training' },                                                   // no time: all day
   ];
   const evs = [{ id: 'cev_1', date: 'Fr 30.10', time: '19:00', name: 'Mannschaftsabend', note: 'Pizzeria', players: [1, 2] }];
-  const ics = buildIcs({ team: 'U19', season: '2026/27', sessions: sess, events: evs, now });
+  const ics = buildIcs({ team: 'U19', season: '2026/27', sessions: sess, events: evs, now, club: 'FC Frohlinde' });
   const lines = ics.split('\r\n');
   ok(ics.startsWith('BEGIN:VCALENDAR\r\n') && ics.endsWith('END:VCALENDAR\r\n') && !/[^\r]\n/.test(ics), 'calendar: CRLF lines, begin and end');
   ok(lines.every(l => Buffer.byteLength(l, 'utf8') <= 75), 'calendar: no line over 75 octets');
@@ -423,12 +423,13 @@ function world() {
   ok(unf.includes('DTSTART;VALUE=DATE:20261029') && unf.includes('DTEND;VALUE=DATE:20261030'), 'calendar: no time → all day');
   ok(unf.includes('SUMMARY:Mannschaftsabend') && unf.includes('DTSTART;TZID=Europe/Berlin:20261030T190000') && unf.includes('UID:ev-cev_1-U19@fc-frohlinde.github.io'), 'calendar: the team\'s other dates');
   ok(!/Max Müller/.test(ics), 'calendar: no player names');
-  const later = buildIcs({ team: 'U19', season: '2026/27', sessions: sess, events: evs, now: berlin(Date.UTC(2026, 9, 22, 19, 0)) });
+  const later = buildIcs({ team: 'U19', season: '2026/27', sessions: sess, events: evs, now: berlin(Date.UTC(2026, 9, 22, 19, 0)), club: 'FC Frohlinde' });
   ok(icsHash(later) === icsHash(ics) && later !== ics, 'calendar: same dates, same hash (only the time stamp differs)');
+  ok(buildIcs({ team: 'Herren', season: '2026/27', sessions: sess, events: [], now }).includes('\r\nX-WR-CALNAME:Herren\r\n'), 'calendar: a club without a name: only the team');
   // publishing
   const fx = (responses) => { const calls = []; const f = async (url, o) => { calls.push({ url, method: o.method, body: o.body ? JSON.parse(o.body) : null, auth: o.headers.Authorization });
     const r = responses.shift() || { status: 200, j: {} }; return { status: r.status, ok: r.status >= 200 && r.status < 300, json: async () => r.j }; }; f.calls = calls; return f; };
-  const mk = () => makeDb({ fcf_data: { teamList: ['U19'], db: { 'U19__2026__SL__27': { sessions: enc(sess) } }, calEvents: { 'U19__2026__SL__27': enc(evs) } } });
+  const mk = () => makeDb({ fcf_data: { clubName: 'FC Frohlinde', teamList: ['U19'], db: { 'U19__2026__SL__27': { sessions: enc(sess) } }, calEvents: { 'U19__2026__SL__27': enc(evs) } } });
   const ld = db => { const c = new Map(); return async (bk, what) => { if (!c.has(bk + what)) c.set(bk + what, decode(await db.get(`fcf_data/db/${bk.replace(/\//g, '__SL__')}/${what}`)) || []); return c.get(bk + what); }; };
   const logs = [], lg = (...a) => logs.push(a.join(' '));
   let db = mk(), f = fx([]);
@@ -437,9 +438,9 @@ function world() {
   f = fx([{ status: 201, j: { id: 'g123secret', owner: { login: 'artem' } } }]);
   st = await publishCalendars({ db, now, token: 'tok', fetchFn: f, load: ld(db), log: lg });
   ok(f.calls.length === 1 && f.calls[0].method === 'POST' && f.calls[0].url === 'https://api.github.com/gists' && f.calls[0].body.public === false && f.calls[0].auth === 'Bearer tok'
-    && f.calls[0].body.files['fc-frohlinde-u19.ics'].content.includes('SUMMARY:Spiel gegen SV Brackel'), 'calendar: first time a secret gist is made');
+    && f.calls[0].body.files['kalender-u19.ics'].content.includes('SUMMARY:Spiel gegen SV Brackel') && f.calls[0].body.description === 'Flutlicht · Kalender FC Frohlinde U19', 'calendar: first time a secret gist is made');
   const pub = await db.get('fcf_cal/U19');
-  ok(pub && pub.url === 'https://gist.githubusercontent.com/artem/g123secret/raw/fc-frohlinde-u19.ics' && pub.team === 'U19', 'calendar: the address for the members: ' + JSON.stringify(pub));
+  ok(pub && pub.url === 'https://gist.githubusercontent.com/artem/g123secret/raw/kalender-u19.ics' && pub.team === 'U19', 'calendar: the address for the members: ' + JSON.stringify(pub));
   ok((await db.get('fcf_push/cal/U19')).gist === 'g123secret' && st.t === now.ts && st.n === 1, 'calendar: state kept for the job');
   ok(!logs.join('\n').includes('g123secret') && !logs.join('\n').includes('gist.githubusercontent'), 'calendar: the log never shows the address');
   f = fx([]);
@@ -450,7 +451,16 @@ function world() {
   f = fx([{ status: 200, j: { id: 'g123secret', owner: { login: 'artem' } } }]);
   await publishCalendars({ db, now, token: 'tok', fetchFn: f, load: ld(db), log: lg });
   ok(f.calls.length === 1 && f.calls[0].method === 'PATCH' && f.calls[0].url === 'https://api.github.com/gists/g123secret'
-    && f.calls[0].body.files['fc-frohlinde-u19.ics'].content.includes('20261020T190000'), 'calendar: a moved training updates the same gist');
+    && f.calls[0].body.files['kalender-u19.ics'].content.includes('20261020T190000'), 'calendar: a moved training updates the same gist');
+  // 1.2.183: a feed that existed before keeps its file name, and with it the address people subscribed to
+  for (const [file, what] of [['fc-frohlinde-u19.ics', 'file name kept'], [null, 'a state without a file name']]) {
+    const d = mk(), url = 'https://gist.githubusercontent.com/artem/gOLD/raw/fc-frohlinde-u19.ics';
+    await d.set('fcf_push/cal/U19', Object.assign({ gist: 'gOLD', user: 'artem', h: 'x', t: 5 }, file ? { file } : {})); await d.set('fcf_cal/U19', { url, team: 'U19', t: 5 });
+    f = fx([{ status: 200, j: { id: 'gOLD', owner: { login: 'artem' } } }]);
+    await publishCalendars({ db: d, now, token: 'tok', fetchFn: f, load: ld(d), log: lg });
+    const c = await d.get('fcf_cal/U19');
+    ok(f.calls.length === 1 && f.calls[0].method === 'PATCH' && Object.keys(f.calls[0].body.files).join() === 'fc-frohlinde-u19.ics' && c.url === url && c.t === 5, 'calendar: an existing subscription stays where it is (' + what + ')');
+  }
   s2[1].time = '18:00'; await db.set('fcf_data/db/U19__2026__SL__27/sessions', enc(s2));
   f = fx([{ status: 404, j: {} }, { status: 201, j: { id: 'gNEW', owner: { login: 'artem' } } }]);
   await publishCalendars({ db, now, token: 'tok', fetchFn: f, load: ld(db), log: lg });
