@@ -3830,6 +3830,8 @@ body.hxk-dk .ps-app-nobd{color:#F0B45C;}
 .ay-h span{font-weight:500;color:var(--hx-muted,var(--gm));margin-left:4px;}
 .ay-note{font-size:.76rem;line-height:1.45;color:var(--hx-muted,var(--gm));margin:4px 0 2px;}
 .meet-min{align-items:center;gap:8px;margin-left:auto;}
+#moSettings .setting-row .setting-control :is(input,select){margin:0;}
+#moSettings .setting-row .meet-min input{width:5em;flex:none;}
 .meet-min input{width:5em;margin:0;text-align:right;}
 .meet-min span{font-size:.78rem;color:var(--hx-muted,var(--gm));white-space:nowrap;}
 .meet-where .setting-control{flex:1 1 55%;margin-left:auto;}
@@ -8470,8 +8472,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.180'; // v1.2.180: Karten ziehen mit dem Spiel mit, wenn davor ein Termin dazukommt, wegfällt oder verlegt wird. Neue Saison: nichts aus der alten Saison an Terminen der neuen, und die alte bleibt unberührt. Mannschaft umbenennen: Trainingspläne, Bibliothek, Videos, Erinnerungen und Papierkorb ziehen mit um.
-const APP_VERSION_LABEL='1.2.180';
+const APP_VERSION='1.2.181'; // v1.2.181: Altersklasse, Spieldauer, Bankplätze und Trainingsregel sind Einstellungen der Mannschaft (Einstellungen → Mannschaft). Bisher galten die Regeln der U19 für jede Mannschaft. Für die U19 bleibt alles, wie es war.
+const APP_VERSION_LABEL='1.2.181';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -9462,12 +9464,16 @@ function openNextMatchLineup(){
 // ══════════════════════════════
 //  SCHEDULE GEN
 // ══════════════════════════════
-function genRange(s1,s2,tDays,mDays,tTime,mTime){
+function genRange(s1,s2,tDays,mDays,tTime,mTime,mDur){
   const res=[],end=new Date(s2);let d=new Date(s1);
   while(d<=end){
     const dw=d.getDay(),iso=d.toISOString().slice(0,10),disp=isoToDisp(iso),mo=moFromDisp(disp);
     if(tDays.includes(dw))res.push({date:disp,month:mo,type:'training',focus:'',time:tTime||'18:30'});
-    if(mDays.includes(dw))res.push({date:disp,month:mo,type:'match',homeAway:'home',label:'',time:mTime||'15:00'});
+    if(mDays.includes(dw)){
+      const x={date:disp,month:mo,type:'match',homeAway:'home',label:'',time:mTime||'15:00'};
+      if(mDur&&mDur!==90)x.duration=mDur;   // no length of its own = 90, as before
+      res.push(x);
+    }
     d.setDate(d.getDate()+1);
   }
   return res;
@@ -15935,6 +15941,7 @@ function _setVisible(sec){
 function _setFill(){
   if(_setVisible('konto'))_kontoFill();
   if(typeof updateAppearanceUI==='function')updateAppearanceUI();
+  if(typeof akRender==='function')akRender();
   if(typeof ayRender==='function')ayRender();
   if(typeof absRender==='function')absRender();
   if(typeof stRender==='function')stRender();
@@ -18325,8 +18332,53 @@ const JSPO_RED={
   tsr:['Tätlicher Angriff auf den Schiedsrichter','3m','1m'],
   sonst:['Unsportliches Verhalten (übrige Fälle)',2,2]
 };
-// A- to C-Junioren (U14 and older) or younger, from the team's name
-function _jspoAC(team){const m=/U\s?(\d{1,2})/i.exec(team||UI.currentTeam||'');return !m||+m[1]>=14;}
+// ── Altersklasse, Spieldauer, Bank (1.2.181) ──
+// Until 1.2.180 the rules of the U19 stood in the code for every team: 90
+// minutes, the youth's minimum suspensions, 7 and 10 places on the bank, the
+// Trainingsregel. Now they are settings of the team, and without a setting the
+// U19 keeps exactly what it had:
+//   G.db[team+'__rules'].ak   = 'h' | 'a' … 'g'; without it: from the name
+//   G.db[team+'__rules'].dur  = minutes of a new match, if not the class's
+//   G.db[team+'__rules'].bank = {m, t}: places on the bank (Meisterschaft, Testspiel)
+//   G.db[team+'__rules'].disc = false: no Trainingsregel (missing: on)
+// [label, minutes, column of JSPO_RED (0 = none)]. Minutes: JSpO/WDFV § 19 (1)
+// for A to D, the DFB's rules (Regel 7 and 8) for the others.
+const AGE_CLASSES={
+  h:['Herren / Frauen',90,0],
+  a:['A-Jugend (U19, U18)',90,1],
+  b:['B-Jugend (U17, U16)',80,1],
+  c:['C-Jugend (U15, U14)',70,1],
+  d:['D-Jugend (U13, U12)',60,2],
+  e:['E-Jugend (U11, U10)',50,2],
+  f:['F-Jugend (U9, U8)',40,2],
+  g:['G-Jugend (U7 und jünger)',40,2]
+};
+// "U19", "U 17 II", "B-Junioren", "D2", "Herren", "1. Frauen"; '' = not known
+function _akGuess(name){
+  const n=String(name||'').trim();
+  const u=/(?:^|[^a-zäöüß])U[\s-]?(\d{1,2})(?!\d)/i.exec(n);
+  if(u){const a=+u[1];return a>=20?'h':a>=18?'a':a>=16?'b':a>=14?'c':a>=12?'d':a>=10?'e':a>=8?'f':'g';}
+  const j=/(?:^|[^a-zäöüß])([A-G])\d?[\s-]*(?:Jug|Jun|Mäd)/i.exec(n)||/^([A-G])[\s-]?\d?$/i.exec(n);
+  if(j)return j[1].toLowerCase();
+  if(/bambini|mini-?kicker/i.test(n))return 'g';
+  return /herren|frauen|damen|senioren/i.test(n)?'h':'';
+}
+function ageClass(team){
+  const t=team||UI.currentTeam||'',v=teamRules(t).ak;
+  return (typeof v==='string'&&AGE_CLASSES[v])?v:_akGuess(t);
+}
+function matchMin(team){
+  const t=team||UI.currentTeam||'',d=teamRules(t).dur,c=AGE_CLASSES[ageClass(t)];
+  return (typeof d==='number'&&d>=15&&d<=240)?Math.round(d):(c?c[1]:90);
+}
+const BENCH_DEF={m:7,t:10};
+function benchMax(k,team){
+  const b=teamRules(team).bank,n=(b&&typeof b==='object')?b[k]:null;
+  return (typeof n==='number'&&n>=1&&n<=15)?Math.round(n):BENCH_DEF[k];
+}
+function discOn(team){return teamRules(team).disc!==false;}
+// Column of JSPO_RED for the team; 0: the table says nothing about it
+function _jspoCol(team){const c=AGE_CLASSES[ageClass(team)];return c?c[2]:0;}
 const _jspoTxt=v=>typeof v==='string'?parseInt(v,10)+(parseInt(v,10)===1?' Monat':' Monate'):v+(v===1?' Woche':' Wochen');
 function _skAddMonths(k,n){
   const d=new Date(+String(k).slice(0,4),+String(k).slice(4,6)-1+n,+String(k).slice(6,8));
@@ -18338,15 +18390,15 @@ function _skAddMonths(k,n){
 function sbRedInfo(p,si,D,season){
   season=season||UI.currentSeason;
   const s=D.sessions[si],k=_dbSortKey(s.date,season),r=_sbRep(s)||{};
-  const why=(r.why&&typeof r.why==='object')?r.why[p.name]:null,row=JSPO_RED[why]||null;
+  const why=(r.why&&typeof r.why==='object')?r.why[p.name]:null,col=_jspoCol(),row=col?(JSPO_RED[why]||null):null;
   const nth=1+_sbMatches(D,season).filter(x=>x.k<k&&Array.isArray(p.cards)&&p.cards[x.i]==='r').length;
-  const add=nth===2?2:nth===3?4:nth>3?6:0;
+  const add=!col?0:nth===2?2:nth===3?4:nth>3?6:0;
   let minEnd=null,base=null;
   if(row){
-    base=_jspoAC()?row[1]:row[2];
+    base=row[col];
     minEnd=typeof base==='string'?_skAdd(_skAddMonths(k,parseInt(base,10)),add*7):_skAdd(k,(base+add)*7);
   }
-  return {why:row?why:null,row,base,nth,add,minEnd};
+  return {why:row?why:null,row,base,nth,add,minEnd,col};
 }
 // The suspension a player serves at match ti, or null:
 //   {c, si, until (sort key, red), n (matches, yellow/yellow-red), yc}
@@ -19165,12 +19217,12 @@ function sbRender(){
       const prov=_skAdd(k,R.r),longer=ri.minEnd&&ri.minEnd>prov;
       const iso=/^\d{4}-\d{2}-\d{2}$/.test(o||'')?o:_skISO(longer?ri.minEnd:prov);
       const provTxt='vorl\u00e4ufig '+(R.r%7?R.r+' Tage':(R.r/7)+(R.r===7?' Woche':' Wochen'))+', h\u00f6chstens '+Math.max(1,Math.round(R.r/7))+(Math.round(R.r/7)===1?' Spiel':' Spiele');
-      const minTxt=ri.row?'Mindestsperre '+_jspoTxt(ri.base)+(ri.add?' + '+ri.add+' Wochen ('+ri.nth+'. Rote Karte der Saison)':'')+' (JSpO \u00a7\u00a7 30, 28)':(ri.nth>1?ri.nth+'. Rote Karte der Saison: Mindestsperre + '+ri.add+' Wochen (JSpO \u00a7 28) \u2013 Grund w\u00e4hlen':'');
+      const minTxt=ri.row?'Mindestsperre '+_jspoTxt(ri.base)+(ri.add?' + '+ri.add+' Wochen ('+ri.nth+'. Rote Karte der Saison)':'')+' (JSpO \u00a7\u00a7 30, 28)':(ri.add?ri.nth+'. Rote Karte der Saison: Mindestsperre + '+ri.add+' Wochen (JSpO \u00a7 28) \u2013 Grund w\u00e4hlen':'');
       const what=o?'Sperre nach Entscheidung':(longer?minTxt:provTxt+(minTxt?' \u00b7 '+minTxt:''))+' \u2013 die endg\u00fcltige Sperre legt der Staffelleiter oder das Sportgericht fest';
-      const opts='<option value="">Grund laut Spielbericht \u2026</option>'+Object.keys(JSPO_RED).map(c=>`<option value="${c}"${ri.why===c?' selected':''}>${e(JSPO_RED[c][0])} \u00b7 ${_jspoTxt(_jspoAC()?JSPO_RED[c][1]:JSPO_RED[c][2])}</option>`).join('');
+      const opts=ri.col?'<option value="">Grund laut Spielbericht \u2026</option>'+Object.keys(JSPO_RED).map(c=>`<option value="${c}"${ri.why===c?' selected':''}>${e(JSPO_RED[c][0])} \u00b7 ${_jspoTxt(JSPO_RED[c][ri.col])}</option>`).join(''):'';
       return `<div class="sb-ban">${_cardIc('r')}<span class="sb-ban-t"><b>${e(nm(x.p))}</b><span>${what}</span></span>
         <label class="sb-ban-d">bis<input type="date" value="${iso}" onchange="sbBanSet(${x.pi},this.value)"></label>
-        <select class="sb-why" aria-label="Grund laut Spielbericht" onchange="sbWhySet(${x.pi},this.value)">${opts}</select></div>`;
+        ${opts?`<select class="sb-why" aria-label="Grund laut Spielbericht" onchange="sbWhySet(${x.pi},this.value)">${opts}</select>`:''}</div>`;
     }).join('')}</section>`;
   }
   body.innerHTML=h;
@@ -19226,7 +19278,7 @@ function cardRulesRender(){
   const t=UI.currentTeam||'',R=cardRules(t),e=escapeHtml;
   const sel=(k,opts)=>`<select id="cr-${k}" onchange="cardRuleSet('${k}',this.value)">${opts.map(([v,l])=>`<option value="${v}"${R[k]===v?' selected':''}>${l}</option>`).join('')}</select>`;
   box.innerHTML=`<div class="setting-label ay-h">🟥 Karten und Sperren <span>${e(t)}</span></div>
-    <p class="ay-note">Danach richten sich die Hinweise im Kader, in der Aufstellung und unter „Im Blick“. Voreinstellung: Regeln für Junioren im WDFV (seit 2025/26).</p>
+    <p class="ay-note">Danach richten sich die Hinweise im Kader, in der Aufstellung und unter „Im Blick“. Voreinstellung: Regeln für Junioren im WDFV (seit 2025/26).${_jspoCol(t)?'':' Bei Herren und Frauen gelten andere – bitte hier einstellen. Mindestsperren je nach Grund kennt Flutlicht nur für Junioren.'}</p>
     <div class="setting-row"><div><div class="setting-label"><label for="cr-y">Gelbsperre</label></div><div class="setting-sub">nach jeder wievielten Gelben Karte ein Spiel</div></div>
       <div class="setting-control">${sel('y',[[0,'keine'],[3,'3.'],[4,'4.'],[5,'5.'],[10,'10.']])}</div></div>
     <div class="setting-row"><div><div class="setting-label"><label for="cr-gr">Gelb-Rot</label></div><div class="setting-sub">Sperre danach</div></div>
@@ -19237,6 +19289,8 @@ function cardRulesRender(){
     <div class="setting-row"><div><div class="setting-label"><label for="ast-on">Vorlagen erfassen</label></div><div class="setting-sub">${astOn(t)?'Vorlagen stehen im Spielbericht, in der Statistik und bei den Spielern.':'Aus: keine Vorlagen im Spielbericht, in der Statistik und bei den Spielern. Schon eingetragene bleiben gespeichert.'}</div></div>
       <div class="setting-control"><label class="setting-switch"><input type="checkbox" id="ast-on" ${astOn(t)?'checked':''} onchange="astSet(this.checked)"><span class="setting-slider"></span></label></div></div>
     <div class="setting-label ay-h ast-h">\u2b50 Training</div>
+    <div class="setting-row"><div><div class="setting-label"><label for="disc-on">Trainingsregel</label></div><div class="setting-sub">${discOn(t)?'Wer in der Spielwoche beim Training 1× unentschuldigt oder 2× entschuldigt gefehlt hat, steht in der Aufstellung unter „Zu klären“ und wird zuletzt vorgeschlagen. Die Spieler sehen es nicht.':'Aus: Wer in der Spielwoche beim Training gefehlt hat, wird in der Aufstellung nicht markiert und ganz normal vorgeschlagen.'}</div></div>
+      <div class="setting-control"><label class="setting-switch"><input type="checkbox" id="disc-on" ${discOn(t)?'checked':''} onchange="discSet(this.checked)"><span class="setting-slider"></span></label></div></div>
     <div class="setting-row"><div><div class="setting-label"><label for="perf-on">Einsatz bewerten</label></div><div class="setting-sub">${perfOn(t)?'\u25b2 stark / \u25bc schwach in \u201eAnwesenheit erfassen\u201c, im Profil, in der Statistik und im Trainingsplaner. Die Spieler sehen es nie.':'Aus: kein Einsatz in \u201eAnwesenheit erfassen\u201c, im Profil, in der Statistik und im Trainingsplaner. Schon eingetragene Bewertungen bleiben gespeichert und sind beim Einschalten wieder da.'}</div></div>
       <div class="setting-control"><label class="setting-switch"><input type="checkbox" id="perf-on" ${perfOn(t)?'checked':''} onchange="perfSet(this.checked)"><span class="setting-slider"></span></label></div></div>`;
 }
@@ -19253,6 +19307,86 @@ function cardRuleSet(k,val){
   logAudit('Karten-Regel',t,({y:'Gelbsperre',gr:'Gelb-Rot',r:'Rot'})[k]+': '+v);
   if(typeof showSaveFlash==='function')showSaveFlash('✓ Gespeichert');
   cardRulesRender();
+}
+function discSet(on){
+  if(!_teamSetGuard())return;
+  const t=UI.currentTeam;
+  snap();
+  _wtRules(t).disc=!!on;
+  saveG();
+  logAudit('Trainingsregel',t,on?'an':'aus');
+  if(typeof showSaveFlash==='function')showSaveFlash('\u2713 Gespeichert');
+  cardRulesRender();
+  try{if(typeof render==='function')render();}catch(e){}
+}
+// ── Einstellungen → Mannschaft: Altersklasse und Spiele (1.2.181) ──
+function akRender(){
+  const box=document.getElementById('akBox');if(!box)return;
+  if(!CU||!(typeof canEdit==='function'&&canEdit())){box.innerHTML='';return;}
+  const t=UI.currentTeam||'',e=escapeHtml,k=ageClass(t),own=!!AGE_CLASSES[teamRules(t).ak];
+  const sub=!k?'noch nicht gewählt':(own?'':'am Namen der Mannschaft erkannt');
+  const num=(id,label,sub,v,lo,hi,step,unit,fn)=>`<div class="setting-row"><div><div class="setting-label"><label for="${id}">${label}</label></div>${sub?`<div class="setting-sub">${sub}</div>`:''}</div>
+    <div class="setting-control meet-min"><input type="number" id="${id}" min="${lo}" max="${hi}" step="${step}" inputmode="numeric" value="${v}" onchange="${fn}"><span>${unit}</span></div></div>`;
+  box.innerHTML=`<div class="setting-label ay-h">🏆 Altersklasse und Spiele <span>${e(t)}</span></div>
+    <p class="ay-note">Nach der Altersklasse richten sich die Spieldauer neuer Spiele und bei Junioren die Mindestsperren nach Rot.</p>
+    <div class="setting-row"><div><div class="setting-label"><label for="ak-sel">Altersklasse</label></div>${sub?`<div class="setting-sub">${sub}</div>`:''}</div>
+      <div class="setting-control"><select id="ak-sel" onchange="akSet(this.value)">${k?'':'<option value="">bitte wählen</option>'}${Object.keys(AGE_CLASSES).map(x=>`<option value="${x}"${x===k?' selected':''}>${AGE_CLASSES[x][0]}</option>`).join('')}</select></div></div>
+    ${num('ak-dur','Spieldauer','beim einzelnen Spiel änderbar',matchMin(t),15,240,5,'Min.','matchDurSet(this.value)')}
+    ${num('ak-bm','Bank: Meisterschaft','',benchMax('m',t),1,15,1,'Plätze',"benchSet('m',this.value)")}
+    ${num('ak-bt','Bank: Testspiel','',benchMax('t',t),1,15,1,'Plätze',"benchSet('t',this.value)")}`;
+}
+// The length changed: matches still to come that stand at the old one — by a
+// schedule made before the class was set — follow if the trainer says so.
+// What was played, and what has a length of its own, never does.
+function _durFollow(t,old){
+  const now=matchMin(t),L=[];
+  if(now===old)return 0;
+  _ayBlocks(t).forEach(({season,D})=>D.sessions.forEach(s=>{
+    if(s&&s.type==='match'&&s.date&&_sbDur(s)===old&&!sessTookPlace(s,season))L.push(s);
+  }));
+  if(!L.length||!confirm((L.length===1?'1 künftiges Spiel steht':L.length+' künftige Spiele stehen')+' noch auf '+old+' Minuten.\n\nAuch auf '+now+' Minuten ändern?'))return 0;
+  L.forEach(s=>{s.duration=now;});
+  return L.length;
+}
+function _akDone(act,t,txt){
+  saveG();
+  logAudit(act,t,txt);
+  if(typeof showSaveFlash==='function')showSaveFlash('\u2713 Gespeichert');
+  akRender();cardRulesRender();
+  try{if(typeof render==='function')render();}catch(e){}
+}
+const _durN=(n,t)=>n?' · '+(n===1?'1 Spiel':n+' Spiele')+' auf '+matchMin(t)+' Min.':'';
+function akSet(v){
+  if(!_teamSetGuard())return;
+  if(!AGE_CLASSES[v]){akRender();return;}
+  const t=UI.currentTeam,old=matchMin(t);
+  snap();
+  const r=_wtRules(t);r.ak=v;
+  if(r.dur===AGE_CLASSES[v][1])delete r.dur;
+  const n=_durFollow(t,old);
+  _akDone('Altersklasse',t,AGE_CLASSES[v][0]+_durN(n,t));
+}
+function matchDurSet(val){
+  if(!_teamSetGuard())return;
+  const t=UI.currentTeam,old=matchMin(t),v=Math.round(+val),c=AGE_CLASSES[ageClass(t)];
+  if(!isFinite(v)||v<15||v>240){alert('Bitte eine Zahl zwischen 15 und 240 Minuten.');akRender();return;}
+  if(v===old)return;
+  snap();
+  const r=_wtRules(t);
+  if(v===(c?c[1]:90))delete r.dur;else r.dur=v;
+  const n=_durFollow(t,old);
+  _akDone('Spieldauer',t,v+' Min.'+_durN(n,t));
+}
+function benchSet(k,val){
+  if(!_teamSetGuard())return;
+  const t=UI.currentTeam,v=Math.round(+val);
+  if(!isFinite(v)||v<1||v>15){alert('Bitte eine Zahl zwischen 1 und 15.');akRender();return;}
+  if(v===benchMax(k,t))return;
+  snap();
+  const r=_wtRules(t),b=Object.assign({},r.bank||{});
+  if(v===BENCH_DEF[k])delete b[k];else b[k]=v;
+  if(Object.keys(b).length)r.bank=b;else delete r.bank;
+  _akDone('Bankplätze',t,(k==='t'?'Testspiele':'Meisterschaftsspiele')+': '+v);
 }
 // ── fussball.de: the team's page, as a link (1.2.37) ──
 // No import: the DFB's terms forbid automated reading of fussball.de, and the
@@ -20576,7 +20710,7 @@ function sessSetDuration(si,val){
   if(!canEdit())return;
   const D=cd();const s=D&&D.sessions&&D.sessions[si];
   if(!s)return;
-  const n=Math.max(15,Math.min(240,parseInt(val,10)||90));
+  const n=Math.max(15,Math.min(240,parseInt(val,10)||(s.type==='match'?matchMin():90)));
   if(s.duration===n)return;
   snap();s.duration=n;saveG();
   logAudit('Dauer geändert',s.date||'?',n+' Min');
@@ -33612,7 +33746,7 @@ function _applySchedulePattern(team,season,pat){
   if(!m)return;
   const y1=parseInt(m[1]),y2=y1+1;
   const startISO=`${y1}-07-01`,endISO=`${y2}-06-30`;
-  const ns=genRange(new Date(startISO),new Date(endISO),pat.dowTr,pat.dowMa,pat.timeT||'18:30',pat.timeM||'15:00');
+  const ns=genRange(new Date(startISO),new Date(endISO),pat.dowTr,pat.dowMa,pat.timeT||'18:30',pat.timeM||'15:00',matchMin(team));
   _applySlotsTo(ns,pat.slots);
   // Ensure block exists
   const key=team+'__'+season;
@@ -34217,6 +34351,7 @@ function addTeam(){
   snap();G.teamList.push(n);
   G.seasonList.forEach(s=>{G.db[n+'__'+s]={sessions:[],players:[]};});
   G.db[n+'__focuses']=[...DEF_FOCUSES];
+  G.db[n+'__rules']={disc:false};   // the Trainingsregel is one team's own rule (1.2.181)
   UI.currentTeam=n;saveUI();saveG();render();closeM('moNewTeam');document.getElementById('newTeam').value='';
   logAudit('Mannschaft erstellt',n,'');
 }
@@ -34476,7 +34611,7 @@ function addMatch(){
   const mLocEl=document.getElementById('newMatchLoc');
   const mLoc=mLocEl?String(mLocEl.value||'').trim():'';
   const mDurEl=document.getElementById('newMatchDur');
-  const mDur=mDurEl?Math.max(15,Math.min(240,parseInt(mDurEl.value,10)||90)):90;
+  const mDur=mDurEl?Math.max(15,Math.min(240,parseInt(mDurEl.value,10)||matchMin())):matchMin();
   snap();
   if(mLoc&&mLoc!=='__new__')rememberLocation(mLoc);
   insertSorted(ensureCd(),{date:disp,month:moFromDisp(disp),type:'match',homeAway:newMatchHA,label,time:time||'15:00',
@@ -34641,7 +34776,7 @@ function doGen(){
   toRemove.reverse().forEach(i=>{D.sessions.splice(i,1);D.players.forEach(p=>_sessRemoveAt(p,i));shiftMatchLineupsIndices(UI.currentTeam,i,-1);});
   // Don't generate on dates already occupied by named matches
   const namedMatchDates=new Set(D.sessions.filter(s=>s.type==='match'&&s.label&&s.label.trim()).map(s=>s.date));
-  const ns=genRange(new Date(sIso),new Date(eIso),tD,mD,tTime,mTime).filter(x=>!(x.type==='match'&&namedMatchDates.has(x.date)));
+  const ns=genRange(new Date(sIso),new Date(eIso),tD,mD,tTime,mTime,matchMin()).filter(x=>!(x.type==='match'&&namedMatchDates.has(x.date)));
   _applySlotsTo(ns,_genSlots);
   if(typeof rememberLocation==='function')tD.forEach(d=>{if(_genSlots[d]&&_genSlots[d].loc)rememberLocation(_genSlots[d].loc);});
   ns.forEach(x=>insertSorted(D,x));
@@ -35887,6 +36022,7 @@ function addTeamAdmin(){
   snap();G.teamList.push(n);
   G.seasonList.forEach(s=>{G.db[n+'__'+s]={sessions:[],players:[]};});
   G.db[n+'__focuses']=[...DEF_FOCUSES];
+  G.db[n+'__rules']={disc:false};   // the Trainingsregel is one team's own rule (1.2.181)
   UI.currentTeam=n;saveUI();saveG();render();renderAdminTeams();
   document.getElementById('adminNewTeam').value='';
   logAudit('Mannschaft erstellt',n,'');
@@ -36049,6 +36185,9 @@ function openM(id){
   if(id==='moMatch'){
     setSeasonDateBounds('newMatchDate');
     _populateDatalist('gegner-list');
+    // The team's match length. One typed for the last match stays, as the time does
+    const du=document.getElementById('newMatchDur'),dk=UI.currentTeam+'|'+matchMin();
+    if(du&&du._def!==dk){du._def=dk;du.value=matchMin();}
   }
   if(id==='moSeason'){
     const yr=new Date().getFullYear();
@@ -37958,8 +38097,8 @@ function fmtSlots(fmtName,customSlots){
   });
 }
 let lpState={formation:'4-2-3-1',slots:{},subs:[],guests:[],selectedSlot:null,selectedBench:null,currentLineupId:null,sessIdx:null,editing:false,matchKind:'meisterschaft'};
-// Spieltyp: Meisterschaftsspiel erlaubt 7 Bank-Spieler, Testspiel 10 (DFB-Jugend).
-function lpMaxSubs(){return lpState.matchKind==='test'?10:7;}
+// Places on the bank: a setting of the team (1.2.181), 7 and 10 without one
+function lpMaxSubs(){return benchMax(lpState.matchKind==='test'?'t':'m');}
 // A player placed in the lineup can drop out afterwards ("Kann nicht" or an
 // excuse granted by a trainer). Hiding them from the kader list is not enough:
 // they are already ON the pitch, and nothing told the trainer to replace them.
@@ -37968,7 +38107,9 @@ function lpMaxSubs(){return lpState.matchKind==='test'?10:7;}
 // A player is not eligible for a match if, in the week leading up to it, he
 // has any unexcused absence, or two or more excused ones. One excused absence
 // is fine. The week runs from Monday of the match's own week up to the match.
+// The U19's own rule: since 1.2.181 a setting, off for a new team (discOn).
 function lpDisciplineState(playerRef,matchSi){
+  if(!discOn())return null;
   const si=(matchSi===undefined)?lpState.sessIdx:matchSi;
   if(si===null||si===undefined||typeof playerRef!=='number')return null;
   const D=cd();
@@ -38075,7 +38216,7 @@ function lpSetMatchKind(kind){
   if(kind!=='test'&&kind!=='meisterschaft')return;
   if(lpState.matchKind===kind)return;
   lpState.matchKind=kind;
-  // Shrinking 10 → 7: release overflow bench players back to the roster
+  // Fewer places (10 → 7): release overflow bench players back to the roster
   // instead of hiding them invisibly (they'd still count as "used").
   const max=lpMaxSubs();
   if(lpState.subs.length>max)lpState.subs.length=max;
@@ -38083,10 +38224,13 @@ function lpSetMatchKind(kind){
   lpRender();
 }
 function lpSyncKindBtns(){
-  const a=document.getElementById('lp-kind-ms');
-  const b=document.getElementById('lp-kind-test');
-  if(a)a.classList.toggle('active',lpState.matchKind!=='test');
-  if(b)b.classList.toggle('active',lpState.matchKind==='test');
+  [['lp-kind-ms','m','Meisterschaftsspiel'],['lp-kind-test','t','Testspiel']].forEach(([id,k,nm])=>{
+    const b=document.getElementById(id);if(!b)return;
+    b.classList.toggle('active',(lpState.matchKind==='test')===(k==='t'));
+    const n=benchMax(k),c=b.querySelector('.lk-n');
+    b.title=nm+': '+n+(n===1?' Bankplatz':' Bankplätze');
+    if(c)c.textContent=' \u00b7 '+n;
+  });
 }
 
 
@@ -42265,7 +42409,7 @@ function lpRenderSubs(){
   // Render sub circles (clickable like positions)
   const circlesEl=document.getElementById('lp-subs-circles');
   if(circlesEl){
-    const MAX_SUBS=lpMaxSubs();
+    const MAX_SUBS=Math.max(lpMaxSubs(),lpState.subs.length);   // a line-up saved with more places shows them all
     const subSlots=[];
     const _hxS=typeof hxOn==='function'&&hxOn();
     let _nSub=0;
@@ -44719,6 +44863,7 @@ _pubCleanupSchedule();
           <button type="button" class="btn" id="setHeroDel" onclick="homeRemoveHeroPhoto()" style="background:rgba(231,76,60,.1);color:#c0392b;border:1px solid rgba(231,76,60,.3);">Entfernen</button>
         </div>
       </div>
+      <div id="akBox" class="ay-box"></div>
       <div id="ayBox" class="ay-box"></div>
       <div id="absBox" class="ay-box"></div>
       <div id="stBox" class="ay-box"></div>
