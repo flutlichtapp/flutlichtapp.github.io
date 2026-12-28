@@ -3832,6 +3832,7 @@ body.hxk-dk .ps-app-nobd{color:#F0B45C;}
 .meet-min{align-items:center;gap:8px;margin-left:auto;}
 #moSettings .setting-row .setting-control :is(input,select){margin:0;}
 #moSettings .setting-row .meet-min input{width:5em;flex:none;}
+@media (max-width:560px){#moSettings .set-img-row{flex-wrap:wrap;}#moSettings .set-img-row .setting-control{flex:1 1 100%;}}
 .meet-min input{width:5em;margin:0;text-align:right;}
 .meet-min span{font-size:.78rem;color:var(--hx-muted,var(--gm));white-space:nowrap;}
 .meet-where .setting-control{flex:1 1 55%;margin-left:auto;}
@@ -8472,8 +8473,8 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.181'; // v1.2.181: Altersklasse, Spieldauer, Bankplätze und Trainingsregel sind Einstellungen der Mannschaft (Einstellungen → Mannschaft). Bisher galten die Regeln der U19 für jede Mannschaft. Für die U19 bleibt alles, wie es war.
-const APP_VERSION_LABEL='1.2.181';
+const APP_VERSION='1.2.182'; // v1.2.182: Jede Mannschaft hat ihr eigenes Titelbild, und ein entferntes bleibt weg. Neue Mannschaften beginnen mit allgemeinen Schwerpunkten. Wechselt man links Mannschaft oder Saison, zeigen offene Seiten und Einstellungen gleich die neue; ein offenes Profil wird vorher geschlossen. Kommt ein Termin oder Spieler dazu oder weg oder wird verlegt, bleibt alles Offene bei seinem Termin und Spieler. Ein getipptes Datum gilt erst beim Verlassen des Feldes.
+const APP_VERSION_LABEL='1.2.182';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
@@ -8530,7 +8531,9 @@ const STCLS={1:'ss-a',0:'ss-f',2:'ss-e',3:'ss-q',4:'ss-m',5:'ss-n'};
 const DOW=['So','Mo','Di','Mi','Do','Fr','Sa'];
 const DEM={1:'Januar',2:'Februar',3:'März',4:'April',5:'Mai',6:'Juni',
   7:'Juli',8:'August',9:'September',10:'Oktober',11:'November',12:'Dezember'};
-const DEF_FOCUSES=['Zone 1','Zone 2','Zone 3','Umschalten','Standards'];
+const DEF_FOCUSES=['Zone 1','Zone 2','Zone 3','Umschalten','Standards'];   // only where a stored list is missing
+// What a new team starts with (1.2.182): general terms, not the U19's own zones
+const NEW_FOCUSES=['Spielaufbau','Pressing','Umschalten','Torabschluss','Standards'];
 
 let G=null, CU=null;
 // Per-user UI state (never synced to Firebase)
@@ -8603,6 +8606,115 @@ function _resolveCurrentSI(){
   const idx=D.sessions.findIndex(matches);
   if(idx>=0){currentSI=idx;return idx;}
   return -1;
+}
+// ── What is open follows its event and its player (1.2.182) ──
+// Everything open refers to events and players by number, in what it has
+// already drawn too. When one is added, removed or moved — here or on another
+// device — the numbers shift: the new time entered after the new date landed
+// on another event, and the roll call opened for Friday went on writing into
+// Sunday's match under Friday's heading. The order is noted before every
+// change (snap, undo, data from another device) and compared after it: what is
+// open moves along and is drawn again, what is gone is closed.
+let _idxBef=null,_idxT=0,_idxFar=false;
+// from strict to loose: the same event, the same day, moved to another day.
+// .o: the record itself — here it stays the same one, also between two events
+// alike; data from another device and undo bring new ones, there the keys count
+const _idxKeyS=s=>{const o=s;s=s||{};return Object.assign([[s.date,s.type,s.time,s.label],[s.date,s.type],[s.type,s.time,s.label,s.location,s.focus,s.duration,s.homeAway]].map(a=>a.map(x=>x==null?'':x).join('|')),{o});};
+const _idxKeyP=p=>{const o=p;p=p||{};const n=(p.name||'')+'|'+(p.birthdate||'');return Object.assign([p.confirmToken||n,n,''],{o});};
+function _idxKeys(){
+  try{
+    if(typeof isPlayerMode==='function'&&isPlayerMode())return null;
+    const D=G&&G.db&&G.db[UI.currentTeam+'__'+UI.currentSeason];
+    if(!D||!Array.isArray(D.sessions)||!Array.isArray(D.players))return null;
+    return {c:UI.currentTeam+'|'+UI.currentSeason,s:D.sessions.map(_idxKeyS),p:D.players.map(_idxKeyP)};
+  }catch(e){return null;}
+}
+// Where each old number went; -1 = gone
+function _idxMap(a,b){
+  const to=a.map(()=>-1),used=new Set(),same=new Map();
+  b.forEach((y,n)=>{if(y.o)same.set(y.o,n);});
+  a.forEach((x,i)=>{const n=x.o?same.get(x.o):undefined;if(n!==undefined){to[i]=n;used.add(n);}});
+  [0,1].forEach(l=>a.forEach((x,i)=>{
+    if(to[i]>=0)return;
+    const j=(b[i]&&b[i][l]===x[l]&&!used.has(i))?i:b.findIndex((y,n)=>y[l]===x[l]&&!used.has(n));
+    if(j>=0){to[i]=j;used.add(j);}
+  }));
+  const out=[],neu=[];to.forEach((j,i)=>{if(j<0)out.push(i);});b.forEach((y,n)=>{if(!used.has(n))neu.push(n);});
+  if(out.length===1&&neu.length===1&&a[out[0]][2]&&a[out[0]][2]===b[neu[0]][2])to[out[0]]=neu[0];
+  return to;
+}
+// Before a change (snap). A change inside another one, or one that is not saved
+// at once, is compared as well: at the latest when the running step is over.
+function _idxNote(){
+  _idxDone();
+  const k=_idxBef=_idxKeys();
+  if(k)setTimeout(()=>{if(_idxBef===k)_idxDone();},0);
+}
+function _idxDone(){const b=_idxBef;_idxBef=null;if(b)_idxMove(b);}
+function _idxMove(bef,far){
+  try{
+    const now=bef&&_idxKeys();if(!now||now.c!==bef.c)return;
+    const S=_idxMap(bef.s,now.s),P=_idxMap(bef.p,now.p),mv=m=>m.some((j,i)=>j!==i);
+    if(!mv(S)&&!mv(P))return;
+    const at=m=>i=>(typeof i==='number'&&i>=0&&i<m.length)?m[i]:i,si=at(S),pi=at(P);
+    currentSI=si(currentSI);window._currentSessIdx=si(window._currentSessIdx);if(currentSI>=0)_trackSessionModal(currentSI);
+    _ssAttSi=si(_ssAttSi);_rcSi=si(_rcSi);_sbSi=si(_sbSi);_sbOpenPl=pi(_sbOpenPl);KB.si=si(KB.si);_maSelectedSi=si(_maSelectedSi);
+    if(_rv)_rv.si=si(_rv.si);
+    if(_opp)_opp.si=si(_opp.si);
+    if(_SQ){_SQ.si=si(_SQ.si);_SQ.sel=new Set([..._SQ.sel].map(pi).filter(i=>i>=0));}
+    currentPI=pi(currentPI);window._psCurrentPi=pi(window._psCurrentPi);_pstPi=pi(_pstPi);_zlPi=pi(_zlPi);
+    PNAV.list=null;
+    // the line-up and the Saisonkader hold their players by number
+    const clean=!_lpIsDirty(),lu=o=>{
+      if(!o)return;
+      Object.keys(o.slots||{}).forEach(k=>{if(typeof o.slots[k]!=='number')return;const n=pi(o.slots[k]);if(n>=0)o.slots[k]=n;else delete o.slots[k];});
+      if(Array.isArray(o.subs))o.subs=o.subs.map(pi).filter(v=>v!==-1);
+    };
+    lu(lpState);if(_lvView)lu(_lvView.mine);
+    if(si(lpState.sessIdx)>=0)lpState.sessIdx=si(lpState.sessIdx);   // gone: lpSave says so
+    if(clean&&_lpOpenSnap!=null)_lpOpenSnap=_lpSnapshot();
+    Object.keys(slpState.slots||{}).forEach(k=>{const v=slpState.slots[k];if(Array.isArray(v))slpState.slots[k]=v.map(pi).filter(x=>x!==-1);});
+    _idxFar=_idxFar||!!far;
+    if(!_idxT)_idxT=setTimeout(_idxDraw,0);
+  }catch(e){console.error('[Nummern]',e);}
+}
+function _idxDraw(){
+  _idxT=0;const far=_idxFar;_idxFar=false;
+  const el=id=>document.getElementById(id),on=id=>{const e=el(id);return !!(e&&e.classList.contains('open'));};
+  const run=f=>{try{f();}catch(e){console.error('[Nummern]',e);}};
+  const inPop=_navInPop;_navInPop=true;   // drawn again, not opened: no further step for the back button
+  let lost=false;
+  try{
+    if(on('rcOverlay'))run(()=>{if(_rcSi<0){lost=true;_rcSi=null;rcClose();}else{el('rc-date').textContent=cd().sessions[_rcSi].date||'';rcRender();}});
+    if(on('sbOverlay'))run(()=>{if(_sbSi<0){lost=true;_sbSi=null;sbClose();}else sbRender();});
+    if(_SQ&&on('moKader'))run(()=>{if(_SQ.si<0){lost=true;closeM('moKader');}else _sqRenderList();});
+    if(_rv&&_rv.si<0&&on('moRv'))run(()=>{lost=true;closeM('moRv');});
+    if(_pstPi===-1&&on('moPSt'))run(()=>closeM('moPSt'));
+    if(on('moSeasonLineup'))run(slpRender);
+    if(on('moLineup'))run(lpRender);
+    ['moSessAtt','moRpeAll','moPlayerStatsExt'].forEach(id=>{if(on(id))run(()=>closeM(id));});   // lists: opened again from their panel
+    if(on('moSession2'))run(()=>{
+      if(!(currentSI>=0)){lost=true;closeM('moSession2');return;}
+      const mob=document.querySelector('#moSession2 .mob'),top=mob.scrollTop,edit=el('ss-edit-toggle').classList.contains('active');
+      const a=document.activeElement,typed=(a&&a.id&&el('ss-edit').contains(a))?{id:a.id,v:a.value,kb:a._kb}:null;
+      if(typed)a.onchange=a.oninput=a.onblur=a.onkeydown=a.onfocus=null;   // its number is the old one
+      openSessStats(currentSI);
+      if(edit)toggleSessEdit();
+      mob.scrollTop=top;
+      const f=typed&&el(typed.id);
+      if(f){
+        f.focus({preventScroll:true});
+        if(f.value!==typed.v){f.value=typed.v;if(typed.kb)f._kb=typed.kb;else f.dispatchEvent(new Event('change',{bubbles:true}));}
+      }
+    });
+    if(on('moPlayer'))run(()=>{
+      if(!(currentPI>=0)){closeM('moPlayer');return;}
+      const ed=el('ps-edit');if(ed&&ed.style.display&&ed.style.display!=='none')return;   // saved to the player it was opened for (_psCommitEdit)
+      const mob=document.querySelector('#moPlayer .mob'),top=mob.scrollTop;openPlayerStats(currentPI);mob.scrollTop=top;
+    });
+    run(_hxRefreshPages);
+  }finally{_navInPop=inPop;}
+  if(lost&&far&&typeof showSaveFlash==='function')showSaveFlash('Der Termin wurde gerade gelöscht',4000);
 }
 const colState={hdr:true,tabs:true,tools:true,legend:true,hidePast:false,hideFuture:false,slpBtn:true};
 const undoStack=[], redoStack=[];
@@ -9512,7 +9624,7 @@ function buildDef(){
   G={version:14,teamList:['U19'],seasonList:[season],trainers:[],db:{}};
   const sess=genAutoSessions(season);
   G.db['U19__'+season]={sessions:sess,players:[]};
-  G.db['U19__focuses']=[...DEF_FOCUSES];
+  G.db['U19__focuses']=[...NEW_FOCUSES];
 }
 // ══════════════════════════════════════════════════════════════
 // FIREBASE SYNCHRONIZATION CONTRACT — READ BEFORE ADDING FEATURES!
@@ -10072,7 +10184,9 @@ function _adoptData(data){
     try{if(typeof _pmSanitizeG==='function')_pmSanitizeG();}catch(e){console.error('[PlayerPrivacy]',e);}
     return;
   }
+  const _b=_idxKeys();
   G=clean;
+  _idxBef=null;_idxMove(_b,true);
   try{_cuTeamsSync();}catch(e){}
   try{pvSchedule(6000);}catch(e){}
 }
@@ -11398,6 +11512,7 @@ function saveG(badge=true){
   // Also guards localStorage: a sanitised copy cached there would corrupt the
   // next trainer session on this device.
   if(_writeBlocked('saveG'))return;
+  _idxDone();
   try{_ayApplyAll();}catch(e){console.warn('[Antwort-Regel]',e);}
   _sessionEditAt=Date.now();
   _persistLocal();
@@ -13690,12 +13805,13 @@ function auditActionIcon(action){
 }
 
 function snap(){
+  _idxNote();
   undoStack.push(JSON.stringify(G));
   if(undoStack.length>40)undoStack.shift();
   redoStack.length=0;updateUndoBtns();
 }
-function undo(){if(!undoStack.length)return;redoStack.push(JSON.stringify(G));G=JSON.parse(undoStack.pop());_persistLocal();if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbWriteWithStamp(G).catch(e=>{_fbWarn('undo-push',e,'\u26a0\ufe0f R\u00fcckg\u00e4ngig nicht synchronisiert');});},800);}render();updateUndoBtns();}
-function redo(){if(!redoStack.length)return;undoStack.push(JSON.stringify(G));G=JSON.parse(redoStack.pop());_persistLocal();if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbWriteWithStamp(G).catch(e=>{_fbWarn('redo-push',e,'\u26a0\ufe0f Wiederholen nicht synchronisiert');});},800);}render();updateUndoBtns();}
+function undo(){if(!undoStack.length)return;const _b=_idxKeys();redoStack.push(JSON.stringify(G));G=JSON.parse(undoStack.pop());_idxBef=null;_idxMove(_b);_persistLocal();if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbWriteWithStamp(G).catch(e=>{_fbWarn('undo-push',e,'\u26a0\ufe0f R\u00fcckg\u00e4ngig nicht synchronisiert');});},800);}render();updateUndoBtns();}
+function redo(){if(!redoStack.length)return;const _b=_idxKeys();undoStack.push(JSON.stringify(G));G=JSON.parse(redoStack.pop());_idxBef=null;_idxMove(_b);_persistLocal();if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbWriteWithStamp(G).catch(e=>{_fbWarn('redo-push',e,'\u26a0\ufe0f Wiederholen nicht synchronisiert');});},800);}render();updateUndoBtns();}
 function updateUndoBtns(){
   const u=document.getElementById('undoBtn'),r=document.getElementById('redoBtn');
   if(u)u.disabled=!undoStack.length;if(r)r.disabled=!redoStack.length;
@@ -13878,6 +13994,7 @@ function render(){
     // all funnel through render() — refresh home if it's currently visible.
     const _homeOv=document.getElementById('homeOverlay');
     if(_homeOv&&_homeOv.classList.contains('open')&&typeof homeRender==='function')homeRender();
+    _ctxCheck();
   }catch(err){
     console.error('render error:',err);
   }
@@ -15977,7 +16094,7 @@ function _setLogoSync(){
   const del=document.getElementById('setLogoDel');
   if(del)del.style.display=(G&&G.clubLogo)?'':'none';
   // Titelbild: preview, "Hinzufügen" when there is none yet
-  const hero=(G&&typeof G.heroPhoto==='string'&&G.heroPhoto)||'';
+  const hero=heroOf();
   const hp=document.getElementById('setHeroPrev');
   if(hp){const v=hero?'url("'+hero+'")':'';if(hp._v!==v){hp.style.backgroundImage=v;hp._v=v;}}
   const hk=document.getElementById('setHeroPick');
@@ -19221,7 +19338,7 @@ function sbRender(){
       const what=o?'Sperre nach Entscheidung':(longer?minTxt:provTxt+(minTxt?' \u00b7 '+minTxt:''))+' \u2013 die endg\u00fcltige Sperre legt der Staffelleiter oder das Sportgericht fest';
       const opts=ri.col?'<option value="">Grund laut Spielbericht \u2026</option>'+Object.keys(JSPO_RED).map(c=>`<option value="${c}"${ri.why===c?' selected':''}>${e(JSPO_RED[c][0])} \u00b7 ${_jspoTxt(JSPO_RED[c][ri.col])}</option>`).join(''):'';
       return `<div class="sb-ban">${_cardIc('r')}<span class="sb-ban-t"><b>${e(nm(x.p))}</b><span>${what}</span></span>
-        <label class="sb-ban-d">bis<input type="date" value="${iso}" onchange="sbBanSet(${x.pi},this.value)"></label>
+        <label class="sb-ban-d">bis<input type="date" value="${iso}" ${_dateOn(`sbBanSet(${x.pi},this.value)`)}></label>
         ${opts?`<select class="sb-why" aria-label="Grund laut Spielbericht" onchange="sbWhySet(${x.pi},this.value)">${opts}</select>`:''}</div>`;
     }).join('')}</section>`;
   }
@@ -29044,7 +29161,7 @@ function openSessStats(si){
       <div class="tp-sec" style="border-top:none;margin-top:0;padding-top:0;">
         <div class="tp-sec-h">Termin</div>
         <div class="tp-row"><span class="tp-l">Datum</span>
-          <input type="date" id="ss-e-date" value="${dispToISO(s.date)}" class="tp-in" onchange="updSessDate(${si},this.value)"/></div>
+          <input type="date" id="ss-e-date" value="${dispToISO(s.date)}" min="${getSeasonBounds().min}" max="${getSeasonBounds().max}" class="tp-in" ${_dateOn(`updSessDate(${si},this.value)`)}/></div>
         <div class="tp-row"><span class="tp-l">Uhrzeit</span>
           <input type="time" id="ss-e-time" value="${s.time||''}" class="tp-in" onchange="updSessTime(${si},this.value)"/></div>
         <div class="tp-row"><span class="tp-l">Dauer (Min.)</span>
@@ -29600,14 +29717,28 @@ function deleteComment(si,id){
 
 // ── BULK ACTIONS ─────────────────────────────────────────────
 
+// A date typed on a keyboard changes with every digit: „12“ on the way from
+// 08.11. was 01.11. first, the event moved there, and the second digit moved
+// whatever stood at its old place. Typed: taken over on leaving the field or
+// with Enter; picked: at once (1.2.182)
+function _dateOn(call){
+  return `onfocus="this._v=this.value" onkeydown="if(event.key==='Enter')this.blur();else if(event.key!=='Tab')this._kb=1" onchange="if(!this._kb){this._v=this.value;${call}}" onblur="if(this._kb){this._kb=0;if(this.value!==this._v)${call}}"`;
+}
 function updSessDate(si,iso){
   if(!canEdit())return;
-  if(!iso)return;
   const D=cd();
   const sess=D.sessions[si];
   if(!sess)return;
+  if(!iso){const f=document.getElementById('ss-e-date');if(f)f.value=dispToISO(sess.date);return;}   // cleared: an event has a date
   const disp=isoToDisp(iso);
   if(disp===sess.date){return;} // no-op
+  // A day carries no year: one outside the season would land inside it (1.2.182)
+  const bd=getSeasonBounds();
+  if(iso<bd.min||iso>bd.max){
+    alert('Bitte ein Datum in der Saison '+UI.currentSeason+' wählen ('+bd.min.split('-').reverse().join('.')+' bis '+bd.max.split('-').reverse().join('.')+').');
+    const f=document.getElementById('ss-e-date');if(f)f.value=dispToISO(sess.date);
+    return;
+  }
   snap();
   // Capture lineup attached to this session (if any) to preserve through reorder
   const team=UI.currentTeam;
@@ -29637,13 +29768,10 @@ function updSessDate(si,iso){
     if(!G.matchLineups)G.matchLineups={};
     G.matchLineups[_mlKey(team,UI.currentSeason,newPos)]={...savedLineup,sessDate:disp,season:UI.currentSeason};
   }
-  saveG();
-  // Update _currentSI/currentSI if this session is open in modal
-  if(typeof currentSI!=='undefined'&&currentSI===si){currentSI=newPos;}
-  if(typeof _currentSessIdx!=='undefined'&&_currentSessIdx===si){_currentSessIdx=newPos;}
+  saveG();   // the open panel follows the event to its new number (_idxMove)
   render();
   const titleEl=document.getElementById('ss-title');
-  if(titleEl)titleEl.textContent=disp;
+  if(titleEl)titleEl.textContent=disp+(sess.type==='match'&&sess.label?' – '+sess.label:'');
 }
 function updSessTime(si,v){
   if(!canEdit())return;
@@ -31696,9 +31824,9 @@ function hxRender(){
   const crestSrc=_clubLogoSrc();
   const today=todaySK();
   const dateTxt=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
-  // The team photo (G.heroPhoto) sits behind the band, tinted in the scheme
+  // The team's photo (heroOf) sits behind the band, tinted in the scheme
   // colour. It is changed in Einstellungen → Mannschaft only.
-  const _hero=(G&&typeof G.heroPhoto==='string'&&G.heroPhoto)||'';
+  const _hero=heroOf();
   if(el._hxHero!==_hero){el.style.setProperty('--hx-hero',_hero?'url("'+_hero+'")':'none');el._hxHero=_hero;}
   el.classList.toggle('hx-has-hero',!!_hero);
   const mtop=`<div class="hx-mtop">
@@ -32313,12 +32441,42 @@ function homeRender(){
   try{hxRender();}catch(e){console.error('hxRender',e);}
 }
 // ── Titelbild (team photo behind the start screen band) ──
-// Stored globally (not per team) as G.heroPhoto. Resized to max 1400px wide,
+// G.db[team+'__rules'].heroPhoto (1.2.182). Before, there was one for all
+// teams, G.heroPhoto. It stays valid for every team without its own, so a club
+// with one team sees no change; as soon as a team is added or a picture is
+// changed, each team gets its own (_heroSplit). Resized to max 1400px wide,
 // JPEG quality stepped down until under ~300KB — Firebase-friendly.
 // Changed in Einstellungen → Mannschaft only.
+function heroOf(team){
+  const own=teamRules(team).heroPhoto,all=G&&G.heroPhoto;
+  return (typeof own==='string'&&own)?own:(typeof all==='string'?all:'');
+}
+// The one for all becomes the own picture of every team that has none. Its
+// media id goes along: nothing is uploaded again.
+function _heroSplit(){
+  if(!G||(!G.heroPhoto&&!G._mid_heroPhoto))return;
+  (Array.isArray(G.teamList)?G.teamList:[]).forEach(t=>{
+    const r=_wtRules(t);
+    if(r.heroPhoto||r._mid_heroPhoto)return;
+    if(G.heroPhoto)r.heroPhoto=G.heroPhoto;
+    if(G._mid_heroPhoto)r._mid_heroPhoto=G._mid_heroPhoto;
+  });
+  delete G.heroPhoto;delete G._mid_heroPhoto;
+}
+function _heroSet(t,img){
+  _heroSplit();
+  const r=_wtRules(t);
+  // Two teams may still share the bytes of the old one: a new picture gets a
+  // place of its own, or it would change the other team's as well
+  if(!img||G.teamList.some(x=>x!==t&&teamRules(x)._mid_heroPhoto===r._mid_heroPhoto))delete r._mid_heroPhoto;
+  // Without the id a removed picture stays removed: with it, every device put
+  // it back from its media store at the next start (until 1.2.181)
+  if(img)r.heroPhoto=img;else delete r.heroPhoto;
+}
 function homeUploadHeroPhoto(ev){
   if(ev)ev.stopPropagation();
   if(!_teamSetGuard())return;
+  const t=UI.currentTeam;
   const inp=document.createElement('input');
   inp.type='file';
   inp.accept='image/*';
@@ -32348,9 +32506,9 @@ function homeUploadHeroPhoto(ev){
         }
         if(result.length>400000){alert('Bild ist auch nach Kompression zu gro\u00df. Bitte ein kleineres Bild w\u00e4hlen.');return;}
         snap();
-        G.heroPhoto=result;
+        _heroSet(t,result);
         saveG();
-        logAudit('Titelbild ge\u00e4ndert','','');
+        logAudit('Titelbild ge\u00e4ndert',t,'');
         homeRender();
         if(typeof _setLogoSync==='function')_setLogoSync();
       };
@@ -32490,12 +32648,13 @@ function removeClubLogo(){
 }
 function homeRemoveHeroPhoto(){
   if(!_teamSetGuard())return;
-  if(!G||!G.heroPhoto)return;
-  if(!confirm('Titelbild entfernen?'))return;
+  const t=UI.currentTeam;
+  if(!G||!heroOf(t))return;
+  if(!confirm('Titelbild von '+t+' entfernen?'))return;
   snap();
-  delete G.heroPhoto;
+  _heroSet(t,'');
   saveG();
-  logAudit('Titelbild entfernt','','');
+  logAudit('Titelbild entfernt',t,'');
   homeRender();
   if(typeof _setLogoSync==='function')_setLogoSync();
 }
@@ -32540,6 +32699,29 @@ const HX_REFRESH={
 };
 function _hxRefreshPages(){
   document.querySelectorAll('.mo.hx-page.open').forEach(el=>{const f=HX_REFRESH[el.id];if(f)try{f();}catch(e){}});
+}
+// Another team or season while a page or a panel is open (1.2.182). They kept
+// showing the old one, and what was done there (a player edited, removed, a
+// setting changed) went to whoever had the same number in the new one. A panel
+// is closed while the old one still counts (it asks about unsaved changes and
+// saves them there); render() sees the change, whichever way it came, and
+// draws the open pages again.
+function _ctxLeave(){
+  if(typeof _hxOn==='function'&&_hxOn())try{_hxClosePanels('');}catch(e){console.error('[ctx]',e);}
+}
+let _ctxSeen='';
+function _ctxCheck(){
+  const k=(UI.currentTeam||'')+'|'+(UI.currentSeason||'');
+  if(k===_ctxSeen)return;
+  const first=!_ctxSeen;_ctxSeen=k;
+  if(first||(typeof isPlayerMode==='function'&&isPlayerMode()))return;
+  _dbState.team=UI.currentTeam;_dbState.season=UI.currentSeason;
+  if(typeof _hxOn==='function'&&_hxOn())document.querySelectorAll('.mo.hx-panel.open').forEach(el=>closeM(el.id));
+  _hxRefreshPages();
+  if(document.getElementById('moSettings')?.classList.contains('open')){
+    _setFill();
+    try{renderFocList();}catch(e){}
+  }
 }
 function _tmRefresh(){
   const a=document.querySelector('#moTeamMgr .tpanel.active');
@@ -33690,13 +33872,14 @@ function _hxSwitchInTool(same,fn){
   });
   return true;
 }
-function switchTeam(t){if(_hxSwitchInTool(t===UI.currentTeam,()=>switchTeam(t)))return;UI.currentTeam=t;saveUI();slpState.currentId=null;slpState.slots={};render();if(typeof _updateAppTitle==='function')_updateAppTitle();if(typeof writePresenceEntry==='function')writePresenceEntry();}
-function switchSeason(s){if(_hxSwitchInTool(s===UI.currentSeason,()=>switchSeason(s)))return;UI.currentSeason=s;saveUI();slpState.currentId=null;slpState.slots={};render();if(typeof writePresenceEntry==='function')writePresenceEntry();}
+function switchTeam(t){if(_hxSwitchInTool(t===UI.currentTeam,()=>switchTeam(t)))return;if(t!==UI.currentTeam)_ctxLeave();UI.currentTeam=t;saveUI();slpState.currentId=null;slpState.slots={};render();if(typeof _updateAppTitle==='function')_updateAppTitle();if(typeof writePresenceEntry==='function')writePresenceEntry();}
+function switchSeason(s){if(_hxSwitchInTool(s===UI.currentSeason,()=>switchSeason(s)))return;if(s!==UI.currentSeason)_ctxLeave();UI.currentSeason=s;saveUI();slpState.currentId=null;slpState.slots={};render();if(typeof writePresenceEntry==='function')writePresenceEntry();}
 
 async function addSeason(){
   if(!isAdmin())return;
   const n=document.getElementById('newSeasonSel').value;
   if(!n)return;if(G.seasonList.includes(n))return alert('Bereits vorhanden.');
+  _ctxLeave();
   const prevSeason=UI.currentSeason;
   snap();G.seasonList.push(n);
   // Copy roster from current season for each team
@@ -34348,9 +34531,10 @@ function addTeam(){
   if(!isAdmin())return;
   const n=document.getElementById('newTeam').value.trim();
   if(!n)return;if(G.teamList.includes(n))return alert('Bereits vorhanden.');
-  snap();G.teamList.push(n);
+  _ctxLeave();
+  snap();_heroSplit();G.teamList.push(n);
   G.seasonList.forEach(s=>{G.db[n+'__'+s]={sessions:[],players:[]};});
-  G.db[n+'__focuses']=[...DEF_FOCUSES];
+  G.db[n+'__focuses']=[...NEW_FOCUSES];
   G.db[n+'__rules']={disc:false};   // the Trainingsregel is one team's own rule (1.2.181)
   UI.currentTeam=n;saveUI();saveG();render();closeM('moNewTeam');document.getElementById('newTeam').value='';
   logAudit('Mannschaft erstellt',n,'');
@@ -36019,9 +36203,9 @@ function addTeamAdmin(){
   if(!isAdmin())return;
   const n=document.getElementById('adminNewTeam').value.trim();if(!n)return;
   if(G.teamList.includes(n))return alert('Bereits vorhanden.');
-  snap();G.teamList.push(n);
+  snap();_heroSplit();G.teamList.push(n);
   G.seasonList.forEach(s=>{G.db[n+'__'+s]={sessions:[],players:[]};});
-  G.db[n+'__focuses']=[...DEF_FOCUSES];
+  G.db[n+'__focuses']=[...NEW_FOCUSES];
   G.db[n+'__rules']={disc:false};   // the Trainingsregel is one team's own rule (1.2.181)
   UI.currentTeam=n;saveUI();saveG();render();renderAdminTeams();
   document.getElementById('adminNewTeam').value='';
@@ -44834,7 +45018,7 @@ _pubCleanupSchedule();
     <section class="set-sec" data-sec="verein">
       <h4 class="set-sec-h">🛡 Verein</h4>
       <p class="set-sec-sub">Gilt für alle Mannschaften des Vereins.</p>
-      <div class="setting-row">
+      <div class="setting-row set-img-row">
         <img id="setLogoPrev" class="set-logo-prev" alt=""/>
         <div style="flex:1;min-width:0;">
           <div class="setting-label">🛡 Vereinslogo</div>
@@ -44852,7 +45036,7 @@ _pubCleanupSchedule();
       <h4 class="set-sec-h">👥 Mannschaft</h4>
       <p class="set-sec-sub">Gilt für die ganze Mannschaft.</p>
       <p class="set-ro-note" id="setTeamRo" hidden>Nur ansehen: Ändern können der Admin und Trainer, die die Mannschaft verwalten.</p>
-      <div class="setting-row">
+      <div class="setting-row set-img-row">
         <span id="setHeroPrev" class="set-hero-prev" aria-hidden="true"></span>
         <div style="flex:1;min-width:0;">
           <div class="setting-label">🖼 Titelbild</div>
