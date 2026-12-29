@@ -1,10 +1,12 @@
-// Anwesenheit eintragen – die vier Wege, die Trainer jeden Tag gehen. Bis 1.2.183
+// Anwesenheit eintragen – die Wege, die Trainer jeden Tag gehen. Bis 1.2.183
 // lief keiner davon in einem Test (die alten gingen am 11.11. verloren):
 //  1. Tabelle am Computer: Tippen auf eine Zelle schaltet weiter, bei vergangenen
 //     Terminen öffnet sich ein Menü; „Nur ansehen“ ändert nichts; Strg+Z
 //  2. Fenster des Termins: Tippen auf einen Namen → Menü; Tore und Vorlagen
 //  3. „Anwesenheit erfassen“: Rest anwesend, nur offene, Fertig
 //  4. Liste am Handy: Knöpfe je nach Zeit (vor dem Termin Zusage, danach anwesend)
+//  5. Fenster des Spielers, „Alle Einheiten“: dasselbe Menü (1.2.185; davor ging es
+//     am Handy außerhalb des Bildes auf)
 // Jeder Weg schreibt dieselben Daten, und die anderen Ansichten zeigen es gleich.
 // node tools/tests/t_anwes184.js [index.html]
 const {chromium}=require('playwright');const {NOW,setupTrainer,HTML}=require('./fx.js');
@@ -103,4 +105,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++;
   await p.evaluate(()=>mxpView('players'));await p.waitForTimeout(300);ok(await p.evaluate(()=>document.getElementById('mxPlayers').getClientRects().length>0&&document.querySelectorAll('#mxpList .mxp-row').length===15&&!document.getElementById('maSessBar').getClientRects().length),'Handy, „Spieler“: jeder mit seinen letzten Terminen');
   await p.evaluate(()=>mxpView('sess'));await p.waitForTimeout(250);ok(await p.evaluate(()=>!document.getElementById('mxPlayers').getClientRects().length&&document.querySelectorAll('#maSessBar .hxl-sess').length>20),'… und zurück zu „Termine“');
   ok(!p.errs.length,'Handy, Liste: keine Fehler '+p.errs.join(' | '));await c.close();}
+ // ── 5. the list of events in the player window ──
+ for(const vp of [PC,PH]){const tag=vp===PC?'PC':'Handy';const {c,p}=await page(vp);const fr=await ix(p,'Fr 06.11'),di=await ix(p,'Di 10.11'),v0=(await st(p,3,fr)).v;
+  await p.evaluate(()=>{hxGo('team');openPlayerStats(3);document.querySelector('#moPlayer .ps-more').open=true;});await p.waitForTimeout(400);
+  const row=d=>p.locator('#ps-sessions .sr',{hasText:d}).locator('button.sr-st');const menu=()=>p.evaluate(()=>{const m=document.getElementById('ssx-menu');if(!m||!m.classList.contains('open'))return null;const r=m.getBoundingClientRect();return [r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth,m.querySelector('.ssx-menu-h').textContent,...[...m.querySelectorAll('button')].map(x=>x.textContent.trim())];});
+  await row('Fr 06.11').scrollIntoViewIfNeeded();await row('Fr 06.11').click();await p.waitForTimeout(150);const m1=await menu();ok(J(m1)===J([true,'Fr 06.11','AAnwesend','FFehlend','EEntschuldigt','Pause ab hier …']),tag+', Fenster des Spielers: Tippen auf den Status öffnet das Menü im Bild ('+J(m1)+')');
+  const sc=()=>p.evaluate(()=>Math.round(document.querySelector('#moPlayer .mob').scrollTop)),s0=await sc();await p.locator('#ssx-menu .ssx-menu-i').nth(v0===0?0:1).click();await p.waitForTimeout(300);const n1=(await st(p,3,fr)).v;
+  ok(n1===(v0===0?1:0)&&await row('Fr 06.11').textContent()===(n1?'A':'F')&&await p.evaluate(()=>document.getElementById('moPlayer').classList.contains('open')&&document.querySelector('#moPlayer .ps-more').open)&&Math.abs(await sc()-s0)<3&&!await menu(),'… gespeichert, die Liste zeigt es, das Fenster bleibt, wo es war');
+  await row('Di 10.11').scrollIntoViewIfNeeded();await row('Di 10.11').click();await p.waitForTimeout(150);const m2=await menu();await p.locator('#ssx-menu .ssx-menu-i',{hasText:'Abgesagt'}).click();await p.waitForTimeout(250);ok(J(m2.slice(2,6))===J(['MZugesagt','EEntschuldigt','FAbgesagt','?Offen'])&&(await st(p,3,di)).v===0&&/^14 von 15|^14von 15/.test(await p.evaluate(d=>{openSessStats(d);return document.querySelector('#ss-hx-att .ssx-sum').textContent;},di)),'… vor dem Termin: zugesagt, entschuldigt, abgesagt, offen – wie im Termin selbst');
+  ok(!p.errs.length,tag+', Fenster des Spielers: keine Fehler '+p.errs.join(' | '));await c.close();}
  await b.close();console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0);})();
