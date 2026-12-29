@@ -34,8 +34,8 @@ const D='fcf_data/db/U19__2026__SL__27/',K=D+'players/v/';
  // ── F: pulling down in the attendance list on the phone ──
  {const p=await open(1),s=await si(p);await p.evaluate(()=>{hxGo('team');render();});await p.waitForTimeout(500);await p.evaluate(()=>{window.__dl=[];});
   const pull=()=>p.evaluate(()=>{const l=document.getElementById('maList');l.scrollTop=0;const r=l.getBoundingClientRect(),x=r.left+60,y=Math.max(r.top,0)+40;const e=(t,Y)=>{const T=new Touch({identifier:1,target:l,clientX:x,clientY:Y});l.dispatchEvent(new TouchEvent(t,{touches:t==='touchend'?[]:[T],changedTouches:[T],bubbles:true}));};e('touchstart',y);e('touchmove',y+90);e('touchmove',y+190);const t=document.getElementById('maPtrText').textContent;e('touchend',y+190);return t;});
-  // the listener is off for a moment: only the pull brings what the server has
-  await p.evaluate(([K,s])=>{const l=__FB.ls;__FB.ls=[];const x=__FB.get(K+'8');x.note='neu am Server';__FB.put(K+'8',x);__FB.ls=l;},[K,s]);const t=await pull();await p.waitForTimeout(1600);
+  // the line has died without a word: only the pull brings what the server has
+  await p.evaluate(([K,s])=>{__FB.dead=true;const x=__FB.get(K+'8');x.note='neu am Server';__FB.put(K+'8',x);},[K,s]);const t=await pull();await p.waitForTimeout(400);await p.clock.fastForward(20500);await p.waitForTimeout(800);
   ok(/Loslassen/.test(t)&&await p.evaluate(()=>cd().players[8].note)==='neu am Server'&&await p.evaluate(()=>window.__dl.length)===0,'am Handy nach unten ziehen: der Stand vom Server, ohne eine Meldung zum Wegtippen');
   await p.evaluate(s=>maSetStatus(2,s,0),s);await pull();await p.waitForTimeout(2200);ok(await p.evaluate(s=>cd().players[2].s[s],s)===0&&await get(p,K+'2/s/v/'+s)===0,'… ein Tipp unmittelbar davor geht nicht verloren');ok(!p.errs.length,'Ziehen: keine Fehler '+p.errs.join(' | '));await p.context().close();}
  await b.close();console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0);})();

@@ -7921,7 +7921,7 @@ const APP_VERSION_LABEL='1.2.186';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
-const APP_RELEASE_TS=1798565215899; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
+const APP_RELEASE_TS=1798569671397; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
 // ── Neu in Flutlicht (1.2.63) ──────────────────────────────────
 // News for the trainers, newest first. Rules (Artem 27./28.10.):
 // - only what changes their routine or a new tool they will use — not small
@@ -9182,7 +9182,8 @@ let _fbBase=null,_bootJSON=null,_fbLateRaw,_fbOnSnap=null;
 // alike (Firebase drops them), a sparse array may come back as an object.
 function _fbEq(a,b){
   if(a===b)return true;
-  const nil=v=>v===undefined||v===null||(typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===0);
+  // The server keeps no null, no {} and no [] – nor anything made of nothing but those
+  const nil=v=>v===undefined||v===null||(typeof v==='object'&&(Array.isArray(v)?v:Object.values(v)).every(nil));
   if(nil(a)||nil(b))return nil(a)&&nil(b);
   if(typeof a!=='object'||typeof b!=='object')return a===b;
   const list=v=>{
@@ -9740,7 +9741,6 @@ function _fbWriteWithStamp(data){
     if(paths.length===0){
       if(window._perfWatch||window._perfDebug)console.log('%c[FB] Nichts zu senden \u2014 der Schatten haelt den Wert bereits fuer geloescht.','color:#c0392b;font-weight:bold');
       _fbSaving=false;
-      if(typeof _markSynced==='function')_markSynced();
       _fbAdoptLate();
       return Promise.resolve();
     }
@@ -10847,47 +10847,62 @@ function setFbStatus(s){
 // ── DATA FRESHNESS TRACKING ──────────────────────────────────
 // Safety-first: track how stale the local data is. Block destructive
 // actions when data is potentially out of sync with Firebase.
-let _lastSyncAt=0;        // Last successful Firebase read or write
+let _lastSyncAt=0;        // Last answer of the server: a read, a write, _lineOk
+let _lineDown=false,_lineAsk=null;
 let _fbConnState='offline'; // Current connection state
 
 function _markSynced(){
-  _lastSyncAt=Date.now();
+  _lastSyncAt=Date.now();_lineDown=false;
 }
 // How stale is our data right now? Used by destructive action guards.
 function _dataAgeMs(){
   if(!_lastSyncAt)return Infinity;
   return Date.now()-_lastSyncAt;
 }
-// Force refresh from Firebase. Used by the visibility-change handler so
-// returning to an open tab reloads fresh state.
-function forceSyncRefresh(){
-  if(!fbRef||!_fbInitialLoaded)return;
+// Is the line to the server alive, and with it our copy up to date? Asking inside fcf_data
+// proves nothing: while the app listens there, the library answers from its own copy, at once
+// and even without a network. So one small value next to it is read. The answer comes over the
+// same line, after everything the server had sent before.
+// Six seconds without an answer: nothing is deleted from now on. Twenty (a slow line that is
+// loading photos may well take ten): it has died without a word, say because the laptop slept.
+// Hung up and dialled again, the library sends what the server has not confirmed yet and
+// fetches what has changed.
+function _lineOk(){
+  if(!fbDb)return Promise.resolve(false);
+  if(!_lineAsk)_lineAsk=new Promise(done=>{
+    const late=setTimeout(()=>{_lineDown=true;},6000),
+      dead=setTimeout(()=>{end(false);_lineAgain();},20000);
+    let open=true;
+    const end=ok=>{if(!open)return;open=false;clearTimeout(late);clearTimeout(dead);_lineAsk=null;if(!ok)_lineDown=true;done(ok);};
+    // A refusal is an answer, too. So is one that comes only over the new line
+    const yes=()=>{_markSynced();end(true);};
+    try{fbDb.ref('__backups_meta/lastAutoDay').once('value').then(yes,yes);}catch(e){setTimeout(()=>end(false),0);}
+  });
+  return _lineAsk;
+}
+function _lineAgain(){try{if(navigator.onLine!==false){fbDb.goOffline();fbDb.goOnline();}}catch(e){console.warn('[Verbindung]',e);}}
+// Asked after two quiet minutes while the app is on the screen. Until 1.2.185 the app refused after
+// five quiet minutes to delete or move anything and asked to load the page again.
+async function _freshPing(now){
+  if(!fbRef||!fbListening||!_fbInitialLoaded||document.hidden||(now!==true&&_dataAgeMs()<110000))return;
+  if(!(typeof isPlayerMode==='function'&&isPlayerMode()))await _lineOk();
+}
+setInterval(_freshPing,60000);
+// Coming back to the tab, pulling down: drawn again at once (perhaps it is another day), then
+// the question to the server, then whatever the listener has not passed on yet
+async function forceSyncRefresh(){
+  if(!fbRef||!_fbInitialLoaded||!_fbOnSnap)return;
   if(_fbDebounce||_pendingSave||_fbSaving)return;
-  fbRef.once('value').then(snap=>{
-    const raw=snap.val();
-    const data=raw?fbDecode(raw):null;
-    if(data&&data.version>=14){
-      _adoptData(data);
-      _persistLocal();
-      if(typeof _checkRemoteAppVersion==='function')_checkRemoteAppVersion();
-      _markSynced();
-      if(typeof render==='function')render();
-    }
-  }).catch(e=>console.warn('[forceSyncRefresh]',e));
-}
-// Nobody saved anything for a while: the copy is still fresh as long as the server says so.
-// One number is read every two minutes while the app is on the screen. Until 1.2.185 the app
-// refused after five quiet minutes to delete or move anything and asked to load the page again.
-async function _freshPing(){
-  if(!fbRef||!_fbInitialLoaded||document.hidden||_fbConnState!=='connected')return;
-  if(_fbDebounce||_pendingSave||_fbSaving||_dataAgeMs()<110000)return;
+  const ae=document.activeElement;
+  if(!(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.isContentEditable)))try{render();}catch(e){}
+  if(!await _lineOk())return;
   try{
-    const v=(await fbRef.child('_lastSaveTs').once('value')).val();
     if(_fbDebounce||_pendingSave||_fbSaving)return;
-    if((Number(v)||0)===(Number(G&&G._lastSaveTs)||0))_markSynced();else forceSyncRefresh();
-  }catch(e){}
+    const snap=await fbRef.once('value'),raw=snap.val();
+    if(raw&&!(_fbBase&&_fbEq(_fbBase,raw)))_fbOnSnap(snap);
+    else _checkRemoteAppVersion();
+  }catch(e){console.warn('[forceSyncRefresh]',e);}
 }
-setInterval(_freshPing,120000);
 // Refresh data when user returns to the tab after being away.
 // Critical safety measure: long-idle tabs may have a silently-throttled
 // Firebase listener, so explicitly refetch to avoid acting on stale data.
@@ -11963,21 +11978,24 @@ function _isVersionStale(){
 function _guardDestructive(){
   // 1. Stale app version
   if(_isVersionStale()){
-    alert('⚠ Diese Seite ist veraltet.\n\nBitte aktualisiere zuerst die Seite (Strg+Shift+R bzw. Cmd+Shift+R am Mac), bevor du löschst.\n\nGrund: in älteren Versionen kann es zu Datenfehlern kommen.');
+    const stuck=_updReloadCount(Number(G._appReleaseTs))>=2;
+    _checkRemoteAppVersion();   // the bar with the countdown
+    alert('Es gibt eine neue Version der App'+(stuck?', sie ließ sich aber noch nicht laden.\n\nBitte lade die Seite in ein paar Minuten neu und versuch es dann noch einmal.':'. Sie wird gleich geladen.\n\nBitte versuch es danach noch einmal.'));
     return false;
   }
   // No Firebase = local-only mode, allow (it's just localStorage anyway)
   if(!fbRef)return true;
   // 2. Connection check
-  if(_fbConnState!=='connected'){
+  if(_fbConnState!=='connected'||_lineDown||navigator.onLine===false){
+    _freshPing(true);
     alert('Gerade keine Verbindung zum Server.\n\nLöschen und Verschieben geht nur mit Verbindung, sonst gingen Änderungen der anderen Trainer verloren. Bitte noch einmal, sobald du wieder online bist.');
     return false;
   }
-  // 3. Freshness check — if no sync events for 5+ min, the realtime listener
-  // may have silently died (browser throttling, network blip): the latest state
-  // is fetched first (_freshPing keeps this from happening on a quiet evening).
+  // 3. Freshness check — no answer from the server for 5+ min: the line may have
+  // died without a word. It is asked at once (_freshPing keeps this from
+  // happening on a quiet evening).
   if(_lastSyncAt&&_dataAgeMs()>300000){
-    forceSyncRefresh();
+    _freshPing(true);
     alert('Die App holt gerade den neuesten Stand.\n\nBitte in ein paar Sekunden noch einmal.');
     return false;
   }
@@ -12148,6 +12166,22 @@ function _updReloadCount(srvTs,inc){
   }catch(e){}
   return n;
 }
+// In the middle of something the new version waits: a save on its way, a text being typed,
+// input in a window that is not saved yet. Loading would throw it away. Everything else in
+// the app is saved as it is made.
+let _updWaitT=null;
+function _updBusy(){
+  const is=f=>{try{return !!f();}catch(e){return false;}},
+    open=id=>is(()=>document.getElementById(id).classList.contains('open')),a=document.activeElement;
+  return !!(_fbDebounce||_pendingSave||_fbSaving)
+    ||is(()=>_moIsField(a)&&!/^(checkbox|radio|range|search|select)/.test(a.type||'')&&String(_moVal(a)||'').trim())
+    ||!!document.querySelector('#moPhotoCrop.open,#moDiscard.open,.tpl-dlg-bg.open,.tpl-pitch.open')||is(()=>TPL.saveT||TPL.inflight>0)
+    ||Array.from(document.querySelectorAll('.mo.open')).some(m=>is(()=>_moDirty(m)))
+    ||(open('moPlayer')&&is(_psIsDirty))||(open('moTrainerProfile')&&is(_tpIsDirty))||(open('moLineup')&&is(_lpIsDirty))
+    ||(open('moSeasonLineup')&&(is(_slpStatusEffectivelyDirty)||is(_slpSlotsEffectivelyDirty)))
+    ||is(()=>isPlayerMode()&&(_abwSt||_mvpPick));   // his absence, his vote: chosen, not sent yet
+}
+function _updWait(remoteVer,srvTs){clearTimeout(_updWaitT);_updWaitT=setTimeout(()=>_showUpdateBanner(remoteVer,srvTs),4000);}
 function _showUpdateBanner(remoteVer,srvTs){
   if(IS_DEV_ORIGIN)return; // dev build: never self-reload
   // Don't show twice in same session
@@ -12169,6 +12203,7 @@ function _showUpdateBanner(remoteVer,srvTs){
     _hardReload();
     return;
   }
+  if(_updBusy())return _updWait(remoteVer,srvTs);
   // Otherwise: forced reload with countdown. No dismiss option.
   // Past UX with a dismissable banner caused trainers to keep using stale
   // cached versions for days, triggering data-corruption bugs that were
@@ -12186,6 +12221,8 @@ function _showUpdateBanner(remoteVer,srvTs){
   let _updSec=10;
   const _updCntEl=document.getElementById('_updRldCnt');
   const _updTimer=setInterval(()=>{
+    // he starts to type or changes something: the bar goes and comes back when he is done
+    if(_updBusy()){clearInterval(_updTimer);banner.remove();_updWait(remoteVer,srvTs);return;}
     _updSec--;
     if(_updCntEl)_updCntEl.textContent=String(Math.max(0,_updSec));
     if(_updSec<=0){
@@ -13281,8 +13318,8 @@ function _undoKeepLinks(g0){
     });
   });
 }
-function undo(){if(!undoStack.length)return;const _b=_idxKeys(),_g=G;redoStack.push(JSON.stringify(G));G=JSON.parse(undoStack.pop());_undoKeepLinks(_g);_idxBef=null;_idxMove(_b);_persistLocal();if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbWriteWithStamp(G).catch(e=>{_fbWarn('undo-push',e,'\u26a0\ufe0f R\u00fcckg\u00e4ngig nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
-function redo(){if(!redoStack.length)return;const _b=_idxKeys();undoStack.push(JSON.stringify(G));G=JSON.parse(redoStack.pop());_idxBef=null;_idxMove(_b);_persistLocal();if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbWriteWithStamp(G).catch(e=>{_fbWarn('redo-push',e,'\u26a0\ufe0f Wiederholen nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
+function undo(){if(!undoStack.length)return;const _b=_idxKeys(),_g=G;redoStack.push(JSON.stringify(G));G=JSON.parse(undoStack.pop());_undoKeepLinks(_g);_idxBef=null;_idxMove(_b);_persistLocal();if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbDebounce=null;_fbWriteWithStamp(G).catch(e=>{_fbWarn('undo-push',e,'\u26a0\ufe0f R\u00fcckg\u00e4ngig nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
+function redo(){if(!redoStack.length)return;const _b=_idxKeys();undoStack.push(JSON.stringify(G));G=JSON.parse(redoStack.pop());_idxBef=null;_idxMove(_b);_persistLocal();if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbDebounce=null;_fbWriteWithStamp(G).catch(e=>{_fbWarn('redo-push',e,'\u26a0\ufe0f Wiederholen nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
 function updateUndoBtns(){
   const u=document.getElementById('undoBtn'),r=document.getElementById('redoBtn');
   if(u)u.disabled=!undoStack.length;if(r)r.disabled=!redoStack.length;
