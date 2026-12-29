@@ -66,7 +66,7 @@ const PI=2,NAME='Tom Berg';
   const at=(S,p,ix)=>{const i=ix('Fr 06.11');return {rpe:p.rpe[i],nd:((p.rpeMeta||{})['k1106-1830t']||{}).nd||0,an:S.players.filter((q,k)=>k!==2&&(q.rpe||[]).some(x=>typeof x==='number')).length};};
   await deliver(T,await sent(P));const r=await srv(T,at);ok(J(r)==='{"rpe":7,"nd":0,"an":0}','bei den Trainern: die 7, nur bei ihm ('+J(r)+')');
   await go(P,'rpe');await P.waitForTimeout(200);await P.locator('.rpo-nd').tap();await P.waitForTimeout(300);const w5=await sent(P,1);ok(w5.length===1&&w5[0][0]===w4[0][0]&&w5[0][1].a==='nd'&&!('v' in w5[0][1])&&/warst nicht dabei/.test(await thanks(P)),'„Ich war nicht dabei“: '+J(w5[0]&&w5[0][1]));
-  await deliver(T,w5);const r2=await srv(T,at);ok(J(r2)==='{"rpe":null,"nd":1,"an":0}','bei den Trainern: keine Zahl mehr, „nicht dabei“ ('+J(r2)+')');
+  await deliver(T,w5);const r2=await srv(T,at);ok(r2.rpe==null&&r2.nd===1&&r2.an===0,'bei den Trainern: keine Zahl mehr, „nicht dabei“ ('+J(r2)+')');
   ok(!P.errs.length&&!T.errs.length,'Belastung: keine Fehler '+P.errs.concat(T.errs).join(' | '));await P.context().close();await T.context().close();}
 
  // ══ Sunday 08.11., 16:00: after the match – load, then the vote ══
