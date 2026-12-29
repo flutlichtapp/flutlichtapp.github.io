@@ -1,0 +1,41 @@
+// „Rückgängig“ und fremde Einträge: Was Spieler, der Dienst oder ein anderes Gerät
+// nach dem Schritt eingetragen haben, darf ein Schritt zurück nicht wegnehmen. Bis
+// 1.2.185 verschwanden so Zahlen und Zusagen der Spieler vom Server – der Eintrag
+// galt schon als übernommen und kam nicht wieder.
+// node tools/tests/t_zurueck186.js [index.html]
+const {chromium}=require('playwright');const {NOW,setupTrainer,HTML}=require('./fx.js');const {installFake,startSync}=require('./fakefb.js');
+let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++;};const J=JSON.stringify;
+const D='fcf_data/db/U19__2026__SL__27/',K=D+'players/v/';
+(async()=>{const b=await chromium.launch();
+ const open=async ph=>{const c=await b.newContext({viewport:ph?{width:393,height:851}:{width:1280,height:860},isMobile:!!ph,hasTouch:!!ph,timezoneId:'Europe/Berlin',locale:'de-DE'});await c.route(/^https?:/,r=>r.abort());const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.clock.install({time:NOW});await p.goto('file://'+HTML);await p.waitForTimeout(500);await p.evaluate(`(${setupTrainer.toString()})({})`);await p.evaluate(`(${installFake.toString()})()`);await p.evaluate(`window.startSync=${startSync.toString()}`);await p.clock.resume();
+  await p.evaluate(()=>{G.pubCleanedAt=1;G.auditLog=[];startSync({server:G,local:G});});await p.waitForTimeout(700);await p.evaluate(()=>{_fbConnState='connected';_acctUser={uid:'t'};pvInboxWatch();});await p.waitForTimeout(200);return p;};
+ const si=p=>p.evaluate(()=>cd().sessions.findIndex(s=>s.date==='Fr 06.11'));
+ const step=async(p,s,pi=2)=>{await p.evaluate(([pi,s])=>maSetStatus(pi,s,0),[pi,s]);await p.waitForTimeout(2200);return p.evaluate(([K,s,pi])=>({srv:__FB.get(K+pi+'/s/v/'+s),n:undoStack.length,btn:!document.getElementById('undoBtn')||!document.getElementById('undoBtn').disabled}),[K,s,pi]);};
+ const back=async p=>{const r=await p.evaluate(()=>{const n=undoStack.length;undo();return n;});await p.waitForTimeout(2200);return r;};
+ const get=(p,k)=>p.evaluate(k=>__FB.get(k),k);
+ // ── A: his own changes ──
+ {const p=await open(),s=await si(p),a=await step(p,s);ok(a.srv===0&&a.n===1&&a.btn,'eigener Schritt: gespeichert, das Echo vom Server nimmt den Schritt nicht weg ('+J(a)+')');
+  await p.evaluate(()=>{__FB.remote('fcf_data/auditLogP/x1',{ts:1,user:'Jan',action:'Anmeldung'});__FB.remote('fcf_data/_appVersion','1.2.999');});await p.waitForTimeout(400);ok(await p.evaluate(()=>undoStack.length)===1,'… auch das Journal und technische Felder nicht');
+  await back(p);const r=await get(p,K+'2/s/v/'+s);await p.evaluate(()=>redo());await p.waitForTimeout(2200);ok(r===1&&await get(p,K+'2/s/v/'+s)===0,'… zurück und wieder vor, beides am Server');
+  await p.evaluate(s=>{maSetStatus(3,s,0);},s);await p.waitForTimeout(2200);await p.evaluate(s=>{maSetStatus(4,s,0);},s);await p.waitForTimeout(2200);await back(p);await back(p);await back(p);ok(await p.evaluate(s=>[2,3,4].map(i=>cd().players[i].s[s]).join()==='1,1,1'&&undoStack.length===0,s),'… mehrere Schritte nacheinander zurück');ok(!p.errs.length,'eigene Schritte: keine Fehler '+p.errs.join(' | '));await p.context().close();}
+ // ── B: the job enters a player's rating ──
+ {const p=await open(),s=await si(p);await step(p,s);await p.evaluate(([K,s])=>{const x=__FB.get(K+'5');const r=Array(s).fill(null);r.push(7);x.rpe={__arr:1,v:r};__FB.remote(K+'5',x);},[K,s]);await p.waitForTimeout(400);const n=await back(p),x=await get(p,K+'5/rpe');ok(n===0&&x&&x.v[s]===7&&await p.evaluate(s=>cd().players[5].rpe[s],s)===7,'der Dienst hat eine Zahl eingetragen: „Rückgängig“ löscht sie nicht (Schritte: '+n+')');
+  const z=await step(p,s,9);ok(z.n===1,'… der nächste eigene Schritt lässt sich wieder zurücknehmen');await back(p);ok(((await get(p,K+'5/rpe'))||{v:[]}).v[s]===7,'… und auch dabei bleibt die Zahl');await p.context().close();}
+ // ── C: this device enters the answer from the inbox ──
+ {const p=await open(),s=await si(p);await step(p,s);const t=await p.evaluate(()=>cd().sessions.findIndex(s=>s.date==='Di 10.11'));await p.evaluate(async t=>{const q=cd().players[6];__FB.remote('fcf_in/'+(await pvKeyOf(q.confirmToken))+'/e1',{a:'rsvp',k:rpeMetaKey(cd().sessions[t]),si:t,v:0,t:Date.now()});},t);await p.waitForTimeout(2500);const v0=await get(p,K+'6/s/v/'+t),n=await back(p);ok(v0===0&&n===0&&await get(p,K+'6/s/v/'+t)===0&&await p.evaluate(t=>cd().players[6].s[t],t)===0,'Absage aus dem Eingang, von diesem Gerät übernommen: sie bleibt');await p.context().close();}
+ // ── D: another trainer; the same trainer on his phone ──
+ for(const who of ['Jimmy T.','Admin']){const p=await open(),s=await si(p);await step(p,s);await p.evaluate(([D,who,s])=>{const t=__FB.get('fcf_data');const S=t.db['U19__2026__SL__27'].sessions.v;S[s].note='vom anderen Gerät';t._lastSaveBy=who;t._lastSaveTs=Date.now()+5;__FB.remote('fcf_data',t);},[D,who,s]);await p.waitForTimeout(500);const n=await back(p);ok(n===0&&await get(p,D+'sessions/v/'+s+'/note')==='vom anderen Gerät',(who==='Admin'?'derselbe Trainer am Handy':'ein anderer Trainer')+' hat etwas geändert: es bleibt');await p.context().close();}
+ // ── E: links given out ──
+ {const p=await open(),s=await si(p);await p.evaluate(()=>{delete cd().players[7].confirmToken;delete (G.db['U19__rules']||{}).lk;saveG();});await p.waitForTimeout(1500);await step(p,s);const n0=await p.evaluate(()=>undoStack.length);const tk=await p.evaluate(()=>{const t=ensurePlayerToken(7);appShareOpen();return {t,lk:G.db['U19__rules'].lk,n:undoStack.length};});await p.waitForTimeout(1500);await p.evaluate(()=>closeM('moAppShare'));await back(p);
+  const e=await p.evaluate(s=>({t:cd().players[7].confirmToken,lk:G.db['U19__rules'].lk,st:cd().players[2].s[s]}),s);ok(tk.t&&tk.lk&&tk.n===n0&&e.t===tk.t&&e.lk===tk.lk&&e.st===1&&await get(p,K+'7/confirmToken')===tk.t&&await get(p,'fcf_data/db/U19__rules/lk')===tk.lk,'verschickte Links: kein eigener Schritt, und ein Schritt zurück nimmt sie nicht weg');
+  // a link withdrawn on purpose is another matter
+  await p.evaluate(()=>{snap();delete cd().players[7].confirmToken;saveG();});const w=await p.evaluate(()=>cd().players[7].confirmToken||'');await back(p);ok(w===''&&await p.evaluate(()=>cd().players[7].confirmToken)===tk.t,'… absichtlich entfernt: weg, „Rückgängig“ bringt ihn zurück');
+  await p.evaluate(()=>{window.__a=cd().players.length;const t=cd().players[8];snap();cd().players[8].confirmToken=generatePlayerToken();saveG();window.__t=[t.confirmToken];});await back(p);ok(await p.evaluate(()=>cd().players[8].confirmToken!==window.__t[0]),'… ein neuer Link rückgängig gemacht: der alte gilt wieder');ok(!p.errs.length,'Links: keine Fehler '+p.errs.join(' | '));await p.context().close();}
+ // ── F: pulling down in the attendance list on the phone ──
+ {const p=await open(1),s=await si(p);await p.evaluate(()=>{hxGo('team');render();});await p.waitForTimeout(500);await p.evaluate(()=>{window.__dl=[];});
+  const pull=()=>p.evaluate(()=>{const l=document.getElementById('maList');l.scrollTop=0;const r=l.getBoundingClientRect(),x=r.left+60,y=Math.max(r.top,0)+40;const e=(t,Y)=>{const T=new Touch({identifier:1,target:l,clientX:x,clientY:Y});l.dispatchEvent(new TouchEvent(t,{touches:t==='touchend'?[]:[T],changedTouches:[T],bubbles:true}));};e('touchstart',y);e('touchmove',y+90);e('touchmove',y+190);const t=document.getElementById('maPtrText').textContent;e('touchend',y+190);return t;});
+  // the listener is off for a moment: only the pull brings what the server has
+  await p.evaluate(([K,s])=>{const l=__FB.ls;__FB.ls=[];const x=__FB.get(K+'8');x.note='neu am Server';__FB.put(K+'8',x);__FB.ls=l;},[K,s]);const t=await pull();await p.waitForTimeout(1600);
+  ok(/Loslassen/.test(t)&&await p.evaluate(()=>cd().players[8].note)==='neu am Server'&&await p.evaluate(()=>window.__dl.length)===0,'am Handy nach unten ziehen: der Stand vom Server, ohne eine Meldung zum Wegtippen');
+  await p.evaluate(s=>maSetStatus(2,s,0),s);await pull();await p.waitForTimeout(2200);ok(await p.evaluate(s=>cd().players[2].s[s],s)===0&&await get(p,K+'2/s/v/'+s)===0,'… ein Tipp unmittelbar davor geht nicht verloren');ok(!p.errs.length,'Ziehen: keine Fehler '+p.errs.join(' | '));await p.context().close();}
+ await b.close();console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0);})();

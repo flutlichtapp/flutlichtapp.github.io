@@ -7916,12 +7916,12 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.185'; // v1.2.185: Statistik zum Drucken und als Bild (A4-Blatt; vorher ohne Gestaltung bzw. gar nicht), CSV zählt nur, wer schon dabei war; das Menü ⋯ im Trainingsplaner und das Statusmenü am Handy bleiben im Bild; Kalenderdatei mit richtigen Zeiten; eine andere Formation lässt jeden auf seinem Platz; „Alle Statistiken“ zählt nur gespielte Spiele; Glocke: Nachrichten ganz, Geburtstage nur von heute Aktiven; Orte lassen sich entfernen; eine halb geschriebene Notiz bleibt bei ihrem Termin; schwer lesbare Texte (rote Knöpfe, „Eintragen“ beim Spiel, viele Stellen in Nacht) sind lesbar; „Rückgängig“ gilt auch im Saisonkader; ein Kommentar ist ein Schritt
-const APP_VERSION_LABEL='1.2.185';
+const APP_VERSION='1.2.186'; // v1.2.186: „Rückgängig“ nimmt nichts mehr zurück, was inzwischen jemand anders eingetragen hat (Antworten der Spieler, ein zweites Gerät), und verschickte Links bleiben gültig. Nach dem Abmelden oder ohne Zugang bleiben keine Daten der Mannschaft auf dem Gerät. Ein berichtigter Spielername gilt auch in Kadern, Spielberichten und Wahlen; niemand steht doppelt im Kader; Löschen und Verschieben geht auch nach fünf ruhigen Minuten; ein Gerät, das offen bleibt, erfährt wieder von einer neuen Version
+const APP_VERSION_LABEL='1.2.186';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
-const APP_RELEASE_TS=1794429579346; // v1.0.9.7: Firebase traffic — diff writes; stale clients still full-set() the root, so they must refresh
+const APP_RELEASE_TS=1798565215899; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
 // ── Neu in Flutlicht (1.2.63) ──────────────────────────────────
 // News for the trainers, newest first. Rules (Artem 27./28.10.):
 // - only what changes their routine or a new tool they will use — not small
@@ -9114,12 +9114,11 @@ function firstSave(){
 //
 //   3. New manual sync buttons MUST use _fbWriteWithStamp() (or saveG()).
 //      Before a destructive read (replaces G with remote), check _localDirty
-//      and warn the user, like manualSyncLoad does.
+//      and warn the user.
 //
 //   4. _localDirty lifecycle (the ONLY places that touch it):
 //      set:   saveG()                 — when autoSync is OFF
 //      clear: _fbWriteWithStamp()     — on successful push
-//      clear: manualSyncLoad()        — on successful pull
 //
 //   5. Player mode (CU.role === 'player') has its own path via _pmSaveTargeted
 //      and _pmAppendAudit — these bypass autoSync (player MUST always sync their
@@ -9635,12 +9634,28 @@ function _perfWatchReport(src,data){
       {zuletztGespeichertVon:data._lastSaveBy,zeit:data._lastSaveTs?new Date(data._lastSaveTs).toLocaleTimeString('de-DE'):'?'});
   }catch(e){}
 }
+// Did somebody else change the data since our last look or save? Another trainer,
+// the job that enters the players' answers, the same trainer on a second device.
+// An undo step from before would take exactly that away again: until 1.2.185 only
+// another trainer's name counted, and „Rückgängig“ wiped ratings and answers the
+// players had given in the meantime. Technical fields and the journal do not count.
+function _fbForeign(enc){
+  if(!_fbBase||!enc)return false;
+  for(const k of new Set([...Object.keys(_fbBase),...Object.keys(enc)]))
+    if(!/^(_|auditLog|notif)/.test(k)&&!_fbEq(_fbBase[k],enc[k]))return true;
+  return false;
+}
+function _undoDrop(){undoStack.length=0;redoStack.length=0;updateUndoBtns();}
 function _adoptData(data){
   _perfWatchReport('Snapshot empfangen',data);
   // Re-anchor the diff writer on what the server actually has, BEFORE padding:
   // otherwise the padding itself looks like a change and uploads a null for
   // every session of the season.
-  try{if(data){_fbShadow=fbEncode(data);_fbBase=_fbShadow;_fbBaseAt=Date.now();_bootJSON=null;}}catch(e){}
+  try{if(data){
+    const enc=fbEncode(data);
+    if((undoStack.length||redoStack.length)&&_fbForeign(enc))_undoDrop();
+    _fbShadow=enc;_fbBase=enc;_fbBaseAt=Date.now();_bootJSON=null;
+  }}catch(e){}
   const clean=_padPlayerArrays(sanitizeG(data));
   if(typeof isPlayerMode==='function'&&isPlayerMode()){
     // Deep copy first: _pmSanitizeG mutates what it is given.
@@ -9670,7 +9685,7 @@ function _cuTeamsSync(){
 // Player mode must not persist its reduced copy to this device either: the
 // next trainer session on the same browser reads that cache.
 function _persistLocal(){
-  if(typeof isPlayerMode==='function'&&isPlayerMode())return;
+  if(!CU||(typeof isPlayerMode==='function'&&isPlayerMode()))return;
   if(G&&G.__sanitized)return;
   try{safeLocalSave(SK,JSON.stringify(G));}catch(e){}
 }
@@ -10725,18 +10740,6 @@ function startFbListener(){
       }
     }
     if(data&&data.version>=14){
-      // Detect if this update was triggered by another user — if so, clear our undo/redo
-      // stacks because they reference our PRE-sync state and rolling them back would
-      // overwrite the other user's changes.
-      const fromAnotherUser=data._lastSaveBy&&CU&&data._lastSaveBy!==CU.name;
-      if(fromAnotherUser){
-        if(undoStack.length||redoStack.length){
-          console.info('[FB] Remote update from '+data._lastSaveBy+' — clearing undo/redo stacks to prevent stale rollback.');
-        }
-        undoStack.length=0;
-        redoStack.length=0;
-        if(typeof updateUndoBtns==='function')updateUndoBtns();
-      }
       _adoptData(data);
       // DRIFT-SAFE MODAL CHECK: if a modal is open and its target entity is gone
       // (deleted by another trainer), close the modal to prevent actions hitting
@@ -10855,13 +10858,6 @@ function _dataAgeMs(){
   if(!_lastSyncAt)return Infinity;
   return Date.now()-_lastSyncAt;
 }
-// Format age as a short human label
-function _fmtAge(ms){
-  if(ms<10000)return 'jetzt';
-  if(ms<60000)return Math.floor(ms/1000)+' s';
-  if(ms<3600000)return Math.floor(ms/60000)+' min';
-  return Math.floor(ms/3600000)+' h';
-}
 // Force refresh from Firebase. Used by the visibility-change handler so
 // returning to an open tab reloads fresh state.
 function forceSyncRefresh(){
@@ -10879,6 +10875,19 @@ function forceSyncRefresh(){
     }
   }).catch(e=>console.warn('[forceSyncRefresh]',e));
 }
+// Nobody saved anything for a while: the copy is still fresh as long as the server says so.
+// One number is read every two minutes while the app is on the screen. Until 1.2.185 the app
+// refused after five quiet minutes to delete or move anything and asked to load the page again.
+async function _freshPing(){
+  if(!fbRef||!_fbInitialLoaded||document.hidden||_fbConnState!=='connected')return;
+  if(_fbDebounce||_pendingSave||_fbSaving||_dataAgeMs()<110000)return;
+  try{
+    const v=(await fbRef.child('_lastSaveTs').once('value')).val();
+    if(_fbDebounce||_pendingSave||_fbSaving)return;
+    if((Number(v)||0)===(Number(G&&G._lastSaveTs)||0))_markSynced();else forceSyncRefresh();
+  }catch(e){}
+}
+setInterval(_freshPing,120000);
 // Refresh data when user returns to the tab after being away.
 // Critical safety measure: long-idle tabs may have a silently-throttled
 // Firebase listener, so explicitly refetch to avoid acting on stale data.
@@ -11274,7 +11283,14 @@ function _acctEnter(cu,how){
 }
 // The stored session belongs to an account without access now (or another
 // account is signed in): back to the login, with the reason
+// The copy of the team's data on this device (for a quick start and without a
+// connection): birthdays, numbers and notes of the players must not stay behind
+// when somebody signs out or loses his access (1.2.186)
+function _localWipe(){
+  [SK,MEDIA_SK,BK_KEY,'fcf_live_report'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+}
 function _acctEnd(msg){
+  _localWipe();
   try{localStorage.removeItem(AUTH_SK);sessionStorage.removeItem(AUTH_SK);}catch(e){}
   try{sessionStorage.setItem('fcf_acct_msg',msg||'');}catch(e){}
   location.reload();
@@ -11954,15 +11970,15 @@ function _guardDestructive(){
   if(!fbRef)return true;
   // 2. Connection check
   if(_fbConnState!=='connected'){
-    alert('⚠ Keine aktive Verbindung zu Firebase.\n\nBitte warte bis die Verbindung wiederhergestellt ist, dann lade die Seite neu (Strg+Shift+R) und versuche es erneut.\n\nGrund: ohne Verbindung könnten deine Änderungen mit denen anderer Trainer kollidieren.');
+    alert('Gerade keine Verbindung zum Server.\n\nLöschen und Verschieben geht nur mit Verbindung, sonst gingen Änderungen der anderen Trainer verloren. Bitte noch einmal, sobald du wieder online bist.');
     return false;
   }
   // 3. Freshness check — if no sync events for 5+ min, the realtime listener
-  // may have silently died (browser throttling, network blip). Force user to
-  // refresh to confirm latest state.
+  // may have silently died (browser throttling, network blip): the latest state
+  // is fetched first (_freshPing keeps this from happening on a quiet evening).
   if(_lastSyncAt&&_dataAgeMs()>300000){
-    const age=_fmtAge(_dataAgeMs());
-    alert('⚠ Daten könnten veraltet sein!\n\nLetzte Synchronisation vor '+age+'.\n\nBitte lade die Seite neu (Strg+Shift+R bzw. Cmd+Shift+R am Mac), dann versuche es erneut.');
+    forceSyncRefresh();
+    alert('Die App holt gerade den neuesten Stand.\n\nBitte in ein paar Sekunden noch einmal.');
     return false;
   }
   return true;
@@ -12483,6 +12499,7 @@ function confirmLogout(){
   if(CU&&CU.role!=='player')logAudit('Abmeldung','','');
   if(typeof saveG==='function')saveG();
   localStorage.removeItem(AUTH_SK);sessionStorage.removeItem(AUTH_SK);
+  _localWipe();
   CU=null;
   // The account too, or the login would offer "Weiter" right away
   if(fbAuth)fbAuth.signOut().catch(()=>{});
@@ -12502,25 +12519,6 @@ function manualSyncSave(){
   }).catch(e=>{
     alert('Fehler: '+e.message);
   });
-}
-function manualSyncLoad(){
-  if(!fbRef)return alert('Keine Firebase-Verbindung.');
-  // Warn if local has unsaved changes — loading would overwrite them
-  if(_localDirty){
-    if(!confirm('⚠️ Du hast lokale Änderungen, die noch nicht in der Cloud sind.\n\n'+
-      'Beim Laden werden sie überschrieben. Fortfahren?')){return;}
-  }
-  fbRef.once('value').then(snap=>{
-    const data=snap.val()?fbDecode(snap.val()):null;
-    if(!data||data.version<14)return alert('Keine Daten in Firebase.');
-    G=sanitizeG(data);
-    const lt=localStorage.getItem('fcf_currentTeam'),ls=localStorage.getItem('fcf_currentSeason');
-    if(lt&&G.teamList?.includes(lt))UI.currentTeam=lt;
-    if(ls&&G.seasonList?.includes(ls))UI.currentSeason=ls;
-    _fbInitialLoaded=true; // we have valid data now
-    _localDirty=false;     // we replaced local with remote
-    saveG(false);render();alert('✅ Daten geladen.');
-  }).catch(e=>alert('Fehler: '+e.message));
 }
 
 function showApp(){
@@ -13269,7 +13267,21 @@ function snap(){
   if(undoStack.length>40)undoStack.shift();
   redoStack.length=0;updateUndoBtns();
 }
-function undo(){if(!undoStack.length)return;const _b=_idxKeys();redoStack.push(JSON.stringify(G));G=JSON.parse(undoStack.pop());_idxBef=null;_idxMove(_b);_persistLocal();if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbWriteWithStamp(G).catch(e=>{_fbWarn('undo-push',e,'\u26a0\ufe0f R\u00fcckg\u00e4ngig nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
+// Links already given out stay valid: a step back never takes away a player's link
+// or the group link of the team
+function _undoKeepLinks(g0){
+  Object.keys((g0&&g0.db)||{}).forEach(k=>{
+    const a=g0.db[k],b=G.db&&G.db[k];if(!a||!b)return;
+    if(a.lk&&!b.lk)b.lk=a.lk;
+    if(!Array.isArray(a.players)||!Array.isArray(b.players))return;
+    a.players.forEach(p=>{
+      if(!p||!p.confirmToken||b.players.some(x=>x&&x.confirmToken===p.confirmToken))return;
+      const q=b.players.find(x=>x&&x.name===p.name&&(x.birthdate||'')===(p.birthdate||''));
+      if(q&&!q.confirmToken)q.confirmToken=p.confirmToken;
+    });
+  });
+}
+function undo(){if(!undoStack.length)return;const _b=_idxKeys(),_g=G;redoStack.push(JSON.stringify(G));G=JSON.parse(undoStack.pop());_undoKeepLinks(_g);_idxBef=null;_idxMove(_b);_persistLocal();if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbWriteWithStamp(G).catch(e=>{_fbWarn('undo-push',e,'\u26a0\ufe0f R\u00fcckg\u00e4ngig nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
 function redo(){if(!redoStack.length)return;const _b=_idxKeys();undoStack.push(JSON.stringify(G));G=JSON.parse(redoStack.pop());_idxBef=null;_idxMove(_b);_persistLocal();if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbWriteWithStamp(G).catch(e=>{_fbWarn('redo-push',e,'\u26a0\ufe0f Wiederholen nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
 function updateUndoBtns(){
   const u=document.getElementById('undoBtn'),r=document.getElementById('redoBtn');
@@ -15599,7 +15611,6 @@ function maInitPullToRefresh(){
       ptr.style.transform='translateY(44px)';
       document.getElementById('maPtrText').textContent='Aktualisiere...';
       document.getElementById('maPtrIcon').textContent='⟳';
-      // Use existing manualSyncLoad if Firebase connected, otherwise just re-render
       const finishPtr=()=>{
         _maPtrLoading=false;
         _maPtrPulling=false;
@@ -15607,8 +15618,9 @@ function maInitPullToRefresh(){
         ptr.style.opacity='0';
         ptr.classList.remove('loading','ready');
       };
-      if(typeof manualSyncLoad==='function'&&navigator.onLine){
-        try{manualSyncLoad();}catch(e){}
+      if(navigator.onLine){
+        // Unsaved taps go first: then this does nothing, the save brings the rest along
+        try{forceSyncRefresh();}catch(e){}
         setTimeout(finishPtr,1200);
       } else {
         if(typeof render==='function')render();
@@ -15971,7 +15983,8 @@ function findPlayerByToken(token){
 function ensurePlayerToken(pi){
   const D=cd();if(!D||!D.players[pi])return null;
   const p=D.players[pi];
-  if(!p.confirmToken){snap();p.confirmToken=generatePlayerToken();saveG();}
+  // no undo step of its own: „Rückgängig“ would only have killed the link
+  if(!p.confirmToken){p.confirmToken=generatePlayerToken();redoStack.length=0;updateUndoBtns();saveG();}
   return p.confirmToken;
 }
 // The link as it can be shared: a test copy opened from disk has no address
@@ -16035,7 +16048,7 @@ function appShareOpen(){
   // …and the team its group-link secret (1.2.36), laid out at once
   {const t=UI.currentTeam;if(!G.db[t+'__rules']||typeof G.db[t+'__rules']!=='object')G.db[t+'__rules']={};
    if(!G.db[t+'__rules'].lk){G.db[t+'__rules'].lk=_pvRand(10);made++;}}
-  if(made){snap();saveG();}
+  if(made){redoStack.length=0;updateUndoBtns();saveG();}
   try{pvSchedule(300);}catch(e){}
   const pl=(D.players||[]).filter(Boolean);
   const noBday=pl.filter(p=>!p.birthdate);
@@ -17059,6 +17072,7 @@ async function pvMergeInbox(){
   }catch(e){console.warn('[Eingang]',e);}
   finally{_pvMerging=false;}
   if(changed){
+    _undoDrop();   // a step back would take the answers away again
     saveG(false);
     audits.forEach(a=>{try{fbDb.ref('fcf_data/auditLogP').push(a);}catch(err){}});
     try{if(typeof render==='function')render();}catch(e){}
@@ -17244,13 +17258,14 @@ function pvSendVote(k,name){
 
 // ── Group link with the team's secret: name, birthdate, his own link ──
 async function _pvTeamLink(team,lk,overlay){
-  let T=null;
+  let T=null,bad=false;
   try{
     const tk=await pvTeamKeyOf(lk);
     const tv=(await fbDb.ref('fcf_pt/'+tk).once('value')).val();
     T=(tv&&typeof tv.j==='string')?JSON.parse(tv.j):null;
     if(T)T._tk=tk;
-  }catch(e){T=null;}
+  }catch(e){T=null;bad=true;}
+  if(bad){_pvOldLink('err',team);return;}
   if(overlay){overlay.classList.remove('open');overlay.innerHTML='';}
   document.body.classList.add('player-mode','hub-mode');
   let wrap=document.getElementById('playerModeWrap');
@@ -26528,6 +26543,28 @@ function _peSbSync(){
   if(s&&r)r.hidden=s.value!=='nein';
 }
 let _psSnapshot=null;
+// Squads, match reports, votes and „Spieler des Monats“ name their players: a
+// corrected name goes along, in every season he played (1.2.186: until then he
+// dropped out of the published squad and lost his starts and minutes)
+function _plRename(old,bd,neu){
+  const arr=l=>{if(Array.isArray(l))l.forEach((n,i)=>{if(n===old)l[i]=neu;});},
+    key=o=>{if(o&&typeof o==='object'&&!Array.isArray(o)&&Object.prototype.hasOwnProperty.call(o,old)){o[neu]=o[old];delete o[old];}};
+  findPlayerOccurrences(old,bd).forEach(({team,season,p,block})=>{
+    p.name=neu;
+    (block.sessions||[]).forEach(s=>{
+      if(!s)return;
+      if(s.squad){arr(s.squad.p);arr(s.squad.out);}
+      arr(s.subIn);arr(s.mvpWin);if(s.mvp)key(s.mvp.c);
+      const r=s.rep;if(!r)return;
+      arr(r.st);key(r.off);key(r.why);key(r.ban);
+      (Array.isArray(r.sub)?r.sub:[]).forEach(x=>{if(x&&x.i===old)x.i=neu;if(x&&x.o===old)x.o=neu;});
+    });
+    const y=+String(season).slice(0,4),som=_somAll(team);
+    Object.keys(som).forEach(m=>{const v=som[m];if(v&&v.n===old&&m>=y+'-07'&&m<=(y+1)+'-06')v.n=neu;});
+  });
+}
+function _plNamed(D,name,but){const n=String(name||'').trim().toLowerCase();return (D&&D.players||[]).find((x,i)=>x&&i!==but&&String(x.name||'').trim().toLowerCase()===n);}
+const _PE_LBL={name:'Name',nr:'Nummer',shortname:'Kurzname',passnr:'Passnummer',birthdate:'Geburtsdatum',joinDate:'Dabei seit',phone:'Telefon',email:'E-Mail',note:'Notiz',pos:'Position',pos2:'2. Position',foot:'Fuß',noSb:'Spielberechtigt',sbAb:'Spielberechtigt ab'};
 function _psReadForm(){
   const o={};
   _PS_FIELDS.forEach(id=>{const e=document.getElementById(id);o[id]=e?String(e.value||'').trim():'';});
@@ -26547,10 +26584,11 @@ function _psCommitEdit(){
   const D=cd(),p=D&&D.players[pi];
   if(!p)return;
   const val=id=>{const e=document.getElementById(id);return e?String(e.value||'').trim():null;};
-  const before=JSON.stringify([p.name,p.nr,p.shortname,p.passnr,p.birthdate,p.joinDate,p.phone,p.email,p.note,
-    p.pos,p.pos2,p.foot,p.noSb,p.sbAb]);
-  const nm=val('pe-name');
-  if(nm)p.name=nm;                      // never allow an empty name
+  const old=Object.keys(_PE_LBL).map(f=>p[f]);
+  let nm=val('pe-name');                // never allow an empty name
+  if(nm&&nm!==p.name&&_plNamed(D,nm,pi)){alert('Im Kader gibt es schon jemanden mit dem Namen „'+nm+'“. Der Name bleibt, wie er war.');nm='';}
+  snap();
+  if(nm&&nm!==p.name)_plRename(p.name,p.birthdate||'',nm);
   const nr=val('pe-nr');
   p.nr=nr===''?null:(parseInt(nr,10)||null);
   ['shortname','passnr','birthdate','joinDate','phone','email','note'].forEach(f=>{
@@ -26566,9 +26604,10 @@ function _psCommitEdit(){
   if(typeof editP1!=='undefined'&&editP1)p.pos=editP1;
   if(typeof editP2!=='undefined'){if(editP2)p.pos2=editP2;else delete p.pos2;}
   if(typeof _currentFoot!=='undefined')p.foot=_currentFoot;
-  if(JSON.stringify([p.name,p.nr,p.shortname,p.passnr,p.birthdate,p.joinDate,p.phone,p.email,p.note,
-    p.pos,p.pos2,p.foot,p.noSb,p.sbAb])===before)return;
+  const ch=Object.keys(_PE_LBL).filter((f,i)=>(p[f]==null?'':p[f])!==(old[i]==null?'':old[i]));
+  if(!ch.length){undoStack.pop();updateUndoBtns();return;}
   saveG();
+  logAudit('Spielerdaten geändert',old[0]||'?',(ch[0]==='name'?'jetzt „'+p.name+'“ · ':'')+ch.map(f=>_PE_LBL[f]).join(', '));
   if(typeof renderBody==='function')renderBody();
   if(typeof renderTfoot==='function')renderTfoot();
   
@@ -33961,6 +34000,10 @@ function addPlayer(){
   const nr=parseInt(document.getElementById('newNr').value)||cd().players.length+1;
   const name=document.getElementById('newName').value.trim();
   if(!name)return alert('Name eingeben.');
+  // Lineups, reports and squads go by the name: nobody twice
+  const twin=_plNamed(cd(),name);
+  if(twin)return alert(_pGone(twin)?'„'+twin.name+'“ steht schon im Kader, ist aber nicht mehr dabei. Öffne ihn dort unter „Nicht mehr dabei“ und hol ihn zurück – dann bleibt seine Statistik erhalten.'
+    :'Im Kader gibt es schon jemanden mit dem Namen „'+twin.name+'“. Bitte so eintragen, dass man die beiden unterscheiden kann.');
   const shortname=document.getElementById('newShortname').value.trim();
   const passnr=document.getElementById('newPassnr').value.trim();
   const birthdate=document.getElementById('newBirthdate').value;
