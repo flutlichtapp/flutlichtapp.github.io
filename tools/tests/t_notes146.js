@@ -7,7 +7,7 @@
 // node tools/tests/t_notes146.js [index.html]
 const {chromium}=require('playwright');const {NOW,setupTrainer,HTML}=require('./fx.js');
 let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++;};
-const openLp=async p=>{await p.evaluate(()=>{localStorage.setItem('fcf_st_tab','kader');hxGo('lineup');});await p.waitForTimeout(500);await p.evaluate(()=>stGo('aufstellung',1));await p.waitForTimeout(900);};
+const openLp=async p=>{await p.evaluate(()=>hxGo('lineup'));await p.waitForTimeout(900);};
 const openSlp=async p=>{await p.evaluate(()=>hxGo('team'));await p.waitForTimeout(400);await p.evaluate(()=>kaderGo('saison',1));await p.waitForTimeout(800);};
 const where=p=>p.evaluate(()=>{const par=id=>{const e=document.getElementById(id);return e?(e.closest('#lp-notes,#slp-notes-gaps,#slp-notes-leg')?'Spalte':'oben'):'-';};
   const n=document.getElementById('lp-notes');const nb=n?n.getBoundingClientRect():{width:0};

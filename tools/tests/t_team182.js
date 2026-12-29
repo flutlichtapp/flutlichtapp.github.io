@@ -68,7 +68,7 @@ const pic=seed=>{const c=document.createElement('canvas');c.width=600;c.height=3
   ok(await p.evaluate(()=>heroOf('U19')===window.p3),'E: Rückgängig holt es zurück');
 
   // ── F: renamed and deleted teams ──
-  const F=await p.evaluate(async()=>{const o={};openM('moAdmin');switchAdminTab('teams');await new Promise(r=>setTimeout(r,200));document.getElementById('atnm_U15').value='C-Junioren';const r=adminRenameTeam('U15');await new Promise(r=>setTimeout(r,700));const k=document.getElementById('mcd-confirm')||document.querySelector('#moConfirmDestructive .btn:not(#mcd-cancel)');if(k)k.click();await r;o.pic=heroOf('C-Junioren')===pic(4);o.foc=G.db['C-Junioren__focuses'];o.old=!!G.db['U15__rules'];closeM('moAdmin');return o;});await p.waitForTimeout(2500);
+  const F=await p.evaluate(async()=>{const o={};openAdmin('teams');await new Promise(r=>setTimeout(r,200));document.getElementById('atnm_U15').value='C-Junioren';const r=adminRenameTeam('U15');await new Promise(r=>setTimeout(r,700));const k=document.getElementById('mcd-confirm')||document.querySelector('#moConfirmDestructive .btn:not(#mcd-cancel)');if(k)k.click();await r;o.pic=heroOf('C-Junioren')===pic(4);o.foc=G.db['C-Junioren__focuses'];o.old=!!G.db['U15__rules'];closeM('moSettings');return o;});await p.waitForTimeout(2500);
   ok(F.pic&&!F.old,'F: umbenannt: das Bild zieht mit um');
   ok(!p.errs.length,'keine Fehler (A–F) '+p.errs.join(' | '));
   await c.close();

@@ -13,8 +13,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++;
   await p.clock.install({time:NOW});await p.goto('file://'+HTML);await p.waitForTimeout(600);
   await p.evaluate(`(${setupTrainer.toString()})({})`);
   // Aufstellung from the navigation, the lineup filled
-  await p.evaluate(()=>{localStorage.setItem('fcf_st_tab','kader');hxGo('lineup');});await p.waitForTimeout(500);
-  await p.evaluate(()=>stGo('aufstellung',1));await p.waitForTimeout(900);
+  await p.evaluate(()=>hxGo('lineup'));await p.waitForTimeout(900);
   await p.evaluate(()=>{const sl=fmtSlots(lpState.formation,lpState.customSlots);sl.forEach((x,i)=>{lpState.slots[x.id]=i;});lpRender();});await p.waitForTimeout(200);
   const a=await p.evaluate(()=>{const m=document.getElementById('moLineup'),svg=document.getElementById('lp-pitch'),card=m.querySelector('.lp-pcard');
     const circ=document.querySelector('#lp-slots g circle').getBoundingClientRect();const nm=[...document.querySelectorAll('#lp-slots g text')].pop().getBoundingClientRect();

@@ -32,6 +32,7 @@ function installFake(){
     const R={
       key:seg(p).pop()||null,
       child:c=>ref(p+'/'+c),
+      get parent(){return ref(seg(p).slice(0,-1).join('/'));},   // __backups lies next to fcf_data
       on:(ev,cb,err)=>{F.ls.push({p,ev,cb});if(ev==='value'&&!F.hold[p])setTimeout(()=>{if(!F.hold[p])cb(snap(p));},0);return cb;},
       off:(ev,cb)=>{F.ls=F.ls.filter(l=>!(l.p===p&&(!cb||l.cb===cb)));},
       once:(ev,cb)=>{const s=snap(p);if(typeof cb==='function')cb(s);return Promise.resolve(s);},

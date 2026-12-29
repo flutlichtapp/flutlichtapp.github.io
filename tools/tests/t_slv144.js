@@ -9,7 +9,7 @@
 const {chromium}=require('playwright');const {NOW,setupTrainer,HTML}=require('./fx.js');
 let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++;};
 const openSlp=async p=>{await p.evaluate(()=>hxGo('team'));await p.waitForTimeout(500);await p.evaluate(()=>kaderGo('saison',1));await p.waitForTimeout(900);};
-const openLp=async p=>{await p.evaluate(()=>{localStorage.setItem('fcf_st_tab','kader');hxGo('lineup');});await p.waitForTimeout(500);await p.evaluate(()=>stGo('aufstellung',1));await p.waitForTimeout(900);};
+const openLp=async p=>{await p.evaluate(()=>hxGo('lineup'));await p.waitForTimeout(900);};
 const txt=(p,id)=>p.evaluate(id=>(document.getElementById(id)||{}).textContent||'',id);
 const fromVisible=p=>p.evaluate(()=>{const b=document.getElementById('lp-fromslp');return !!(b&&!b.hidden&&b.offsetParent);});
 (async()=>{const b=await chromium.launch();

@@ -165,7 +165,7 @@ const has=(p,n)=>p.evaluate(n=>eval('typeof '+n)!=='undefined',n);
 
  // ── 3. a new name for a team ──
  const ren=async(p,to,yes)=>{
-  await p.evaluate(()=>{document.querySelectorAll('.mo.open').forEach(m=>m.classList.remove('open'));openM('moAdmin');switchAdminTab('teams');renderAdminTeams();});
+  await p.evaluate(()=>{document.querySelectorAll('.mo.open').forEach(m=>m.classList.remove('open'));openAdmin('teams');});
   await p.waitForTimeout(350);
   await p.evaluate(t=>{window.__dl.length=0;const i=document.getElementById('atnm_'+UI.currentTeam);i.value=t;window.__ren=adminRenameTeam(UI.currentTeam);},to);
   await p.waitForTimeout(500);
@@ -255,7 +255,7 @@ const has=(p,n)=>p.evaluate(n=>eval('typeof '+n)!=='undefined',n);
  // deleting a team or a season lasts, a copy that is really incomplete does not
  for(const w of ['Mannschaft','Saison','kaputte Kopie']){
   const p=await open({net:true,prep:()=>{G.teamList.push('U17');G.seasonList.push('2025/26');['U17__2026/27','U19__2025/26'].forEach(k=>{G.db[k]=JSON.parse(JSON.stringify(G.db['U19__2026/27']));});G.db['U17__vids']={v1:{t:'x',u:'https://youtu.be/abc',at:1}};}});
-  await p.evaluate(async w=>{_userActAt=Date.now();window.confirmDestructive=async()=>true;requireReauth=async()=>true;modifyBackups=()=>Promise.resolve();
+  await p.evaluate(async w=>{_userActAt=Date.now();window.confirmDestructive=async()=>true;modifyBackups=()=>Promise.resolve();
     if(w==='Mannschaft')await delTeam('U17');else if(w==='Saison')await deleteSeason('2025/26');
     else{delete G.db['U17__2026/27'];saveG();logAudit('Test','','');}},w);
   await p.waitForTimeout(1500);

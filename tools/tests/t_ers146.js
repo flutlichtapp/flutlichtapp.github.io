@@ -9,7 +9,7 @@
 // node tools/tests/t_ers146.js [index.html]
 const {chromium}=require('playwright');const {NOW,setupTrainer,HTML}=require('./fx.js');
 let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++;};
-const openLp=async p=>{await p.evaluate(()=>{localStorage.setItem('fcf_st_tab','kader');hxGo('lineup');});await p.waitForTimeout(500);await p.evaluate(()=>stGo('aufstellung',1));await p.waitForTimeout(900);};
+const openLp=async p=>{await p.evaluate(()=>hxGo('lineup'));await p.waitForTimeout(900);};
 const bar=p=>p.evaluate(()=>{const e=document.getElementById('lp-ers-bar');return {on:!!(e&&e.offsetParent&&e.style.display!=='none'),t:e?[...e.querySelectorAll('.lp-ers-g')].map(g=>[...g.children].map(c=>c.textContent.replace(/\s+/g,' ').trim()).join(' ')).join(' | '):'',h:e&&e.querySelector('.lp-ers-h')?e.querySelector('.lp-ers-h').textContent:'',picks:e?[...e.querySelectorAll('.lp-ers-pick')].map(b=>b.textContent.replace(/\s+/g,' ').trim()):[]};});
 const ivs=p=>p.evaluate(()=>{const P=cd().players;return fmtSlots(lpState.formation,lpState.customSlots).filter(x=>x.lbl==='IV').map(x=>{const r=lpState.slots[x.id];return r==null?'-':P[r].name.split(' ')[0];});});
 (async()=>{const b=await chromium.launch();

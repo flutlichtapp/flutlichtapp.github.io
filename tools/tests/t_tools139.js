@@ -71,7 +71,7 @@ srv.listen(0,async()=>{const B='http://localhost:'+srv.address().port;const b=aw
   // Aufstellung still closes through its own path (1.2.50)
   if(!ph){
     await p.evaluate(()=>{hxGo('home');});await p.waitForTimeout(400);
-    await p.evaluate(()=>openNextMatchLineup());await p.waitForTimeout(800);
+    await p.evaluate(()=>openLineupPlanner(findNextMatchIdx()));await p.waitForTimeout(800);
     await p.evaluate(()=>hxGo('stats'));await p.waitForTimeout(800);
     ok(await p.evaluate(()=>!document.getElementById('moLineup').classList.contains('open'))&&await onTop(p,'moDashboard'),'Aufstellung → Statistik wie bisher');
   }

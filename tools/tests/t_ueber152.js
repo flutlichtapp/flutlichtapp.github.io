@@ -24,12 +24,12 @@ const onTop=(p,id)=>p.evaluate(id=>{const m=document.querySelector('#'+id+' .mob
   const adm=await p.$('#ud-admin');const vis=adm&&await adm.isVisible();
   ok(vis,tag+'Menü zeigt „Administration“');
   if(vis){await adm.click();await p.waitForTimeout(400);}
-  const tgt=await p.evaluate(()=>document.getElementById('moSettings').classList.contains('open')?'moSettings':'moAdmin');
+  const tgt='moSettings';
   ok(await onTop(p,tgt),tag+'Administration ('+tgt+') liegt über dem offenen Werkzeug');
   await p.evaluate(t=>closeM(t),tgt);await p.waitForTimeout(200);
   const z=await p.evaluate(t=>{const m=document.getElementById(t);return {z:m.style.zIndex,flag:m.dataset.zUp!==undefined,tool:document.getElementById('moLineup').classList.contains('open')||document.getElementById('moSeasonLineup').classList.contains('open')};},tgt);
-  ok(z.z===''&&!z.flag&&(tgt==='moSettings'?!z.tool:z.tool),tag+'nach dem Schließen: eigene Ebene zurück'+(tgt==='moSettings'?' (Seite: Werkzeug wurde geschlossen)':', Werkzeug noch offen'));
-  if(!z.tool){if(tool==='saison'){await p.evaluate(()=>hxGo('team'));await p.waitForTimeout(300);await p.evaluate(()=>kaderGo('saison',1));}else await p.evaluate(()=>hxGo('lineup'));await p.waitForTimeout(700);}
+  ok(z.z===''&&!z.flag&&!z.tool,tag+'nach dem Schließen: eigene Ebene zurück (Seite: Werkzeug wurde geschlossen)');
+  if(tool==='saison'){await p.evaluate(()=>hxGo('team'));await p.waitForTimeout(300);await p.evaluate(()=>kaderGo('saison',1));}else await p.evaluate(()=>hxGo('lineup'));await p.waitForTimeout(700);
   // a window with its own lower z-index (Tastenkürzel 610) as well
   await p.evaluate(()=>openM('moShortcuts'));await p.waitForTimeout(300);
   ok(await onTop(p,'moShortcuts'),tag+'auch „Tastenkürzel“ (eigene Ebene 610) liegt darüber');
@@ -39,8 +39,8 @@ const onTop=(p,id)=>p.evaluate(id=>{const m=document.querySelector('#'+id+' .mob
  // without a tool nothing changes
  {const c=await b.newContext({viewport:{width:1536,height:864}});const p=await c.newPage();
   await p.clock.install({time:NOW});await p.goto('file://'+HTML);await p.waitForTimeout(600);await p.evaluate(`(${setupTrainer.toString()})({})`);
-  await p.evaluate(()=>openM('moAdmin'));await p.waitForTimeout(300);
-  const tgt=await p.evaluate(()=>document.getElementById('moSettings').classList.contains('open')?'moSettings':'moAdmin');
+  await p.evaluate(()=>openAdmin());await p.waitForTimeout(300);
+  const tgt='moSettings';
   const z=await p.evaluate(t=>{const m=document.getElementById(t);return {z:getComputedStyle(m).zIndex,flag:m.dataset.zUp!==undefined};},tgt);
   ok(!z.flag&&(z.z==='500'||z.z==='480')&&await onTop(p,tgt),'ohne Werkzeug: Administration ('+tgt+') auf ihrer eigenen Ebene '+z.z);await c.close();}
  await b.close();console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0);})();

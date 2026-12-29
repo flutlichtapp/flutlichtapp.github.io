@@ -52,8 +52,7 @@ const txt=(p,id)=>p.evaluate(id=>(document.getElementById(id)||{}).textContent||
   await open(p);
   ok(await dark('#moSeasonLineup .slp-gcard')&&await dark('#moSeasonLineup .slp-pcard'),'Nacht: Karten im Saisonkader dunkel');
   await p.evaluate(()=>closeSeasonLineup&&closeSeasonLineup());await p.waitForTimeout(300);
-  await p.evaluate(()=>{localStorage.setItem('fcf_st_tab','kader');hxGo('lineup');});await p.waitForTimeout(500);
-  await p.evaluate(()=>stGo('aufstellung',1));await p.waitForTimeout(900);
+  await p.evaluate(()=>hxGo('lineup'));await p.waitForTimeout(900);
   ok(await dark('#moLineup .lp-gcard')&&await dark('#moLineup .lp-pcard'),'Nacht: Karten in der Aufstellung dunkel');
   await c.close();}
  await b.close();console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0);})();

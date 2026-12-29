@@ -3,7 +3,8 @@
 //    admin names his first team (and club); only he, only while nothing is there
 //  • a new device of a club that has its data is never asked, writes nothing and
 //    never puts the placeholder over the real team
-//  • „Leerer Stand“ says why it cannot work with a database
+//  • starting anew: the settings say how (since 1.2.184 without the button that
+//    never worked with a database), and this way really empties the server
 //  • the invitation names the club; no gaps in titles when there is no club name
 //  • long team names in the navigation, an overview with nothing planned
 // node tools/tests/t_start183.js [index.html] [Ordner für Screenshots]
@@ -100,27 +101,27 @@ const J=JSON.stringify;const SHOTS=process.argv[3]||'';
     await p.evaluate(()=>{const D=cd();snap();D.players.push({nr:99,name:'Falscher Spieler',pos:'ST',s:[],ay:[]});saveG();render();});await p.waitForTimeout(200);await answer(p);await p.waitForTimeout(1600);const s=await state(p);
     ok(s.team==='U19'&&s.pl===3&&!s.srv.keys.some(k=>/^Mannschaft/.test(k))&&!/Falsch/.test(await p.evaluate(()=>JSON.stringify(__FB.get('fcf_data')))),'D: auch bei einer Mannschaft mit drei Spielern: '+J(s.srv.keys));await c.close();}
 
-  // ── E: „Leerer Stand“ ──
+  // ── E: starting anew (1.2.184: no button „Zurücksetzen“, a sentence says how) ──
   {const {c,p}=await page(PC);await p.evaluate(setupTrainer);
-    await p.evaluate(`(${installFake.toString()})()`);await p.evaluate(s=>{G=sanitizeG(JSON.parse(s));startPresence=()=>{};modifyBackups=()=>Promise.resolve();autoBackupBeforeOp=()=>{};requireReauth=async()=>true;confirmDestructive=async()=>{window.__asked=(window.__asked||0)+1;return true;};},u19);
+    await p.evaluate(`(${installFake.toString()})()`);await p.evaluate(s=>{G=sanitizeG(JSON.parse(s));startPresence=()=>{};modifyBackups=()=>Promise.resolve();window.__bk=[];autoBackupBeforeOp=l=>{window.__bk.push([l,Object.keys(G.db).filter(k=>/^U19__2026/.test(k)).length,cd().players.length]);};},u19);
     await p.evaluate(`(${startSync.toString()})({server:JSON.parse(${J(u19)}),local:JSON.parse(${J(u19)})})`);await p.waitForTimeout(700);
-    const srv0=await p.evaluate(()=>JSON.stringify(__FB.get('fcf_data').db));
-    await p.evaluate(()=>{window.__dl.length=0;return hardReset();});await p.waitForTimeout(1500);
-    const r=await p.evaluate(()=>({dl:window.__dl,asked:window.__asked||0,pl:cd().players.length,team:UI.currentTeam}));
-    ok(r.dl.length===1&&/Mit Online-Sync geht das nicht/.test(r.dl[0])&&/neue Mannschaft anlegen, dann die alte löschen/.test(r.dl[0])&&!r.asked&&r.pl===15&&r.team==='U19','E: mit Datenbank sagt der Knopf gleich, dass es so nicht geht und wie man neu anfängt');
-    ok(srv0===await p.evaluate(()=>JSON.stringify(__FB.get('fcf_data').db)),'E: der Server bleibt, wie er war');
-    // without a database it does what it says; connected afterwards, the server's state comes back
-    const o=await page(PC);await o.p.evaluate(setupTrainer);await o.p.evaluate(`(${installFake.toString()})()`);
-    await o.p.evaluate(async s=>{G=sanitizeG(JSON.parse(s));startPresence=()=>{};modifyBackups=()=>Promise.resolve();autoBackupBeforeOp=()=>{};requireReauth=async()=>true;confirmDestructive=async()=>true;fbRef=null;fbDb=null;_fbBase=fbEncode(G);render();await hardReset();},u19);
-    await o.p.waitForTimeout(800);const s=await state(o.p);
-    ok(J(s.teams)==='["Mannschaft"]'&&s.team==='Mannschaft'&&s.ses===0&&s.pl===0&&J(s.open)==='["moFirst"]','E: ohne Datenbank bleibt eine leere Mannschaft, und Flutlicht fragt nach dem Namen');
-    const g=await o.p.evaluate(s=>{const own=_fbBase;_fbBase=fbEncode(JSON.parse(s));const x=_fbGoneHere('U19__2026/27');_fbBase=own;return [x,own===null];},u19);
-    ok(g[0]===false&&g[1],'E: ein leerer Stand gilt nie als „absichtlich gelöscht“');
-    await name(o.p,'U15');await o.p.evaluate(s=>{_fbNeedsAcct=()=>false;__FB.put('fcf_data',fbEncode(JSON.parse(s)));fbDb=__FB.db;fbRef=__FB.db.ref('fcf_data');fbListening=false;_fbInitialLoaded=false;startFbListener();},u19);await o.p.waitForTimeout(1500);const t=await state(o.p);
-    ok(t.team==='U19'&&t.pl===15&&J(t.srv.teams)==='["U19"]'&&srv0===await o.p.evaluate(()=>JSON.stringify(__FB.get('fcf_data').db)),'E: danach mit der Datenbank verbunden: der Stand vom Server ist zurück, nichts gelöscht');
-    ok(!o.p.errs.length,'E: keine Fehler '+o.p.errs.join(' | '));await o.c.close();
-    ok(!/U19/.test(await p.evaluate(()=>{const n=document.querySelector('[onclick="hardReset()"]');return n?n.parentNode.textContent:'U19';})),'E: der Text nennt keine U19 mehr');
-    ok(!p.errs.length,'E: keine Fehler '+p.errs.join(' | '));await c.close();}
+    await p.evaluate(()=>openAdmin());await p.waitForTimeout(400);
+    const t=await p.evaluate(()=>({txt:document.getElementById('vw-reset').innerText.replace(/\s+/g,' '),btn:document.querySelectorAll('#vw-reset button,#moSettings [onclick*="hardReset"]').length,fn:typeof hardReset,order:document.getElementById('vw-teams').getBoundingClientRect().top<document.getElementById('vw-reset').getBoundingClientRect().top}));
+    ok(/Neu anfangen/.test(t.txt)&&/Oben unter „Mannschaften“ zuerst die neue Mannschaft anlegen, dann die alte löschen/.test(t.txt)&&/Backup/.test(t.txt)&&!/U19/.test(t.txt)&&!t.btn&&t.fn==='undefined'&&t.order,'E: „Neu anfangen“ erklärt den Weg, ohne Knopf („'+t.txt+'“)');
+    // … and this way works, to the server
+    await p.fill('#adminNewTeam','U17');await p.click('#vw-host-teams [onclick="addTeamAdmin()"]');await p.waitForTimeout(1600);let s=await state(p);
+    ok(s.team==='U17'&&J(s.srv.teams)==='["U19","U17"]'&&s.srv.keys.includes('U17__2026/27'),'E: die neue Mannschaft steht auf dem Server: '+J(s.srv.teams));
+    await p.click('#admin-teams-list [onclick*="adminDelTeam"][onclick*="U19"]');await p.waitForTimeout(500);
+    const q=await p.evaluate(()=>{const m=document.getElementById('moConfirmDestructive');return m.classList.contains('open')?m.innerText.replace(/\s+/g,' '):'';});
+    ok(/Mannschaft „U19" endgültig löschen/.test(q)&&/15/.test(q)&&/36/.test(q),'E: vor dem Löschen steht da, was weg ist („'+q.slice(0,150)+'“)');
+    await p.click('#mcd-confirm');await p.waitForTimeout(1700);s=await state(p);const bk=await p.evaluate(()=>window.__bk);
+    ok(bk.length===1&&/U19/.test(bk[0][0])&&bk[0][1]===1,'E: das Backup entsteht vorher, mit der U19: '+J(bk));
+    ok(J(s.teams)==='["U17"]'&&J(s.srv.teams)==='["U17"]'&&!s.srv.keys.some(k=>/^U19__(20|rules|focuses)/.test(k))&&s.team==='U17'&&s.pl===0&&s.ses===0,'E: danach gibt es nur noch die neue Mannschaft, auch auf dem Server: '+J(s.srv.keys));
+    ok(!p.errs.length,'E: keine Fehler '+p.errs.join(' | '));await c.close();
+    // an empty copy is never „deleted on purpose“
+    const o=await page(PC);await o.p.evaluate(setupTrainer);
+    const g=await o.p.evaluate(s=>{buildDef();initUI();const own=_fbBase;_fbBase=fbEncode(JSON.parse(s));const x=_fbGoneHere('U19__2026/27');_fbBase=own;return [x,G.teamList.join()];},u19);
+    ok(g[0]===false&&g[1]==='Mannschaft','E: ein leerer Stand gilt nie als „absichtlich gelöscht“');await o.c.close();}
 
   // ── F: the invitation ──
   {const {c,p}=await page(PH);await p.evaluate(setupTrainer);await p.evaluate(`(${installFake.toString()})()`);

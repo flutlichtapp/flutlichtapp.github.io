@@ -39,7 +39,7 @@ const st=p=>p.evaluate(()=>{const lp=document.getElementById('moLineup'),D=cd();
   // "Nur ansehen" and without a match) is opened directly to compare the cards
   await p.evaluate(()=>{openSpieltagKader();});await p.waitForTimeout(600);
   const tafel=await p.evaluate(()=>({ttl:(document.querySelector('#kbBoard .kb-ttl')||{}).textContent,days:[...document.querySelectorAll('#kbBoard .kb-day')].map(x=>x.textContent.replace(/\s+/g,'')+(x.classList.contains('on')?'*':''))}));
-  await p.evaluate(()=>stGo('aufstellung',1));await p.waitForTimeout(900);
+  await p.evaluate(()=>hxGo('lineup'));await p.waitForTimeout(900);
   let r=await st(p);
   ok(r.open&&r.title==='Spiel gegen SG Heidekamp'&&/^So 8\.11\. · 13:00/.test(r.meta),tag+'Karte des Spiels: „'+r.title+'“, „'+r.meta+'“');
   ok(r.title===tafel.ttl&&JSON.stringify(r.days)===JSON.stringify(tafel.days),tag+'dieselbe Kopfkarte wie auf der Tafel ('+r.days.join(' ')+')');
@@ -60,11 +60,11 @@ const st=p=>p.evaluate(()=>{const lp=document.getElementById('moLineup'),D=cd();
     await p.click('#lp-save-btn');await p.waitForTimeout(500);
     const sv=await p.evaluate(()=>({t:document.getElementById('lp-saves-list').textContent,n:document.getElementById('lp-st-placed').textContent,lu:!!(G.matchLineups&&Object.keys(G.matchLineups).length)}));
     ok(/Gespeichert/.test(sv.t)&&sv.n==='1'&&sv.lu,tag+'Speichern wie bisher ('+sv.t.trim()+')');
-    await p.evaluate(()=>stGo('kader',1));await p.waitForTimeout(700);
+    await p.evaluate(()=>{const si=lpState.sessIdx;closeLineupPlanner();openSpieltagKader(si);});await p.waitForTimeout(700);
     const t2=await p.evaluate(()=>(document.querySelector('#kbBoard .kb-ttl')||{}).textContent);
     ok(t2==='Spiel gegen RW Seefeld',tag+'zurück zur Tafel: dasselbe Spiel');
     // unsaved change: switching the match asks first (closeLineupPlanner) — "Abbrechen" keeps it
-    await p.evaluate(()=>stGo('aufstellung',1));await p.waitForTimeout(800);
+    await p.evaluate(()=>openLineupPlanner(KB.si));await p.waitForTimeout(800);
     await p.evaluate(()=>{const f=FORMATIONS[lpState.formation];lpState.slots[f[1].id]=1;lpState.dirty=true;if(typeof _lpMarkDirty==='function')_lpMarkDirty();lpRender();window.confirm=()=>false;});
     await p.click('#lp-gdays .kb-day:nth-child(1)').catch(()=>{});await p.waitForTimeout(700);
     r=await st(p);

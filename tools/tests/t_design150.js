@@ -111,12 +111,13 @@ const hit=(a,b)=>a[0]<b[2]-1&&b[0]<a[2]-1&&a[1]<b[3]-1&&b[1]<a[3]-1;
     ok(sk.stripes===5&&sk.stage,tag+'Saisonkader: dasselbe Feld auf derselben Bühne');
   }
   ok(!errs.length,tag+'keine Fehler'+(errs.length?': '+errs[0]:''));await c.close();}
- // ── the classic design keeps its own drawing
+ // ── 1.2.184: the drawing of the classic design is gone
  {const c=await b.newContext({viewport:{width:1366,height:768}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.clock.install({time:NOW});await p.goto('file://'+HTML);await p.waitForTimeout(600);await p.evaluate(`(${setupTrainer.toString()})({})`);
   await p.evaluate(()=>hxGo('lineup'));await p.waitForTimeout(700);
-  const cl=await p.evaluate(`(()=>{document.body.classList.remove('design-heute');(${fill.toString()})();
-    return {tk:document.querySelectorAll('#lp-slots .lp-tk').length,old:document.querySelectorAll('#lp-slots .lp-slot-g > circle').length,seat:document.querySelectorAll('#lp-subs-circles .lp-seat').length,sub:/SUB 3/.test(document.getElementById('lp-subs-circles').textContent)};})()`);
-  ok(cl.tk===0&&cl.old>=11&&cl.seat===0&&cl.sub,'ohne Heute: die alte Zeichnung bleibt');
-  ok(!errs.length,'ohne Heute: keine Fehler'+(errs.length?': '+errs[0]:''));await c.close();}
+  const cl=await p.evaluate(`(()=>{(${fill.toString()})();const kids=s=>[...document.querySelector(s).children].map(x=>x.tagName.toLowerCase()+(x.id?'#'+x.id:'')).join(' ');
+    return {lp:kids('#lp-pitch'),slp:kids('#slp-pitch'),grass:document.querySelectorAll('#lp-pitch .hx-grass > *').length,seats:document.querySelectorAll('#lp-subs-circles > *').length===document.querySelectorAll('#lp-subs-circles .lp-seat').length,tk:document.querySelectorAll('#lp-slots .lp-tk').length};})()`);
+  ok(cl.lp==='defs g g#lp-slots'&&cl.slp==='defs g g#slp-slots'&&cl.grass>0,'unter dem Feld liegt keine zweite Zeichnung mehr ('+cl.lp+')');
+  ok(cl.tk>0&&cl.seats,'Feld und Bank nur in der einen Zeichnung');
+  ok(!errs.length,'keine Fehler'+(errs.length?': '+errs[0]:''));await c.close();}
  await b.close();console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0);})();

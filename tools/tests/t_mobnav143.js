@@ -21,8 +21,7 @@ const st=p=>p.evaluate(()=>{const nav=document.getElementById('mobNav');const vi
  await p.clock.install({time:NOW});await p.goto('file://'+HTML);await p.waitForTimeout(600);
  await p.evaluate(`(${setupTrainer.toString()})({})`);
  // Spieltag → Aufstellung
- await p.evaluate(()=>{localStorage.setItem('fcf_st_tab','kader');hxGo('lineup');});await p.waitForTimeout(500);
- await p.evaluate(()=>stGo('aufstellung',1));await p.waitForTimeout(900);
+ await p.evaluate(()=>hxGo('lineup'));await p.waitForTimeout(900);
  let r=await st(p);
  ok(r.tool==='moLineup'&&r.navVis&&r.navHit&&r.close===false,'Spieltag → Aufstellung: untere Navigation sichtbar und antippbar, kein ✕');
  ok(r.toolBottom<=r.navTop+1,'Aufstellung endet über der Navigation ('+r.toolBottom+'/'+r.navTop+')');
@@ -49,7 +48,7 @@ const st=p=>p.evaluate(()=>{const nav=document.getElementById('mobNav');const vi
  await p.evaluate(()=>{if(document.getElementById('moSeasonLineup').classList.contains('open')){slpState.dirty=false;closeSeasonLineup();}document.querySelectorAll('.hx-dlg.open').forEach(x=>x.classList.remove('open'));});await p.waitForTimeout(300);
  // from the overview card: still a tool
  await p.evaluate(()=>{hxGo('home');});await p.waitForTimeout(400);
- await p.evaluate(()=>openNextMatchLineup());await p.waitForTimeout(800);
+ await p.evaluate(()=>openLineupPlanner(findNextMatchIdx()));await p.waitForTimeout(800);
  r=await st(p);
  ok(r.tool==='moLineup'&&!r.navVis&&r.close===true,'Aufstellung von der Übersicht: Werkzeug mit ✕, ohne Navigation (wie bisher)');
  await p.evaluate(()=>closeLineupPlanner());await p.waitForTimeout(300);

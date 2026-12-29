@@ -34,12 +34,14 @@ const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect(),c=getComputed
     rcClose();
     // the session panel
     openSessStats(f);await new Promise(r=>setTimeout(r,200));
-    o.btn=document.querySelectorAll('.perf-btn').length;   // in the panel's list (not all on screen at once)
-    try{closeM('moSess');}catch(e){}
+    o.btn=[...document.querySelectorAll('#moSession2 *')].filter(e=>!e.children.length&&/[▲▼]|Einsatz/.test(e.textContent)&&vis(e)).length;
+    try{closeM('moSession2');}catch(e){}
     // the profile
     openPlayerStats(3);await new Promise(r=>setTimeout(r,200));
-    {const sec=document.getElementById('ps-perf-sec'),el=document.getElementById('ps-perf');
-     o.prof=!!sec&&sec.style.display!=='none'&&!!el&&el.style.display!=='none'&&/Ø Einsatz/.test(el.innerHTML);}
+    o.card=/Einsatz/.test(document.querySelector('#moPlayer .mob').innerText);
+    openPlayerStatsExt();await new Promise(r=>setTimeout(r,250));
+    o.prof=[...document.querySelectorAll('#moPlayerStatsExt .pse-h')].some(e=>/Einsatz/.test(e.textContent)&&vis(e));
+    try{closeM('moPlayerStatsExt');}catch(e){}
     try{closeM('moPlayer');}catch(e){}
     // statistics: table, topic card, attention
     o.col=/⭐ Einsatz/.test(_statsPlayerTable(D,{noHead:true}));
@@ -54,7 +56,7 @@ const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect(),c=getComputed
   ok(!s.on&&s.sw===false&&/Aus: kein Einsatz/.test(s.swTxt)&&/bleiben gespeichert/.test(s.swTxt),'A: aus, Schalter „Einsatz bewerten“ in den Einstellungen: „'+s.swTxt.slice(0,90)+'…“');
   ok(!s.rcTab,'A: „Anwesenheit erfassen“ ohne Reiter „Einsatz“');
   ok(s.btn===0,'A: im Termin keine ▲/▼-Knöpfe ('+s.btn+')');
-  ok(!s.prof,'A: im Profil kein Abschnitt Einsatz');
+  ok(!s.prof&&!s.card,'A: im Profil und unter „Alle Statistiken“ nichts von Einsatz');
   ok(!s.col&&!s.topic,'A: Statistik ohne Spalte „⭐ Einsatz“ und ohne Karte „Spiel-Themen“');
   ok(!s.att,'A: „Wer braucht Aufmerksamkeit?“ ohne „schwacher Einsatz“');
   ok(s.get===null&&!s.grade,'A: getPerf/canGradeSession geben nichts');
@@ -66,7 +68,7 @@ const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect(),c=getComputed
   await p.evaluate(()=>{perfSet(true);});
   s=await look();
   ok(s.on&&s.sw===true&&/▲ stark \/ ▼ schwach/.test(s.swTxt)&&/Spieler sehen es nie/.test(s.swTxt),'B: an: „'+s.swTxt.slice(0,80)+'…“');
-  ok(s.rcTab&&s.btn>0&&s.prof,'B: Reiter „Einsatz“, Knöpfe im Termin ('+s.btn+'), Abschnitt im Profil '+JSON.stringify({rc:s.rcTab,btn:s.btn,prof:s.prof}));
+  ok(s.rcTab&&s.prof&&!s.card,'B: Reiter „Einsatz“ in „Anwesenheit erfassen“, der Verlauf im Profil unter „Alle Statistiken“ '+JSON.stringify({rc:s.rcTab,btn:s.btn,prof:s.prof}));
   ok(s.col&&s.att&&s.get===3&&s.grade,'B: Spalte in der Statistik, „schwacher Einsatz“ bei Max, Werte wieder da');
   ok(s.same,'B: Daten unverändert');
   const rules=await p.evaluate(()=>JSON.stringify(G.db['U19__rules']||{}));
