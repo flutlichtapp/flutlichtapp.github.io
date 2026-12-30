@@ -48,10 +48,11 @@ class Server{
   // another device (or the job) writes
   remote(p,v){this.put(p,v);this.tell(join(seg(p)));}
   mute(name,on){this.conns.forEach(c=>{if(c.name===name)c.mute=on;});}
-  net(name,on){this.off[name]=!on;if(!on)this.mute(name,true);}
+  net(name,on){this.off[name]=!on;if(!on)this.mute(name,true);
+    else [...this.conns].forEach(c=>{if(c.name===name&&c.stillborn)c.ws.close();});}   // tries from the time without a network: they failed
   attach(ctx,name){return ctx.routeWebSocket(/.*/,ws=>this.conn(ws,name));}
   conn(ws,name){
-    const c={ws,name,ls:new Set(),mute:!!this.off[name],buf:'',left:0,bye:[]};this.conns.add(c);
+    const c={ws,name,ls:new Set(),mute:!!this.off[name],stillborn:!!this.off[name],buf:'',left:0,bye:[]};this.conns.add(c);
     c.send=o=>{if(!c.mute&&!c.closed)try{ws.send(JSON.stringify(o));}catch(e){}};
     ws.onMessage(m=>{m=String(m);if(c.mute)return;
       if(c.left>0){c.buf+=m;if(--c.left===0){const t=c.buf;c.buf='';this.msg(c,JSON.parse(t));}return;}
@@ -96,6 +97,7 @@ async function device(browser,S,name,opt){
     if(who){CU=Object.assign({},CU,{name:who,role:'trainer',teams:['U19']});}
     _fbNeedsAcct=()=>false;
     if(!/flutlicht-test/.test(fbApp.options.databaseURL))throw new Error('falsches Projekt');
+    fbDb.INTERNAL.forceWebSockets();   // after a failure it would go over https, which this small server does not speak
     try{fbRef.off();}catch(e){}
     _bootJSON=JSON.stringify(G);_fbBase=null;_fbShadow=null;_fbBaseAt=0;_fbLateRaw=undefined;_fbInitialLoaded=false;fbListening=false;_pendingSave=false;_fbSaving=false;clearTimeout(_fbDebounce);_fbDebounce=null;
     undoStack.length=0;redoStack.length=0;startFbListener();
@@ -103,4 +105,30 @@ async function device(browser,S,name,opt){
   for(let i=0;i<40&&!await p.evaluate(()=>_fbInitialLoaded);i++)await p.waitForTimeout(100);
   await p.waitForTimeout(300);return p;
 }
-module.exports={Server,device,sdk};
+// The app was closed (by the phone, by him) and is opened again: the same device, a new page.
+// With a network it returns after the first answer of the server
+async function again(S,p,opt){
+  const {HTML}=require('./fx.js');opt=opt||{};const c=p.context();
+  // (what the browser of the test had not written away yet when its last page closed is carried over by hand)
+  await closed(p);
+  const q=await c.newPage();q.errs=[];q.on('pageerror',e=>q.errs.push(e.message));q.name=p.name;
+  await q.addInitScript(st=>{try{if(sessionStorage.getItem('_kept'))return;sessionStorage.setItem('_kept','1');const o=JSON.parse(st),cfg=localStorage.getItem('fcf_fb_config');localStorage.clear();if(cfg)o.fcf_fb_config=cfg;Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]));}catch(e){}},p.kept||'{}');
+  await q.goto('file://'+HTML);await q.waitForTimeout(600);
+  await q.evaluate(who=>{
+    window.__dl=[];window.alert=m=>{window.__dl.push(String(m));};window.confirm=m=>{window.__dl.push(String(m));return true;};
+    CU=who?{name:who,role:'trainer',teams:['U19'],loginAt:Date.now()}:{name:'Admin',role:'admin',teams:[],loginAt:Date.now()};
+    UI.currentTeam='U19';UI.currentSeason='2026/27';_fbNeedsAcct=()=>false;
+    if(!/flutlicht-test/.test(fbApp.options.databaseURL))throw new Error('falsches Projekt');
+    fbDb.INTERNAL.forceWebSockets();
+    const ao=document.getElementById('authOverlay');if(ao)ao.classList.remove('open');
+    showApp();if(!fbListening)startFbListener();try{hxRender();}catch(e){}
+  },opt.who||'');
+  if(!S.off[q.name])for(let i=0;i<60&&!await q.evaluate(()=>_fbInitialLoaded);i++)await q.waitForTimeout(100);
+  await q.waitForTimeout(300);return q;
+}
+// The phone closes the app: put away first (pagehide), then gone
+async function closed(p){
+  if(p.isClosed())return;
+  p.kept=await p.evaluate(()=>{try{window.dispatchEvent(new Event('pagehide'));}catch(e){}return JSON.stringify(localStorage);});await p.close();
+}
+module.exports={Server,device,again,closed,sdk};

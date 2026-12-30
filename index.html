@@ -184,7 +184,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 .rc-tabs button.on{background:#fff;color:#0E2350;}
 .rc-tabs button:focus-visible,.rc-b:focus-visible,.rc-g:focus-visible,.rc-fb:focus-visible{outline:3px solid #F2C230;outline-offset:2px;}
 .rc-gbtns{display:flex;gap:4px;flex-shrink:0;}
-.rc-sub{margin:0 0 12px;padding:10px 12px 6px;border-radius:12px;background:rgba(255,255,255,.06);}
+.rc-list .rc-sub{margin:0 0 12px;padding:10px 12px 6px;border-radius:12px;background:rgba(255,255,255,.06);}
 .rc-sub-h{font-weight:700;font-size:.86rem;color:#fff;margin-bottom:8px;}
 .rc-sub-h span{font-weight:500;font-size:.76rem;color:rgba(255,255,255,.6);margin-left:8px;}
 .rc-sub-c{display:flex;flex-wrap:wrap;gap:6px;}
@@ -2448,7 +2448,8 @@ body.player-mode .fl .fl-gfb.old{background:none;border-left-color:var(--fl-line
 .ss-more[hidden]{display:none;}
 .ss-e-check{display:flex;align-items:center;gap:7px;flex:1;min-width:0;font-size:.78rem;
   color:var(--gd);cursor:pointer;}
-.ss-e-check input{width:17px;height:17px;margin:0;cursor:pointer;}
+#ss-edit .ss-e-check input[type=checkbox]{width:20px !important;height:20px !important;min-height:0 !important;flex:none;margin:0 !important;padding:0;cursor:pointer;}
+#ss-edit label.ss-e-check{display:flex !important;align-items:center;gap:10px;min-height:44px;margin:0;font-size:.92rem;font-weight:500;letter-spacing:0;text-transform:none;color:var(--hx-ink,var(--gd));}
 /* Field labels: same size, same spacing above every control */
 .ss-e-lbl{display:block;font-size:.61rem;font-weight:700;color:var(--gd);
   text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;}
@@ -2606,6 +2607,24 @@ body.fl-boot-done #homeOverlay :is(.hx-att-n b,.hx-lg b,.hx-big b,.hx-big .hx-de
 body.fl-boot-slow #flBoot .t,body.fl-boot-late #flBoot .t{opacity:1;}
 body.fl-boot-late #flBoot .t{pointer-events:auto;cursor:pointer;}
 @media print{#flBoot{display:none;}}
+/* 1.2.187 Ohne Internet: what waits on the device, and what the server says instead */
+#uqChip{position:fixed;left:12px;right:12px;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;box-sizing:border-box;z-index:99989;padding:8px 16px;border-radius:18px;text-align:center;
+  font-size:.8rem;line-height:1.25;color:#fff;background:rgba(14,35,80,.96);border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 16px rgba(10,20,50,.24);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s;}
+#uqChip.on{opacity:1;visibility:visible;transition-delay:0s;}
+#uqChip b{display:block;font-weight:600;}
+#uqChip small{display:block;margin-top:2px;font-size:.72rem;font-weight:500;opacity:.84;}
+@media print{#uqChip{display:none;}}
+#moUq .uq-in{margin:0 0 8px;font-size:.88rem;line-height:1.45;color:var(--hx-muted,var(--gm));}
+#moUq .uq-r{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;padding:10px 0;border-top:1px solid var(--hx-line,var(--gl));}
+#moUq .uq-t b{display:block;font-size:.95rem;font-weight:700;color:var(--hx-ink,var(--gd));}
+#moUq .uq-t small{font-size:.8rem;color:var(--hx-muted,var(--gm));}
+#moUq .uq-c{display:flex;gap:6px;flex:none;}
+#moUq .uq-c button{min-width:118px;min-height:48px;padding:6px 10px;border-radius:12px;border:1px solid var(--hx-line,var(--gl));background:var(--hx-field,#fff);color:var(--hx-ink,var(--gd));font:600 .88rem/1.2 inherit;font-family:inherit;cursor:pointer;}
+#moUq .uq-c button small{display:block;font-size:.72rem;font-weight:500;color:var(--hx-muted,var(--gm));}
+#moUq .uq-c button.on{background:var(--hx-solid,var(--hx-nav,#0E2350));border-color:var(--hx-solid,var(--hx-nav,#0E2350));color:var(--hx-on-solid,#fff);}
+#moUq .uq-c button.on small{color:inherit;opacity:.82;}
+#moUq .uq-g{margin:0 0 8px;padding-left:20px;font-size:.9rem;color:var(--hx-ink,var(--gd));}
+@media (max-width:560px){#moUq .uq-r{flex-direction:column;align-items:stretch;}#moUq .uq-c button{flex:1;min-width:0;}}
 body.player-mode .fl .fl-bday{display:flex;align-items:center;gap:14px;margin:0 0 6px;padding:16px;border-radius:16px;
   background:radial-gradient(120% 140% at 0 0,rgba(242,194,48,.22),rgba(242,194,48,.06) 55%,transparent 80%),var(--fl-surface);
   border:1px solid rgba(242,194,48,.5);color:var(--fl-ink);}
@@ -4044,7 +4063,7 @@ body.design-heute.hxk-dk .calx-e:hover{filter:brightness(1.15);}
 /* phone: the season as a list by week */
 @media(max-width:767px){
   body.design-heute #moCalendar .calx-nav,body.design-heute #moCalendar .calx-many{display:none !important;}
-  body.design-heute #moCalendar .calx-head h3{flex:1 1 auto !important;}
+  body.design-heute #moCalendar .calx-head h3{flex:1 1 auto !important;padding-left:0 !important;}
   body.design-heute #moCalendar .calx-head:not(.calx-ro) .calx-one{display:inline-flex !important;}
   body.design-heute #moCalendar .calx-head :is(.calx-one,.calx-more){width:38px;height:38px;padding:0 !important;justify-content:center;border-radius:999px;}
   body.design-heute #moCalendar .calx-one span{display:none;}
@@ -4588,6 +4607,10 @@ body.design-heute .s-open{background:#C9D2E1;}
 body.design-heute .hx-legend{display:flex;flex-wrap:wrap;gap:4px 14px;}
 body.design-heute .hx-lg{display:inline-flex;align-items:center;gap:7px;border:none;background:none;padding:5px 8px;margin:0 -8px;border-radius:9px;font:500 .92rem 'Barlow',sans-serif;color:var(--hx-ink2);cursor:pointer;}
 body.design-heute button.hx-lg:hover{background:var(--hx-ground);}
+body.design-heute .hx-lg.hx-all{cursor:default;gap:4px;color:var(--hx-ok);}
+body.design-heute .hx-att.dark .hx-lg.hx-all{color:#8FD3B0;}
+@media(max-width:767px){body.design-heute .hx-hero-head .hx-btn{flex:1 1 auto;padding:0 12px;white-space:nowrap;}}
+@media(max-width:350px){body.design-heute .hx-hero-head .hx-btn{padding:0 8px;font-size:.86rem;}}
 body.design-heute .hx-lg i{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
 body.design-heute .hx-lg b{font-family:var(--hx-num);font-weight:800;font-size:1.1rem;color:var(--hx-ink);}
 body.design-heute .hx-a-hero .hx-divider{margin-top:2px;}
@@ -4965,7 +4988,7 @@ body.design-heute .hxv-block{border-bottom:none !important;padding-bottom:4px !i
   body.design-heute #moSettings .set-title{color:#fff;}
   body.design-heute #moSettings .set-mob{scrollbar-gutter:auto;}
   /* Anwesenheit */
-  body.design-heute #toolbarEl.toolbar{background:var(--hx-nav) !important;padding:20px 24px 18px 30px !important;min-height:76px;box-sizing:border-box;margin:-7px -7px 14px -7px;}
+  body.design-heute #toolbarEl.toolbar{background:var(--hx-nav) !important;padding:20px 24px 18px 30px !important;min-height:76px;box-sizing:border-box;margin:-7px 0 14px -7px;}
   body.design-heute .toolbar-l::before{color:#fff !important;font-size:2rem !important;}
   body.design-heute .toolbar-r :is(#undoBtn,#redoBtn,#btn-legend),body.design-heute #viewMenuWrap2 .view-menu-btn{background:rgba(255,255,255,.1) !important;border-color:rgba(255,255,255,.22) !important;color:#fff !important;}
   body.design-heute .toolbar-r :is(#undoBtn,#redoBtn,#btn-legend):hover:not(:disabled),body.design-heute #viewMenuWrap2 .view-menu-btn:hover{background:rgba(255,255,255,.18) !important;border-color:rgba(255,255,255,.35) !important;}
@@ -5467,6 +5490,14 @@ body.design-heute .mo.hx-page > .mob{scrollbar-gutter:auto;}
   body.design-heute #moWeekReport .has-inrow-close .db-wr-nav button{background:var(--hx-field) !important;border:1px solid var(--hx-line) !important;color:var(--hx-ink) !important;}
   body.design-heute #moWeekReport .has-inrow-close .db-wr-wk{color:var(--hx-ink) !important;}
   body.design-heute .hx-wrap{padding-top:calc(9px + env(safe-area-inset-top,0px)) !important;}
+}
+/* 1.2.187 phone: the head of the Wochenbericht had three more rows under it. "Spieleransicht" stands as
+   its icon in the bar, team and season are known; a name in "Alle Spieler" stays on one line */
+@media(max-width:767px){
+  body.design-heute #moWeekReport .wr-head-pv{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;margin-left:auto;order:3;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;cursor:pointer;}
+  body.design-heute #moWeekReport .wr-head-pv .wr-pv-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  body.design-heute #moWeekReport :is(.wr-head-meta,.wr2-top){display:none !important;}
+  body.design-heute #moDashboard .db-alltab .full-table td:nth-child(2){white-space:nowrap;}
 }
 /* Kompakte Ansicht lives in the table's Ansicht menu in Heute */
 /* ── Planner bars on the header standard ──
@@ -6146,6 +6177,7 @@ body.design-heute select.lp-fmt-sel:not([multiple]):not([size]):not(#hxs-none){b
 #mainTable.mx .c3{box-shadow:1px 0 0 var(--d-line);}
 #mainTable.mx thead .c3{z-index:12 !important;padding:8px 4px;}
 #mainTable.mx tfoot .c3{z-index:12 !important;}
+body.design-kabine #mainTable.mx tfoot td.mx-fut > span:first-child{color:var(--hx-blue,#1659B8) !important;font-weight:700;}
 body.design-kabine #mainTable.mx thead .c3{font-family:'Barlow',sans-serif !important;font-weight:700;font-size:.72rem !important;letter-spacing:.3px !important;color:var(--d-muted) !important;}
 body.design-kabine #mainTable.mx tbody tr .c3{background:var(--rowbg) !important;}
 #mainTable.mx .mx-pct{font-family:var(--hx-num);font-weight:700;font-size:1.02rem;}
@@ -7916,12 +7948,12 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.186'; // v1.2.186: „Rückgängig“ nimmt nichts mehr zurück, was inzwischen jemand anders eingetragen hat (Antworten der Spieler, ein zweites Gerät), und verschickte Links bleiben gültig. Nach dem Abmelden oder ohne Zugang bleiben keine Daten der Mannschaft auf dem Gerät. Ein berichtigter Spielername gilt auch in Kadern, Spielberichten und Wahlen; niemand steht doppelt im Kader; Löschen und Verschieben geht auch nach fünf ruhigen Minuten; ein Gerät, das offen bleibt, erfährt wieder von einer neuen Version
-const APP_VERSION_LABEL='1.2.186';
+const APP_VERSION='1.2.187'; // v1.2.187: Was ein Trainer ohne Internet einträgt, bleibt auf dem Gerät und geht raus, sobald wieder Empfang da ist – auch wenn die App zwischendurch geschlossen war. Die Übersicht zeigt nach Training und Spiel den nächsten Schritt.
+const APP_VERSION_LABEL='1.2.187';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
-const APP_RELEASE_TS=1798575352856; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
+const APP_RELEASE_TS=1798673754352; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
 // ── Neu in Flutlicht (1.2.63) ──────────────────────────────────
 // News for the trainers, newest first. Rules (Artem 27./28.10.):
 // - only what changes their routine or a new tool they will use — not small
@@ -9672,7 +9704,14 @@ function _adoptData(data){
   _idxBef=null;_idxMove(_b,true);
   try{_cuTeamsSync();}catch(e){}
   try{pvSchedule(6000);}catch(e){}
+  _keepSoon();
 }
+// The copy on the device: until 1.2.186 it was written only with an own edit. Whoever had just
+// looked at the team at home stood in the changing room without a connection before the state of
+// his last edit, perhaps weeks old. Now it follows the server, a moment later or when the app is put away.
+let _keepT=null;
+function _keepSoon(){clearTimeout(_keepT);_keepT=setTimeout(_keepNow,2500);}
+function _keepNow(){if(!_keepT)return;clearTimeout(_keepT);_keepT=null;_persistLocal();}
 // The signed-in trainer's teams as the trainer list has them now (1.2.180).
 // The next start would carry them over anyway (_acctVerify); without this he
 // could only look until then once his team had a new name.
@@ -9685,10 +9724,11 @@ function _cuTeamsSync(){
 }
 // Player mode must not persist its reduced copy to this device either: the
 // next trainer session on the same browser reads that cache.
+// Returns the text it has written (for _uqEnd)
 function _persistLocal(){
-  if(!CU||(typeof isPlayerMode==='function'&&isPlayerMode()))return;
-  if(G&&G.__sanitized)return;
-  try{safeLocalSave(SK,JSON.stringify(G));}catch(e){}
+  if(!CU||(typeof isPlayerMode==='function'&&isPlayerMode()))return '';
+  if(G&&G.__sanitized)return '';
+  try{const j=JSON.stringify(G);safeLocalSave(SK,j);return j;}catch(e){return '';}
 }
 function _fbWriteWithStamp(data){
   if(_writeBlocked('Firebase-Schreiben')){_fbSaving=false;return Promise.resolve();}
@@ -9721,7 +9761,7 @@ function _fbWriteWithStamp(data){
     data._lastSaveBy=(CU&&CU.name)||'?';
     data._lastSaveTs=Date.now();
   }
-  const encoded=fbEncode(data);
+  const encoded=fbEncode(data),_q=_uqN;   // the steps in it (1.2.187)
   _fbSaving=true;
   // Diff against what this copy was built from (1.2.96, see _fbBase).
   // No base yet (first save of the session) → everything, then diff from there.
@@ -9741,6 +9781,7 @@ function _fbWriteWithStamp(data){
     if(paths.length===0){
       if(window._perfWatch||window._perfDebug)console.log('%c[FB] Nichts zu senden \u2014 der Schatten haelt den Wert bereits fuer geloescht.','color:#c0392b;font-weight:bold');
       _fbSaving=false;
+      _uqDone(_q);
       _fbAdoptLate();
       return Promise.resolve();
     }
@@ -9749,7 +9790,7 @@ function _fbWriteWithStamp(data){
       if(window._perfWatch||window._perfDebug)console.log('%c[FB] update() gesendet …','color:#0a5');
       return fbRef.update(out).then(()=>{
         if(window._perfWatch||window._perfDebug)console.log('%c[FB] update() ERFOLG','color:green;font-weight:bold');
-        _fbShadow=encoded;_fbBase=encoded;_fbBaseAt=Date.now();
+        _fbShadow=encoded;_fbBase=encoded;_fbBaseAt=Date.now();_uqDone(_q);
         setTimeout(()=>{_fbSaving=false;_fbAdoptLate();},500);
         _localDirty=false;
         if(typeof setFbStatus==='function')setFbStatus('connected');
@@ -9765,7 +9806,7 @@ function _fbWriteWithStamp(data){
   }
   _fbCount('tx','fcf_data set() KOMPLETT',JSON.stringify(encoded).length);
   return fbRef.set(encoded).then(()=>{
-    _fbShadow=encoded;_fbBase=encoded;_fbBaseAt=Date.now();
+    _fbShadow=encoded;_fbBase=encoded;_fbBaseAt=Date.now();_uqDone(_q);
     setTimeout(()=>{_fbSaving=false;_fbAdoptLate();},500);
     _localDirty=false;
     if(typeof setFbStatus==='function')setFbStatus('connected');
@@ -9776,6 +9817,381 @@ function _fbWriteWithStamp(data){
     if(typeof setFbStatus==='function')setFbStatus('error');
     throw e;
   });
+}
+// ══ Ohne Internet (1.2.187) ══════════════════════════════════
+// What a trainer enters without a connection the library sends as soon as the line is back –
+// as long as the app stays open. Phones close apps in the background, and at the next start the
+// state of the server counts: every tick from the changing room was gone („в раздевалке плохо
+// ловит интернет“). An app opened without a connection lost them even while it stayed open, if
+// the line came back later than five minutes after the last tick.
+// So what the server has not confirmed is kept on the device – not the state of the device (an
+// old copy must never go over newer data again, 08.11.), but single entries: whose, which event,
+// what stood there, what stands there now. After the first answer of the server each one is
+// compared with what is there: still the old value → it is entered; the new one already →
+// nothing to do; something else → the trainer decides (uqOpen). Players and events are found by
+// name and date, the numbers may have shifted. Only his own steps count (snap … saveG), never
+// what the app does by itself on an old copy.
+//   _uqSt  steps of the last moments {b: before, a: after (both as text), t, q: number}
+//   _uqE   entries by id {ty, k, p, s, f|path, o, n, t, q: step, w: start, old: from an earlier start}
+// On the device: fcf_unsent_<start> = {v, u: whose, t, e: [entries]}, gone with the sign-out.
+const UQ_KEY='fcf_unsent_',UQ_DAYS=14,_uqId=Math.random().toString(36).slice(2,9);
+let _uqE={},_uqSt=[],_uqB=null,_uqN=0,_uqT=null,_uqCT=null,_uqFirst=true,_uqRead='',_uqOld=[],_uqAt=0,_uqMute=false,_uqSay=0;
+const _uqWho=()=>CU?((CU.acct&&CU.acct.uid)||CU.name||''):'';
+function _uqOn(){
+  return !!(fbRef&&CU&&CU.role!=='player'&&!window.FL_DEMO&&!(typeof isPlayerMode==='function'&&isPlayerMode())&&!(G&&G.__sanitized)&&getUserPref('autoSync',true));
+}
+// A step begins (snap, undo): the state before it. It ends with the running task
+function _uqBegin(j){
+  if(_uqSt.length)_uqSt[_uqSt.length-1].open=false;
+  _uqB=j;setTimeout(()=>{if(_uqB===j)_uqB=null;},0);
+}
+// … and is saved: before and after wait here for the server's word
+function _uqEnd(j){
+  if(_uqB==null||!j||!_uqOn())return;
+  const l=_uqSt[_uqSt.length-1];
+  if(l&&l.open&&l.b===_uqB)l.a=j;
+  else{const st={b:_uqB,a:j,t:Date.now(),q:++_uqN,open:true};_uqSt.push(st);setTimeout(()=>{st.open=false;},0);}
+  _uqMute=false;if(!_uqT)_uqT=setTimeout(_uqLook,1500);
+}
+// The server has everything up to step q
+function _uqDone(q){
+  _uqSt=_uqSt.filter(x=>x.q>q);
+  const had=Object.keys(_uqE).length;
+  Object.keys(_uqE).forEach(id=>{const e=_uqE[id];if(!e.old&&!e.ask&&e.q<=q)delete _uqE[id];});
+  if(Object.keys(_uqE).length!==had){_uqStore();_uqChip(true);}
+}
+// Steps the server has not confirmed after a moment, as single entries on the device
+function _uqLook(){
+  clearTimeout(_uqT);_uqT=null;
+  const L=_uqSt;if(!L.length)return;
+  _uqSt=[];_uqLoad();
+  for(let i=0;i<L.length;i++){
+    let k=i;while(k+1<L.length&&L[k].a===L[k+1].b)k++;
+    const st=L[k];
+    try{_uqDiff(JSON.parse(L[i].b),JSON.parse(st.a),e=>{
+      const x=_uqE[e.id];
+      if(x&&!x.ask){x.n=e.n;x.t=st.t;x.q=st.q;x.w=_uqId;if(_fbEq(x.o,x.n))delete _uqE[e.id];}   // back to what it was
+      else _uqE[e.id]=Object.assign(e,{t:st.t,q:st.q,w:_uqId});
+    });}catch(x){console.warn('[Ohne Internet]',x);}
+    i=k;
+  }
+  if(!_uqAt&&_uqCount())_uqAt=Date.now();
+  _uqStore();_uqChip();
+}
+function _uqStore(){
+  Object.keys(_uqE).forEach(id=>{const e=_uqE[id],l=e.fol&&_uqE[e.fol];if(e.ask&&e.fol&&!(l&&l.ask))delete _uqE[id];});
+  const e=Object.values(_uqE);
+  try{if(e.length)localStorage.setItem(UQ_KEY+_uqId,JSON.stringify({v:1,u:_uqWho(),t:Date.now(),e}));else localStorage.removeItem(UQ_KEY+_uqId);
+    _uqOld.splice(0).forEach(k=>localStorage.removeItem(k));}catch(x){console.warn('[Ohne Internet] Speicher:',x&&x.message);}
+}
+// What earlier starts have left (once per account)
+function _uqLoad(){
+  const u=_uqWho();if(!u||_uqRead===u)return;
+  _uqRead=u;
+  try{
+    Object.keys(localStorage).filter(k=>k.startsWith(UQ_KEY)&&k!==UQ_KEY+_uqId)
+      .map(k=>{let d=null;try{d=JSON.parse(localStorage.getItem(k));}catch(e){}return {k,d};})
+      .sort((a,b)=>((a.d&&a.d.t)||0)-((b.d&&b.d.t)||0)).forEach(({k,d})=>{
+        if(d&&d.v===1&&d.u!==u&&Date.now()-d.t<2*UQ_DAYS*864e5)return;   // somebody else's
+        if(d&&d.v===1&&d.u===u&&Array.isArray(d.e))d.e.forEach(e=>{
+          if(!e||!e.id)return;
+          const x=_uqE[e.id];
+          if(!x){_uqE[e.id]=e;if(!e.ask)e.old=1;}
+          else{x.old=1;if(e.t<x.t)x.o=e.o;else{x.n=e.n;x.t=e.t;}}
+        });
+        _uqOld.push(k);
+      });
+  }catch(e){}
+  if(!_uqAt&&_uqCount())_uqAt=Date.now();
+}
+const _uqCount=()=>Object.values(_uqE).filter(e=>!e.ask&&!e.fol).length;
+// ── what changed between two states ──
+const _uqKey=a=>[a[0],a[1],a[2]],_uqObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const UQ_FOLLOW={ay:1,excOK:1,preconfReason:1};          // go with the status of the same player
+const UQ_TOP=['calEvents','seasonLineups','slpConfirmations','messages','quickLinks','locationList','locationAddr','locationOff','sessionTemplates','club','clubName'];
+function _uqWalk(o,n,path,deep,add){
+  if(_fbEq(o,n))return;
+  if(deep>0&&(_uqObj(o)||_uqObj(n))&&(_uqObj(o)||o==null)&&(_uqObj(n)||n==null)){
+    new Set([...Object.keys(o||{}),...Object.keys(n||{})]).forEach(f=>_uqWalk((o||{})[f],(n||{})[f],path.concat(f),deep-1,add));return;}
+  add(path,o===undefined?null:o,n===undefined?null:n);
+}
+function _uqDiff(b,a,add){
+  const B=b.db||{},A=a.db||{};
+  new Set([...Object.keys(B),...Object.keys(A)]).forEach(k=>{
+    const x=B[k],y=A[k];if(_fbEq(x,y))return;
+    const blk=v=>v&&Array.isArray(v.players)&&Array.isArray(v.sessions);
+    if(blk(x)||blk(y)){if(blk(x)&&blk(y))_uqBlock(k,x,y,add);return;}   // a whole season: only with a connection
+    _uqWalk(x,y,['db',k],3,(path,o,n)=>add({id:'x|'+path.join('|'),ty:'x',path,o,n}));
+  });
+  const L0=b.matchLineups||{},L1=a.matchLineups||{};
+  Object.keys(L1).forEach(mk=>{
+    const m=_parseMlKey(mk),k=m&&m.team+'__'+m.season,x=k&&B[k],y=k&&A[k],s=y&&y.sessions&&y.sessions[m.idx];
+    if(!s||!x||!Array.isArray(x.sessions))return;
+    const S=_uqKey(_idxKeyS(s)),i=_idxMap([S],x.sessions.map(_idxKeyS))[0];
+    const o=i>=0?_uqLu(L0[_mlKey(m.team,m.season,i)],x.players):null,n=_uqLu(L1[mk],y.players);
+    if(!_fbEq(o,n))add({id:'m|'+k+'|'+S[0],ty:'m',k,s:S,o,n});
+  });
+  UQ_TOP.forEach(f=>_uqWalk(b[f],a[f],[f],/^(calEvents|location(Addr|Off)|club)$/.test(f)?1:0,(path,o,n)=>{
+    const e={id:'x|'+path.join('|'),ty:'x',path,o,n};
+    if(/^(seasonLineups|slpConf)/.test(f))e.nr=_uqOrder(a);   // players by number: only while the order is the same
+    add(e);
+  }));
+}
+const _uqOrder=g=>Object.keys((g&&g.db)||{}).sort().map(k=>{const p=g.db[k]&&g.db[k].players;return Array.isArray(p)?k+':'+p.map(x=>(x&&x.name)||'').join(','):'';}).join(';');
+function _uqBlock(k,x,y,add){
+  const P0=x.players.map(_idxKeyP),S0=x.sessions.map(_idxKeyS),P1=y.players.map(_idxKeyP),S1=y.sessions.map(_idxKeyS),
+    po=_idxMap(P1,P0),so=_idxMap(S1,S0),old=(to,a,b,i)=>_uqKey(to[i]>=0?a[to[i]]:b[i]);
+  y.players.forEach((p,i)=>{
+    if(!p)return;
+    const q=po[i]>=0?x.players[po[i]]:null,P=old(po,P0,P1,i);
+    if(!q){const n={};Object.keys(p).forEach(f=>{if(!SESS_PLAYER_FIELDS.includes(f)&&!/^(photo$|_mid_)/.test(f))n[f]=p[f];});add({id:'P|'+k+'|'+P[0],ty:'P',k,p:P,o:null,n});}
+    SESS_PLAYER_FIELDS.forEach(f=>{
+      const a1=p[f],a0=q&&q[f],bl=_sessFieldBlank(f),v=(a,j)=>{const z=(Array.isArray(a)&&j>=0)?a[j]:null;return (z==null||z==='')?bl:z;};
+      if(!Array.isArray(a1)&&!Array.isArray(a0))return;
+      S1.forEach((s,si)=>{
+        const n=v(a1,si),o=v(a0,so[si]);
+        if(_fbEq(o,n)||((!q||so[si]<0)&&(f==='ay'||(f==='s'&&n===4))))return;   // a new event or player: the answer rule fills it again
+        const S=old(so,S0,S1,si),e={id:'c|'+k+'|'+P[0]+'|'+f+'|'+S[0],ty:'c',k,p:P,s:S,f,o,n};
+        if(UQ_FOLLOW[f])e.fol='c|'+k+'|'+P[0]+'|s|'+S[0];
+        add(e);
+      });
+    });
+    if(q)_uqWalk(q,p,[],2,(path,o,n)=>{
+      if(SESS_PLAYER_FIELDS.includes(path[0])||/^(photo$|_mid_)/.test(path[0]))return;
+      add({id:'p|'+k+'|'+P[0]+'|'+path.join('|'),ty:'p',k,p:P,path,o,n});
+    });
+  });
+  y.sessions.forEach((s,i)=>{
+    const S=old(so,S0,S1,i);
+    if(so[i]<0){add({id:'S|'+k+'|'+S[0],ty:'S',k,s:S,o:null,n:s});return;}
+    const q=x.sessions[so[i]],put=(path,o,n)=>{
+      const e={id:'q|'+k+'|'+S[0]+'|'+path.join('|'),ty:'q',k,s:S,path,o,n};
+      if(/^(rep\|(t|by)|rpeGrp|subIn)$/.test(path.join('|')))e.fol='rep';
+      add(e);
+    };
+    _uqWalk(q,s,[],1,(path,o,n)=>{if(path[0]==='rep')_uqWalk(o,n,path,1,put);else put(path,o,n);});   // the report by its parts, the rest as a whole
+  });
+}
+// A line-up holds its players by number: by name for the way, and back
+function _uqLu(lu,pl,back){
+  if(!lu)return null;
+  const o=JSON.parse(JSON.stringify(lu)),ks=pl.map(_idxKeyP),
+    f=v=>back?((typeof v==='string'&&v[0]==='@')?ks.findIndex(x=>x[1]===v.slice(1)):v):((typeof v==='number'&&ks[v])?'@'+ks[v][1]:v);
+  Object.keys(o.slots||{}).forEach(k=>{const n=f(o.slots[k]);if(n===-1)delete o.slots[k];else o.slots[k]=n;});
+  if(Array.isArray(o.subs))o.subs=o.subs.map(f).filter(v=>v!==-1);
+  return o;
+}
+// ── back into the data as the server has them ──
+// Where the entry belongs now: {get, put}, null = the event or the player is gone
+function _uqAt_(e){
+  const D=e.k&&G.db&&G.db[e.k];
+  if(e.k&&!(D&&Array.isArray(D.players)&&Array.isArray(D.sessions)))return null;
+  const pi=e.p?_idxMap([e.p],D.players.map(_idxKeyP))[0]:-1,si=e.s?_idxMap([e.s],D.sessions.map(_idxKeyS))[0]:-1;
+  const deep=(r,path)=>({get:()=>{let v=r;for(const f of path){if(v==null||typeof v!=='object')return null;v=v[f];}return v===undefined?null:v;},
+    put:n=>{let v=r;path.slice(0,-1).forEach(f=>{if(!_uqObj(v[f]))v[f]={};v=v[f];});const f=path[path.length-1];if(n===null)delete v[f];else v[f]=n;}});
+  if(e.ty==='P')return {get:()=>pi>=0?e.n:null,put:n=>{D.players.push(Object.assign({s:D.sessions.map(()=>3)},n));}};
+  if(e.ty==='S')return {get:()=>si>=0?e.n:null,put:n=>{insertSorted(D,n);}};
+  if(e.ty==='x')return (e.nr&&e.nr!==_uqOrder(G))?null:deep(G,e.path);
+  if((e.p&&pi<0)||(e.s&&si<0))return null;
+  if(e.ty==='p')return deep(D.players[pi],e.path);
+  if(e.ty==='q')return deep(D.sessions[si],e.path);
+  if(e.ty==='c'){
+    const p=D.players[pi],bl=_sessFieldBlank(e.f);
+    return {pi,si,D,get:()=>{const z=Array.isArray(p[e.f])?p[e.f][si]:null;return (z==null||z==='')?bl:z;},
+      put:n=>{if(!Array.isArray(p[e.f]))p[e.f]=[];while(p[e.f].length<=si)p[e.f].push(bl);p[e.f][si]=n;}};
+  }
+  if(e.ty==='m'){
+    const m=_parseMlKey(e.k+'__0'),mk=_mlKey(m.team,m.season,si);
+    return {get:()=>_uqLu(G.matchLineups&&G.matchLineups[mk],D.players),
+      put:n=>{if(!G.matchLineups)G.matchLineups={};if(n)G.matchLineups[mk]=Object.assign(_uqLu(n,D.players,true),{sessDate:D.sessions[si].date});else delete G.matchLineups[mk];}};
+  }
+  return null;
+}
+// A list both have added to (notes, events of the team): both. null = cannot be told apart
+function _uqBoth(o,n,c){
+  const L=v=>v==null?[]:v;o=L(o);n=L(n);c=L(c);
+  if(![o,n,c].every(Array.isArray)||!n.concat(c).every(_uqObj))return null;
+  const has=(l,x)=>l.some(y=>_fbEq(x,y)),gone=o.filter(x=>!has(n,x)),neu=n.filter(x=>!has(o,x));
+  if(!gone.every(x=>has(c,x)))return null;
+  return c.filter(x=>!has(gone,x)).concat(neu.filter(x=>!has(c,x)));
+}
+// Nobody has decided about him yet: open, said yes, or set to „nicht im Kader“ by the app after kick-off
+function _uqUndecided(e,c,v){
+  if(e.f!=='s')return false;
+  if(v===3||v===4)return true;
+  const s=c.D.sessions[c.si],q=s&&s.squad&&s.squad.p,p=c.D.players[c.pi];
+  return v===5&&e.o!==1&&e.o!==0&&e.o!==2&&Array.isArray(q)&&!!p&&!q.includes(p.name);
+}
+// The first state of the server is in G: what was entered without it goes on top
+function _uqApply(){
+  _uqLook();_uqLoad();
+  const first=_uqFirst;_uqFirst=false;
+  const L=Object.values(_uqE).filter(e=>!e.ask);
+  if(!first||!L.length){_uqChip();return;}
+  const rank={P:0,S:1},lim=Date.now()-UQ_DAYS*864e5,on=[],bef=_idxKeys();
+  L.sort((a,b)=>((rank[a.ty]==null?2:rank[a.ty])-(rank[b.ty]==null?2:rank[b.ty]))||(!!a.fol-!!b.fol)||a.t-b.t).forEach(e=>{
+    try{
+      const lead=e.fol&&_uqE[e.fol];
+      if(lead&&lead.ask){e.ask=1;return;}
+      const c=_uqAt_(e);
+      if(!c){if(e.fol||_fbEq(e.o,e.n))delete _uqE[e.id];else{e.ask=1;e.gone=1;}return;}
+      const cur=c.get();
+      if(_fbEq(cur,e.n)){delete _uqE[e.id];return;}
+      if(e.fol||(e.t>=lim&&(_fbEq(cur,e.o)||_uqUndecided(e,c,cur)))){c.put(e.n);on.push({e,c,cur});return;}
+      const both=(e.t>=lim&&(e.ty==='x'||/^(comments|prb)$/.test(e.path&&e.path[0])))?_uqBoth(e.o,e.n,cur):null;
+      if(both){c.put(both);e.o=cur;e.n=both;on.push({e,c,cur});return;}
+      e.ask=1;e.c=cur;
+    }catch(x){console.warn('[Ohne Internet]',e.id,x);delete _uqE[e.id];}
+  });
+  if(on.length){
+    _uqN++;on.forEach(x=>{x.e.q=_uqN;delete x.e.old;});
+    _uqAt=Date.now();_uqSay=on.filter(x=>!x.e.fol).length;
+    _idxBef=null;_idxMove(bef);
+    // The journal of an app that was closed is gone with it. Saved first: writing the journal
+    // raises the listener at once, and without a save on its way it would take the server's state
+    const J=_uqJournal(on.filter(x=>x.e.w!==_uqId));
+    saveG(false);
+    J.forEach(x=>{try{fbDb.ref('fcf_data/auditLogT').push(x);}catch(e){}});
+  }
+  _uqStore();_uqChip();
+  try{if(_rcSi!=null&&document.getElementById('rcOverlay').classList.contains('open'))rcRender();
+    if(_sbSi!=null&&document.getElementById('sbOverlay').classList.contains('open'))sbRender();}catch(e){}
+  if(_uqAsk().length)setTimeout(()=>{if(!document.querySelector('.mo.open:not(.hx-page),.rc-overlay.open,.tpl-ov.open,.auth-overlay.open'))uqOpen();},900);
+}
+function _uqJournal(L){
+  const out=[];
+  if(!L.length||!Array.isArray(G.auditLog))return out;
+  const put=(ts,k,action,target,details)=>{
+    const i=String(k||'').indexOf('__'),x={ts,user:(CU&&CU.name)||'?',role:(CU&&CU.role)||'',team:i>0?k.slice(0,i):(UI.currentTeam||''),season:i>0?k.slice(i+2):(UI.currentSeason||''),action,target,details};
+    G.auditLog.push(x);out.push(x);
+  };
+  const rest=[];
+  L.forEach(({e,c,cur})=>{
+    if(e.ty==='c'&&e.f==='s'){const s=c.D.sessions[c.si];put(e.t,e.k,'Status geändert',c.D.players[c.pi].name||'?',s.date+(s.type==='match'?' (Spiel)':' (Training)')+': '+_statusName(cur)+' → '+_statusName(e.n));}
+    else if(!e.fol)rest.push(e);
+  });
+  if(rest.length)put(rest[0].t,rest[0].k,'Ohne Internet eingetragen',rest.length+(rest.length===1?' Eintrag':' Einträge'),[...new Set(rest.map(e=>_uqTxt(e).join(': ')))].join(', ').slice(0,400));
+  if(G.auditLog.length>AUDIT_MAX_ENTRIES)G.auditLog=G.auditLog.slice(-AUDIT_MAX_ENTRIES);
+  return out;
+}
+// Every step of this start is kept as an entry: nothing has to be pushed from the old copy
+function _uqCovers(){
+  if(!_uqOn())return false;
+  const had=_uqSt.length>0;_uqLook();
+  return had||Object.values(_uqE).some(e=>e.w===_uqId);
+}
+// The app is put away: what waits goes out now, what is not confirmed stays on the device
+function _uqHide(){
+  try{
+    _keepNow();
+    if(!_uqOn())return;
+    if(_fbDebounce&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=null;_fbWriteWithStamp(G).catch(()=>{});}
+    _uqLook();
+  }catch(e){}
+}
+window.addEventListener('pagehide',_uqHide);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)_uqHide();});
+// The network is back. An app that was started without one does not notice: the library believes it
+// was online all the time and tries again only after a pause, in the end five minutes long. So:
+// at once when the phone says so, and every 45 seconds while something waits.
+let _uqKickAt=Date.now();
+function _uqKick(now){
+  if(!fbDb||!fbRef||document.hidden||window.FL_DEMO||(!now&&Date.now()-_uqKickAt<45000))return;
+  _uqKickAt=Date.now();
+  if(_fbInitialLoaded&&!now)_lineOk();else _lineAgain();
+}
+window.addEventListener('online',()=>{if(fbDb&&fbListening&&(!_fbInitialLoaded||_uqCount()))setTimeout(()=>_uqKick(true),200);});
+// ── what the trainer sees of it ──
+// After four seconds without an answer: a note at the foot of the page (a tap hides it until the
+// next entry), and one more when everything has arrived. Before the first answer _bootSync speaks.
+function _uqChip(sent){
+  clearTimeout(_uqCT);_uqCT=null;
+  const el=document.getElementById('uqChip'),n=_uqCount(),was=el&&el.classList.contains('on')&&el.dataset.s==='wait',age=Date.now()-_uqAt;
+  if(!n){
+    const say=sent?(_uqSay||(was?+el.dataset.n:0)):0;_uqAt=0;if(sent)_uqSay=0;
+    if(!say){if(el)el.classList.remove('on');return;}
+    _uqShow('sent',say,'<b>✓ '+say+(say===1?' Eintrag':' Einträge')+' gesendet</b>');
+    _uqCT=setTimeout(()=>{const x=document.getElementById('uqChip');if(x)x.classList.remove('on');},3500);
+    return;
+  }
+  if(_bootWaiting()||_uqMute||age<4000){if(el)el.classList.remove('on');if(!_uqMute)_uqCT=setTimeout(_uqChip,Math.max(500,4100-age));return;}
+  _uqShow('wait',n,'<b>'+n+(n===1?' Eintrag wartet':' Einträge warten')+' auf Empfang</b><small>Auf dem Gerät gespeichert – '+(n===1?'er geht':'sie gehen')+' von selbst raus.</small>');
+  _uqCT=setTimeout(()=>{_uqChip();_uqKick();},5000);   // the foot of the page changes (a list, another page)
+}
+function _uqShow(s,n,html){
+  let el=document.getElementById('uqChip');
+  if(!el){el=document.createElement('div');el.id='uqChip';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.onclick=()=>{_uqMute=true;el.classList.remove('on');};document.body.appendChild(el);}
+  if(el.dataset.s!==s||el.dataset.n!==String(n)){el.dataset.s=s;el.dataset.n=n;el.innerHTML=html;}
+  el.style.bottom=_footTop()+'px';el.classList.add('on');
+}
+// Free height above whatever stands at the foot: the buttons of a list, the bottom bar
+function _footTop(){
+  try{
+    const f=document.querySelector('.rc-overlay.open .rc-foot')||document.getElementById('mobNav'),r=f&&f.getBoundingClientRect();
+    if(r&&r.height>0&&r.top>0&&r.top<innerHeight)return Math.round(innerHeight-r.top)+10;
+  }catch(e){}
+  return 16;
+}
+// ── the server says something else meanwhile ──
+const _uqAsk=()=>Object.values(_uqE).filter(e=>e.ask&&!e.fol).sort((a,b)=>a.t-b.t);
+function _uqFlag(){
+  const n=canEdit()?_uqAsk().length:0;
+  return n?{lv:1,due:0,dot:'#E0912F',who:'Ohne Internet eingetragen',what:(n===1?'1 Eintrag':n+' Einträge')+': am Server steht etwas anderes – was gilt?',on:'uqOpen()'}:null;
+}
+function _uqTxt(e){
+  const day=e.s?String(e.s[0]).split('|')[0]+' ':'',nm=()=>{const n=String(e.p[1]).split('|')[0],D=e.k&&G.db[e.k],p=((D&&D.players)||[]).find(x=>x&&x.name===n);return p?getDisplayName(p):n;};
+  const f=e.path||[],F={s:'Anwesenheit',perf:'Einsatz',rpe:'Belastung',rpeMin:'Minuten',physio:'Physio',goals:'Tore',assists:'Vorlagen',cards:'Karte'},
+    R={f:'eigene Tore',a:'Gegentore',st:'Startelf',sub:'Wechsel',ban:'Sperre',off:'Platzverweis',why:'Grund der Roten Karte'},Q={comments:'Notiz',rv:'Rückblick',squad:'Kader',rep:'Spielbericht'},
+    X={calEvents:'Termin',seasonLineups:'Saisonkader',slpConfirmations:'Saisonkader',messages:'Nachricht',quickLinks:'Links',sessionTemplates:'Vorlagen',club:'Verein',clubName:'Verein'};
+  if(e.ty==='c')return [nm()+' · '+day.trim(),F[e.f]||'Eintrag'];
+  if(e.ty==='P')return ['Neuer Spieler',nm()];
+  if(e.ty==='p')return [nm(),f[0]==='ziele'?'Ziele':f[0]==='abw'?'Abwesenheit':f[0]==='prb'?'Eindruck':'Profil'];
+  if(e.ty==='S')return ['Neuer Termin',day.trim()];
+  if(e.ty==='m')return ['Aufstellung',day.trim()];
+  if(e.ty==='q')return [(Q[f[0]]||'Termin')+' '+day.trim(),f[0]==='rep'?(R[f[1]]||'Eintrag'):'Eintrag'];
+  return [X[f[0]]||(/^location/.test(f[0])?'Orte':'Mannschaft'),'Einstellung'];
+}
+function _uqVal(e,v,mine){
+  if(e.ty==='c'){
+    if(e.f==='s')return ({0:'Fehlend',1:'Anwesend',2:'Entschuldigt',3:'Offen',4:'Zugesagt',5:'Nicht im Kader'})[v]||'–';
+    if(e.f==='perf')return PERF_LABEL[v]||'ohne';
+    if(e.f==='cards')return CARD_NAMES[v]||'keine';
+    if(e.f==='physio')return v?'ja':'nein';
+    return v==null?'–':String(v);
+  }
+  if(typeof v==='number'||(typeof v==='string'&&v.length<40))return String(v);
+  return v==null||(Array.isArray(v)&&!v.length)?'leer':(mine?'dein Eintrag':'anderer Eintrag');
+}
+let _uqPick={};
+function uqOpen(){_uqPick={};if(!_uqAsk().length)return;_uqAskRender();openM('moUq');}
+function uqSet(i,mine){_uqPick[i]=mine;_uqAskRender();}
+function _uqAskRender(){
+  const L=_uqAsk(),e=escapeHtml,live=L.map((x,i)=>({x,i})).filter(y=>!y.x.gone),gone=L.filter(x=>x.gone);
+  document.getElementById('uq-body').innerHTML=(live.length?'<p class="uq-in">Inzwischen hat jemand etwas anderes eingetragen. Was gilt?</p>':'')
+    +live.map(({x,i})=>{const t=_uqTxt(x),m=!!_uqPick[i];return `<div class="uq-r"><span class="uq-t"><b>${e(t[0])}</b><small>${e(t[1])}</small></span>
+      <span class="uq-c" role="group" aria-label="${e(t[0])}"><button type="button" class="${m?'on':''}" aria-pressed="${m}" onclick="uqSet(${i},true)"><small>Deins</small>${e(_uqVal(x,x.n,true))}</button><button type="button" class="${m?'':'on'}" aria-pressed="${!m}" onclick="uqSet(${i},false)"><small>Inzwischen</small>${e(_uqVal(x,x.c))}</button></span></div>`;}).join('')
+    +(gone.length?`<p class="uq-in">Nicht gesendet, weil es den Spieler oder den Termin so nicht mehr gibt:</p><ul class="uq-g">${gone.map(x=>`<li>${e(_uqTxt(x).join(' · '))}</li>`).join('')}</ul>`:'');
+  document.getElementById('uq-ok').textContent=live.length?'Übernehmen':'Verstanden';
+}
+function uqSave(){
+  const L=_uqAsk(),take=L.filter((x,i)=>_uqPick[i]&&!x.gone);
+  if(take.length){
+    snap();
+    take.forEach(x=>{[x,...Object.values(_uqE).filter(y=>y.fol===x.id)].forEach(y=>{const c=_uqAt_(y);if(c)try{c.put(y.n);}catch(e){}});});
+  }
+  L.forEach(x=>{Object.keys(_uqE).forEach(id=>{if(_uqE[id].fol===x.id)delete _uqE[id];});delete _uqE[x.id];});
+  Object.keys(_uqE).forEach(id=>{if(_uqE[id].ask)delete _uqE[id];});
+  _uqStore();
+  if(take.length){saveG();logAudit('Ohne Internet eingetragen',take.length+(take.length===1?' Eintrag':' Einträge')+' übernommen',take.map(x=>_uqTxt(x).join(': ')).join(', ').slice(0,400));}
+  closeM('moUq');render();
+}
+// Signing out: nothing of it stays, but he is told what would be lost
+function _uqLeft(){try{if(!_uqOn())return 0;_uqLook();_uqLoad();return _uqCount()+_uqAsk().length;}catch(e){return 0;}}
+function _uqWipe(){
+  _uqE={};_uqSt=[];_uqB=null;_uqRead='';_uqOld=[];_uqFirst=true;_uqAt=0;_uqSay=0;clearTimeout(_uqT);_uqT=null;
+  clearTimeout(_keepT);_keepT=null;   // or the copy would be written again when the page closes
+  try{Object.keys(localStorage).filter(k=>k.startsWith(UQ_KEY)).forEach(k=>localStorage.removeItem(k));}catch(e){}
+  _uqChip();
 }
 let fbApp=null,fbDb=null,fbRef=null,fbListening=false,_fbSaving=false,_fbDebounce=null,_fbInitialLoaded=false,_pendingSave=false;
 let _localDirty=false; // true when local changes exist that haven't been pushed (autoSync OFF mode)
@@ -10565,19 +10981,16 @@ function _bootSync(){
     el.innerHTML='<span class="t" role="status" aria-live="polite" onclick="_bootMute=true;_bootSync()"></span>';
     b.appendChild(el);
   }
-  // The second line is the honest part: an edit made before the server has
-  // answered survives only if the answer comes within five minutes of it
-  // (the first snapshot wins over an older copy, see _fbOnSnap).
-  const t=el.querySelector('.t'),st=_bootLate?'late':'wait';
+  // The second line: what he enters now is kept and sent later (1.2.187, _uqApply)
+  if(_bootLate)try{_uqLoad();}catch(e){}
+  const t=el.querySelector('.t'),n0=_bootLate?_uqCount():0,st=_bootLate?'late'+n0:'wait';
   if(t.dataset.s!==st){
     t.dataset.s=st;
-    t.innerHTML=_bootLate?'<b>Keine Verbindung – Stand vom Gerät</b><small>Was du jetzt änderst, kann verloren gehen.</small>':'Aktualisiere …';
+    t.innerHTML=_bootLate?'<b>Keine Verbindung – Stand vom Gerät</b><small>'+(n0?n0+(n0===1?' Eintrag wartet auf Empfang und geht':' Einträge warten auf Empfang und gehen')+' von selbst raus.':'Was du jetzt einträgst, wird später gesendet.')+'</small>':'Aktualisiere …';
   }
   // on the phone above the bottom bar
-  try{
-    const n=document.getElementById('mobNav'),r=n&&n.getBoundingClientRect();
-    t.style.bottom=((r&&r.height>0&&r.top>0&&r.top<innerHeight)?Math.round(innerHeight-r.top)+10:16)+'px';
-  }catch(e){}
+  t.style.bottom=_footTop()+'px';
+  if(_bootLate)_uqKick();
   _bootPale(!_bootLate);
   b.classList.toggle('fl-boot-slow',!_bootLate&&Date.now()-_bootT0>=BOOT_TEXT_MS);
   b.classList.toggle('fl-boot-late',_bootLate&&!_bootMute);
@@ -10640,7 +11053,7 @@ function startFbListener(){
     const data=raw?fbDecode(raw):null;
     // Always mark initial load complete (even if we skip adoption below)
     if(!_fbInitialLoaded)_fbInitialLoaded=true;
-    if(wasInitialLoad)try{_firstStart(data);}catch(e){}
+    if(wasInitialLoad){_uqFirst=true;try{_firstStart(data);}catch(e){}}
     try{_bootSync();}catch(e){}
     // ── INITIAL SNAPSHOT ALWAYS WINS ──────────────────────────────
     // Any "pending save" queued BEFORE the first remote read cannot be a
@@ -10656,7 +11069,10 @@ function startFbListener(){
       // how deleted grades came back after a reload.
       // 1.2.96: and only if a person did something before it — the app's own
       // start-up saves on an old copy are exactly what must NOT survive
-      const _fresh=_sessionEditAt&&_userActAt&&_sessionEditAt>=_userActAt&&(Date.now()-_sessionEditAt)<5*60*1000&&!_onPlaceholder(data);
+      // 1.2.187: his steps are kept as single entries and go on top of the server's
+      // state below (_uqApply), however long ago they were — nothing to push from here
+      const _kept=!!data&&data.version>=14&&!_onPlaceholder(data)&&_uqCovers();
+      const _fresh=!_kept&&_sessionEditAt&&_userActAt&&_sessionEditAt>=_userActAt&&(Date.now()-_sessionEditAt)<5*60*1000&&!_onPlaceholder(data);
       if(_fresh){
         console.info('[FB] Keeping this session\u2019s pending edit across the initial snapshot.');
       }else{
@@ -10741,6 +11157,7 @@ function startFbListener(){
     }
     if(data&&data.version>=14){
       _adoptData(data);
+      try{_uqApply();}catch(e){console.error('[Ohne Internet]',e);}
       // DRIFT-SAFE MODAL CHECK: if a modal is open and its target entity is gone
       // (deleted by another trainer), close the modal to prevent actions hitting
       // wrong entities via stale hardcoded onclick indices like "${pi}" / "${si}".
@@ -11011,7 +11428,7 @@ function saveG(badge=true){
   _idxDone();
   try{_ayApplyAll();}catch(e){console.warn('[Antwort-Regel]',e);}
   _sessionEditAt=Date.now();
-  _persistLocal();
+  {const j=_persistLocal();if(_uqB!=null)_uqEnd(j);}
   if(badge){const b=document.getElementById('savedBadge');b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),1600);}
   // Firebase: debounce writes (max 1 per 800ms)
   // BUT: don't write until we've completed the first read - otherwise we may overwrite fresh remote data with stale local data
@@ -11302,7 +11719,8 @@ function _acctEnter(cu,how){
 // connection): birthdays, numbers and notes of the players must not stay behind
 // when somebody signs out or loses his access (1.2.186)
 function _localWipe(){
-  [SK,MEDIA_SK,BK_KEY,'fcf_live_report'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+  [SK,MEDIA_SK,BK_KEY,'fcf_live_report',TPL_KEEP_LS].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+  _uqWipe();
 }
 function _acctEnd(msg){
   _localWipe();
@@ -12529,7 +12947,8 @@ function setUserPref(key,val){
 }
 function confirmLogout(){
   closeUserMenu();
-  if(!confirm('Wirklich abmelden?'))return;
+  const _n=_uqLeft();
+  if(!confirm(_n?(_n===1?'1 Eintrag ist':_n+' Einträge sind')+' noch nicht gesendet.\n\nBeim Abmelden '+(_n===1?'geht er':'gehen sie')+' verloren. Trotzdem abmelden?':'Wirklich abmelden?'))return;
   // Stop background timers
   if(typeof stopPresence==='function')stopPresence();
   // Log before clearing CU
@@ -13300,7 +13719,7 @@ function auditActionIcon(action){
 
 function snap(){
   _idxNote();
-  undoStack.push(JSON.stringify(G));
+  const j=JSON.stringify(G);undoStack.push(j);_uqBegin(j);
   if(undoStack.length>40)undoStack.shift();
   redoStack.length=0;updateUndoBtns();
 }
@@ -13318,8 +13737,8 @@ function _undoKeepLinks(g0){
     });
   });
 }
-function undo(){if(!undoStack.length)return;const _b=_idxKeys(),_g=G;redoStack.push(JSON.stringify(G));G=JSON.parse(undoStack.pop());_undoKeepLinks(_g);_idxBef=null;_idxMove(_b);_persistLocal();if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbDebounce=null;_fbWriteWithStamp(G).catch(e=>{_fbWarn('undo-push',e,'\u26a0\ufe0f R\u00fcckg\u00e4ngig nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
-function redo(){if(!redoStack.length)return;const _b=_idxKeys();undoStack.push(JSON.stringify(G));G=JSON.parse(redoStack.pop());_idxBef=null;_idxMove(_b);_persistLocal();if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbDebounce=null;_fbWriteWithStamp(G).catch(e=>{_fbWarn('redo-push',e,'\u26a0\ufe0f Wiederholen nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
+function undo(){if(!undoStack.length)return;const _b=_idxKeys(),_g=G,_j=JSON.stringify(G);redoStack.push(_j);_uqBegin(_j);G=JSON.parse(undoStack.pop());_undoKeepLinks(_g);_idxBef=null;_idxMove(_b);_uqEnd(_persistLocal());if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbDebounce=null;_fbWriteWithStamp(G).catch(e=>{_fbWarn('undo-push',e,'\u26a0\ufe0f R\u00fcckg\u00e4ngig nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
+function redo(){if(!redoStack.length)return;const _b=_idxKeys(),_j=JSON.stringify(G);undoStack.push(_j);_uqBegin(_j);G=JSON.parse(redoStack.pop());_idxBef=null;_idxMove(_b);_uqEnd(_persistLocal());if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbDebounce=null;_fbWriteWithStamp(G).catch(e=>{_fbWarn('redo-push',e,'\u26a0\ufe0f Wiederholen nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
 function updateUndoBtns(){
   const u=document.getElementById('undoBtn'),r=document.getElementById('redoBtn');
   if(u)u.disabled=!undoStack.length;if(r)r.disabled=!redoStack.length;
@@ -13819,7 +14238,8 @@ function mxFoot(){
   const avg=N?Math.round(A/N*100):null;
   const present=it=>{
     const on=D.players.filter(p=>p&&_sessAfterJoin(p,it.s)&&!(p.s&&p.s[it.si]===5));   // N: not expected
-    return {c:on.filter(p=>p.s&&it.si<p.s.length&&p.s[it.si]===1).length,n:on.length};
+    const fut=!sessTookPlace(it.s),v=p=>p.s&&it.si<p.s.length?p.s[it.si]:3;
+    return {fut,c:on.filter(p=>v(p)===1||(fut&&v(p)===4)).length,n:on.length};
   };
   const cells=M.cols.map(c=>{
     const dm=_mxDm(c),dma=dm?` data-mx="${dm}"`:'';
@@ -13833,6 +14253,10 @@ function mxFoot(){
     }
     const x=present(c.it),pct=x.n?Math.round((x.c/x.n)*100):0;
     const isMat=c.it.s.type==='match',isNext=c.it.si===nextIdx;
+    // Still to come (1.2.187): how many come, of how many. "0 / 0%" stood under every future date
+    if(x.fut)return `<td class="mx-fut${isMat?' match-col':''}${isNext?' next-col':''}"${dma} title="${x.c} von ${x.n} ${_ywFor(c.it.s)}">
+      <span>${x.c}</span><span style="display:block;font-size:.62rem;opacity:.82;">von ${x.n}</span>
+    </td>`;
     return `<td class="${isMat?'match-col':''}${isNext?' next-col':''}"${dma}>
       <span style="font-weight:700;color:${isMat?'#ffb38a':'var(--ac)'};">${x.c}</span>
       <span style="display:block;font-size:.62rem;opacity:.82;">${pct}%</span>
@@ -17217,6 +17641,7 @@ function _pvAdopt(x,token){
   _pvOutboxSave(out);
   const _R=Object.assign({},T.abs?{abs:T.abs}:{},{trustT:true});
   lay.sort((a,b)=>(a.t||0)-(b.t||0)).forEach(e=>{try{pvApply(db[key],P.pi,e,_R);}catch(err){}});
+  try{_pvVoteAgain(P.me,sessions,P.season);}catch(e){console.warn('[Stimme]',e);}
   // Votes given from this device and not counted into the slice yet
   try{
     const me=P.me;Object.keys(_pvVotes()).forEach(k=>{if(!me.mvpV||typeof me.mvpV!=='object')me.mvpV={};me.mvpV[k]=1;});
@@ -17288,9 +17713,35 @@ function _pvVotes(){try{return JSON.parse(localStorage.getItem(_pvVoteKey())||'{
 function pvSendVote(k,name){
   if(!_pv)return false;
   if(typeof RPE_IS_PREVIEW!=='undefined'&&RPE_IS_PREVIEW)return true;
-  fbDb.ref('fcf_vote/'+_pv.pk+'/'+k).set({n:name,t:Date.now()}).catch(err=>console.warn('[Stimme]',err&&err.message));
+  const x={n:name,t:Date.now()},o=_pvVoteOut();
+  o[k]=x;_pvVoteOutSave(o);_pvVotePut(k,x);
   try{const v=_pvVotes();v[k]=Date.now();localStorage.setItem(_pvVoteKey(),JSON.stringify(v));}catch(e){}
   return true;
+}
+// Kept on the device until the database has it (1.2.187), like the answers. The phone counted a vote
+// as given at once: one from the changing room without a connection never arrived, and nobody knew.
+function _pvVoteOutKey(){return 'fcf_pv_vout_'+((_pv&&_pv.pk)||'').slice(0,16);}
+function _pvVoteOut(){try{return JSON.parse(localStorage.getItem(_pvVoteOutKey())||'{}')||{};}catch(e){return {};}}
+function _pvVoteOutSave(o){try{if(Object.keys(o).length)localStorage.setItem(_pvVoteOutKey(),JSON.stringify(o));else localStorage.removeItem(_pvVoteOutKey());}catch(e){}}
+function _pvVotePut(k,x){
+  const gone=()=>{const o=_pvVoteOut();if(o[k]&&o[k].t===x.t){delete o[k];_pvVoteOutSave(o);}};
+  fbDb.ref('fcf_vote/'+_pv.pk+'/'+k).set(x).then(gone).catch(err=>{
+    if(/permission/i.test(String(err&&(err.code||err.message)||'')))gone();   // refused: one is there already
+    console.warn('[Stimme]',err&&err.message);
+  });
+}
+// Opened again: what has not arrived goes out once more while the vote is open. After that it is
+// not marked as given any longer
+function _pvVoteAgain(me,sessions,season){
+  const o=_pvVoteOut(),ks=Object.keys(o);if(!ks.length)return;
+  const V=_pvVotes(),done=me&&me.mvpV&&typeof me.mvpV==='object'?me.mvpV:{};
+  ks.forEach(k=>{
+    const s=sessions.find(x=>x&&rpeMetaKey(x)===k);
+    if(!done[k]&&s&&mvpIsOpen(s,season)){_pvVotePut(k,o[k]);return;}
+    delete o[k];if(!done[k])delete V[k];
+  });
+  _pvVoteOutSave(o);
+  try{localStorage.setItem(_pvVoteKey(),JSON.stringify(V));}catch(e){}
 }
 
 // ── Group link with the team's secret: name, birthdate, his own link ──
@@ -27915,7 +28366,7 @@ function openSessStats(si){
           </select></div>
         ${_wtFormRow(si)}`}
         <div class="tp-row"><span class="tp-l">Physio dabei</span>
-          <label class="ss-e-check"><input type="checkbox" id="ss-e-physio" ${sessPhysioOn(s)?'checked':''} onchange="sessSetPhysio(${si},this.checked)"><span>am Trainingstag verf\u00fcgbar</span></label></div>
+          <label class="ss-e-check"><input type="checkbox" id="ss-e-physio" ${sessPhysioOn(s)?'checked':''} onchange="sessSetPhysio(${si},this.checked)"><span>${isMat?'am Spieltag':'am Trainingstag'} verf\u00fcgbar</span></label></div>
         <div class="tp-row"><span class="tp-l">${isMat?'Link zum Spiel':'Trainingsplan'}</span>
           <input type="url" id="ss-e-link" value="${escapeHtml(s.planLink||'')}" class="tp-in" placeholder="https://..." onchange="updSessLink(${si},this.value)"/></div>
       </div>
@@ -28405,7 +28856,7 @@ function _ssMeta(si){
   const bits=[];
   const dur=(typeof rpeSessionMinutes==='function')?rpeSessionMinutes(s,null,si):null;
   // "18:30 – 20:00" instead of "18:30 · 90 Min." — one fact, once
-  if(s.time)bits.push(escapeHtml(s.time)+(dur?' \u2013 '+_hxEnd(s.time,dur):''));
+  if(s.time)bits.push(s.type==='match'?'Ansto\u00df '+escapeHtml(s.time):escapeHtml(s.time)+(dur?' \u2013 '+_hxEnd(s.time,dur):''));
   if(s.type==='match')bits.push(s.homeAway==='home'?'Heim':'Ausw\u00e4rts');
   else{
     const wt=wtOf(s);if(wt)bits.push('Woche: '+escapeHtml(wt));
@@ -30271,15 +30722,18 @@ function _hxTag(isM,title,skv){
 // used to lump "abgesagt" and "entschuldigt" together as "fehlen", which
 // before a match is the wrong word and hid who had excused himself. Empty
 // groups are left out, except "offen": 0 offen is news (everyone answered).
+// Once a session has begun, everybody without an entry is still to be entered – also who had said
+// yes. Until 1.2.186 only the "?" counted: "0 von 16 anwesend · 0 offen".
+const _hxLeft=c=>c.total-c.present-c.no-c.exc;
 function _hxAttHtml(c,roll,si,cls){
   const parts=roll
-    ?[['ok',c.present,'anwesend',1],['bad',c.no,'fehlend',0],['warn',c.exc,'entschuldigt',2],['open',c.open,'offen',4]]
+    ?[['ok',c.present,'anwesend',1],['bad',c.no,'fehlend',0],['warn',c.exc,'entschuldigt',2],['open',_hxLeft(c),'nicht erfasst',4]]
     :[['ok',c.yes,_ywFor(cd().sessions[si]),4],['bad',c.no,'abgesagt',0],['warn',c.exc,'entschuldigt',2],['open',c.open,'offen',3]];
   const lead=roll?c.present:c.yes;
   return `<div class="hx-att${cls?' '+cls:''}">
         <button type="button" class="hx-att-n" onclick="openSessFromMain(${si});_ssxFocus(${parts[0][3]})"><b>${lead}</b><span>von ${c.total} ${roll?'anwesend':_ywFor(cd().sessions[si])}</span></button>
         ${_hxSeg(parts,c.total)}
-        <div class="hx-legend">${parts.slice(1).filter(x=>x[1]||x[0]==='open').map(x=>`<button type="button" class="hx-lg" onclick="openSessFromMain(${si});_ssxFocus(${x[3]})"><i class="s-${x[0]}"></i><b>${x[1]}</b>${x[2]}</button>`).join('')}</div>
+        <div class="hx-legend">${parts.slice(1).filter(x=>x[1]||(x[0]==='open'&&!roll)).map(x=>`<button type="button" class="hx-lg" onclick="openSessFromMain(${si});_ssxFocus(${x[3]})"><i class="s-${x[0]}"></i><b>${x[1]}</b>${x[2]}</button>`).join('')}${roll&&!parts[3][1]&&c.total?`<span class="hx-lg hx-all">${hxIcon('check',15)}alle erfasst</span>`:''}</div>
       </div>`;
 }
 function _hxSeg(parts,total){
@@ -30299,7 +30753,7 @@ function _hxEnd(time,dur){
   return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
 }
 function _hxCounts(D,si,season){
-  const s=D.sessions[si];const c={yes:0,present:0,exc:0,no:0,open:0,total:0,openList:[],nk:0,tr:0};
+  const s=D.sessions[si];const c={yes:0,present:0,exc:0,no:0,open:0,total:0,openList:[],yesList:[],nk:0,tr:0};
   (D.players||[]).forEach((p,pi)=>{
     if(!p||!_sessAfterJoin(p,s,season))return;
     const v=(p.s&&si<p.s.length)?p.s[si]:3;
@@ -30311,12 +30765,36 @@ function _hxCounts(D,si,season){
     if((v===3||v==null)&&!_sessCounts(p,s,season)){c.tr++;return;}
     c.total++;
     if(v===1){c.present++;c.yes++;}
-    else if(v===4)c.yes++;
+    else if(v===4){c.yes++;c.yesList.push({p,pi});}
     else if(v===2)c.exc++;
     else if(v===0)c.no++;
     else{c.open++;c.openList.push({p,pi});}
   });
   return c;
+}
+// Is it over? A match takes a break of 15 minutes
+function _hxOver(s){
+  const t=_rpeStartMs(s),m=+rpeSessionMinutes(s,null,null)||90;
+  return t!=null&&Date.now()>=t+(m+(s.type==='match'?15:0))*6e4;
+}
+// The buttons of the big card once the session has begun (1.2.187): always the next step. Until
+// 1.2.186 it said "Anwesenheit erfassen" until midnight, also when everybody was entered, and what
+// comes after a training or a match stood far below in "Im Blick behalten".
+//   while it runs   Anwesenheit (yellow while somebody is missing in it)
+//   after a match   Spielbericht, then the load
+//   afterwards      Belastung abfragen (yellow until the group was asked), Anwesenheit
+function _hxNextBtns(D,s,si,season,c){
+  const isM=s.type==='match',left=_hxLeft(c)>0,over=_hxOver(s);
+  const b=(txt,on,pri,ic)=>`<button type="button" class="hx-btn${pri?' primary':''}" onclick="${on}">${ic?hxIcon(ic):''}<span>${txt}</span></button>`;
+  const att=pri=>b('Anwesenheit<span class="hx-opt"> '+(left?'erfassen':'ändern')+'</span>',`rcOpen(${si})`,pri,left?'check':'');
+  if(!over)return att(left);
+  const rep=isM&&!sbResult(s);let ask=null;
+  try{const g=_rpeSessGroups(D,s,si,season);if(g.open.length&&_rpeSessWindowOpen(s,si,season))ask={r:g.rated.length,n:g.rated.length+g.open.length,sent:!!(s.rpeGrp&&s.rpeGrp.t)};}catch(e){}
+  const load=pri=>b(ask.sent?'Belastung '+ask.r+'/'+ask.n:pri?'Belastung abfragen':'Belastung<span class="hx-opt"> abfragen</span>',`rpeOpenFromHome(${si})`,pri),report=pri=>b('Spielbericht',`sbOpen(${si})`,pri);
+  if(rep)return report(true)+(left?att(false):ask?load(false):att(false));
+  if(left)return att(true)+(ask?load(false):isM?report(false):'');
+  if(ask)return load(!ask.sent)+(isM?report(false):att(false));
+  return (isM?report(false):'')+att(false);
 }
 // Greeting on the Übersicht: time of day + first name. The admin account has
 // no person behind its name — its first name is set in Einstellungen → Konto.
@@ -30401,18 +30879,20 @@ function hxRender(){
     const roll=_isSessRollCallTime(fi);
     const title=isM?(s.label||'Spiel'):(s.focus||'Training');
     const meta=[];
-    if(s.time)meta.push(s.time+(_hxEnd(s.time,s.duration)?' – '+_hxEnd(s.time,s.duration):''));
+    // A match has a break: "13:00 – 14:30" was never true. Kick-off, and the meeting point once it is out
+    if(isM){const q=_sqOf(s);if(q&&q.meet)meta.push('Treffpunkt '+q.meet);}
+    if(s.time)meta.push(isM?'Anstoß '+s.time:s.time+(_hxEnd(s.time,s.duration)?' – '+_hxEnd(s.time,s.duration):''));
     if(isM&&s.homeAway)meta.push(s.homeAway==='home'?'Heimspiel':'Auswärts');
     if(s.location)meta.push(s.location);
     // The time range already says how long it is
     if(s.duration&&!s.time)meta.push(s.duration+' Minuten');
     const att=_hxAttHtml(c,roll,fi,'');
-    let btns='';
-    if(roll)btns+=`<button type="button" class="hx-btn primary" onclick="rcOpen(${fi})">${hxIcon('check')}Anwesenheit erfassen</button>`;
-    else btns+=`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${fi})">Wer kommt?</button>`;
-    if(isM)btns+=`<button type="button" class="hx-btn" onclick="openLineupPlanner(${fi})" title="Aufstellung planen">Aufstellung<span class="hx-opt"> planen</span></button>`;
-    else if(s.planLink)btns+=`<a class="hx-btn" href="${esc(s.planLink)}" target="_blank" rel="noopener">Trainingsplan</a>`;
-    if(!isM&&typeof _tplHomeBtn==='function')btns+=_tplHomeBtn(fi);
+    let btns=roll?_hxNextBtns(D,s,fi,season,c):`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${fi})">Wer kommt?</button>`;
+    if(!_hxOver(s)){
+      if(isM)btns+=`<button type="button" class="hx-btn" onclick="openLineupPlanner(${fi})" title="Aufstellung planen">Aufstellung<span class="hx-opt"> planen</span></button>`;
+      else if(s.planLink)btns+=`<a class="hx-btn" href="${esc(s.planLink)}" target="_blank" rel="noopener">Trainingsplan</a>`;
+      if(!isM&&typeof _tplHomeBtn==='function')btns+=_tplHomeBtn(fi);
+    }
     html+=`<section class="hx-card hx-a-hero" aria-label="Nächster Termin">
       <div class="hx-hero-head">${_hxDateTile(sk(s),isM)}
         <div class="hx-hero-tx">
@@ -30422,10 +30902,12 @@ function hxRender(){
         </div>
         <div class="hx-btns">${btns}</div></div>
       ${att}`;
-    if(c.openList.length){
-      html+=`<div class="hx-divider"><span class="hx-sub-h">${roll?'Noch nicht erfasst':'Noch keine Antwort'} (${c.openList.length})</span><div class="hx-chips">`
-        +c.openList.slice(0,8).map(({p,pi})=>`<button type="button" class="hx-chip" onclick="openPlayerFromMain(${pi})"><i>${esc(String(p.nr||'·'))}</i>${esc(nm(p))}</button>`).join('')
-        +(c.openList.length>8?`<button type="button" class="hx-chip" onclick="openSessFromMain(${fi});_ssxFocus(${roll?4:3})">+${c.openList.length-8}</button>`:'')
+    // During the roll call: who is missing in the list, once somebody has been entered
+    const L=!roll?c.openList:(c.present||c.no||c.exc)?c.openList.concat(c.yesList):[];
+    if(L.length){
+      html+=`<div class="hx-divider"><span class="hx-sub-h">${roll?'Noch nicht erfasst':'Noch keine Antwort'} (${L.length})</span><div class="hx-chips">`
+        +L.slice(0,8).map(({p,pi})=>`<button type="button" class="hx-chip" onclick="${roll?`rcOpen(${fi});rcToggleFilter()`:`openPlayerFromMain(${pi})`}"><i>${esc(String(p.nr||'·'))}</i>${esc(nm(p))}</button>`).join('')
+        +(L.length>8?`<button type="button" class="hx-chip" onclick="${roll?`rcOpen(${fi});rcToggleFilter()`:`openSessFromMain(${fi});_ssxFocus(3)`}">+${L.length-8}</button>`:'')
         +`</div></div>`;
     }
     html+=`${zl}</section>`;
@@ -30497,6 +30979,7 @@ function hxRender(){
   html+=`</section>`;
   // ── Im Blick behalten ──
   const flags=[];
+  try{const uf=_uqFlag();if(uf)flags.push(uf);}catch(e){}
   try{const nf=_newsFlag();if(nf)flags.push(nf);}catch(e){}
   try{_sqFlags(D,season).forEach(f=>flags.push(f));}catch(e){}
   try{_sbFlags(D,season).forEach(f=>flags.push(f));}catch(e){}
@@ -36944,7 +37427,7 @@ function _tplMayPlan(){
   if(typeof isAdmin==='function'&&isAdmin())return true;
   const t=_myTrainer();return !!(t&&t.plan===true);
 }
-function _tplEditor(){return _tplAllowed()&&_tplMayPlan();}
+function _tplEditor(){return _tplAllowed()&&_tplMayPlan()&&!TPL.kept;}   // kept: from the device, only to look at
 // Einstellungen → Mannschaft (1.2.88): the admin, and trainers of this team he
 // has cleared for it (trainer record: mgr = true). The others read.
 function canTeamSet(){
@@ -36958,7 +37441,7 @@ function _teamSetGuard(){
   try{_setFill();}catch(e){}
   return false;
 }
-function _tplRoHint(){if(typeof _tplToast==='function')_tplToast('Pläne erstellen und ändern: nur mit Freigabe vom Admin.');}
+function _tplRoHint(){if(typeof _tplToast==='function')_tplToast(TPL.kept?'Ohne Internet lässt sich der Plan nur ansehen.':'Pläne erstellen und ändern: nur mit Freigabe vom Admin.');}
 function _tplIsOpen(){const o=document.getElementById('tplOverlay');return !!(o&&o.classList.contains('open'));}
 function _tplPlayersTxt(p){p=String(p||'').trim();return /^[\d–\-\s]+$/.test(p)?p+' Spieler':p;}
 
@@ -36990,20 +37473,52 @@ function _tplMerge(path,remote){
   });
   return out;
 }
-async function _tplRead(path){
-  let remote=null;
+// What was read stays on the device (1.2.187): the plans of eight trainings, the library, the summary.
+// A plan made at home could not be opened in the changing room without a connection – after eight
+// seconds an empty one stood there, and whoever typed into it would have replaced the real one.
+const TPL_KEEP_LS='fcf_plans_keep';
+function _tplKept(){try{const v=JSON.parse(localStorage.getItem(TPL_KEEP_LS)||'{}');return (v&&typeof v==='object')?v:{};}catch(e){return {};}}
+function _tplKeep(path,v){
+  try{
+    const a=_tplKept();
+    if(v==null&&/\/plans\//.test(path)){if(!a[path])return;delete a[path];}else a[path]={v:v==null?null:v,t:Date.now()};
+    const old=Object.keys(a).filter(k=>/\/plans\//.test(k)).sort((x,y)=>a[y].t-a[x].t).slice(8);old.forEach(k=>delete a[k]);
+    const j=JSON.stringify(a);if(j.length<9e5)localStorage.setItem(TPL_KEEP_LS,j);
+  }catch(e){}
+}
+// o.kept: the answer came from the device, as of then; o.late(): the server has answered after all
+async function _tplRead(path,o){
+  let remote=null,ok=false;const keep=_tplKept()[path];
   if(typeof fbDb!=='undefined'&&fbDb){
     // once() waits for a connection that may never come on a dead network.
     try{
-      const sn=await Promise.race([fbDb.ref(path).once('value'),
-        new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))]);
-      remote=sn.val();
+      if(navigator.onLine===false)throw new Error('offline');
+      const ask=fbDb.ref(path).once('value').then(sn=>{const v=sn.val();_tplKeep(path,v);return v;});let late=false;
+      ask.then(()=>{if(late&&o&&o.late)o.late();},()=>{});
+      remote=await Promise.race([ask,new Promise((_,rej)=>setTimeout(()=>{late=true;rej(new Error('timeout'));},keep?4000:8000))]);ok=true;
     }catch(e){TPL.err=e;TPL.readFail=true;}
+    if(!ok&&keep){remote=keep.v;if(o)o.kept=keep.t;}
   }
   return _tplMerge(path,remote);
 }
+// The plan of the next training is fetched beforehand, a day and a half ahead, also when it was
+// made on another device
+let _tplNextAt=0;
+async function _tplKeepNext(){
+  try{
+    if(document.hidden||typeof fbDb==='undefined'||!fbDb||window.FL_DEMO||!_fbInitialLoaded||!_fbReady()||!_tplAllowed()||Date.now()-_tplNextAt<6e5)return;
+    const D=cd(),now=Date.now();if(!D||!Array.isArray(D.sessions))return;
+    const L=D.sessions.filter(s=>{const t=s&&s.type!=='match'&&s.pid?_rpeStartMs(s):null;return t!=null&&t>now-3*36e5&&t<now+36*36e5;});
+    if(!L.length)return;
+    _tplNextAt=now;
+    const b=_tplBase(UI.currentTeam)+'/',K=_tplKept(),get=async p=>{const sn=await fbDb.ref(p).once('value');_tplKeep(p,sn.val());};
+    for(const s of L.slice(0,2))await get(b+'plans/'+s.pid);
+    for(const x of ['idx','lib','tpl','meta','std'])if(!K[b+x]||now-K[b+x].t>864e5)await get(b+x);   // the planner reads them, too
+  }catch(e){}
+}
+setInterval(_tplKeepNext,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(_tplKeepNext,3000);});
 function _tplWrite(path,v){
-  if(!_tplEditor())return;
+  if(!_tplAllowed()||!_tplMayPlan())return;
   if(typeof _writeBlocked==='function'&&_writeBlocked('Trainingsplan'))return;
   const ts=Date.now();
   _tplLocalPut(path,v,ts);
@@ -37030,7 +37545,9 @@ function _tplStatus(){
   const el=document.getElementById('tplSt');if(!el)return;
   const pend=_tplPending();
   let html,warn=false;
-  if(TPL.saveT||TPL.inflight>0)html='Speichert …';
+  if(TPL.kept){warn=true;const d=new Date(TPL.kept),t=TPL.kept>1?(d.toDateString()===new Date().toDateString()?'heute':d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}))+', '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
+    html='<span class="st-l">Ohne Internet'+(t?' – Stand von '+t+', nur ansehen':'')+'</span><span class="st-s">Ohne Internet</span> <button type="button" onclick="tplOpen(TPL.si)">Neu laden</button>';}
+  else if(TPL.saveT||TPL.inflight>0)html='Speichert …';
   else if(typeof fbDb==='undefined'||!fbDb)html=TPL_IC.ok+'<span class="st-l">Auf diesem Gerät gespeichert</span><span class="st-s">Auf dem Gerät</span>';
   else if(pend&&TPL.err&&_tplDenied(TPL.err)){warn=true;html='<span class="st-l">⚠ Nur auf diesem Gerät gespeichert</span><span class="st-s">⚠ Nur lokal</span> <button type="button" onclick="tplWhyLocal()">Warum?</button>';}
   else if(pend){warn=true;html='<span class="st-l">⚠ Offline gespeichert, wird hochgeladen</span><span class="st-s">⚠ Offline gespeichert</span>';}
@@ -37121,7 +37638,7 @@ async function tplOpen(si,opts){
   if(!s||s.type==='match')return;
   const seq=++TPL.openSeq;
   Object.assign(TPL,{team:UI.currentTeam,season:UI.currentSeason,si:si,sessDate:s.date,sessTime:s.time||'',
-    plan:null,sel:0,undo:[],libOpen:null,libQ:'',libCat:'Alle',err:null,drag:null,readFail:false,std:null,draft:false,dropFill:null});
+    plan:null,sel:0,undo:[],libOpen:null,libQ:'',libCat:'Alle',err:null,drag:null,readFail:false,kept:0,std:null,draft:false,dropFill:null});
   TPL.pid=_tplPidFor(D,s,TPL.season);
   const ov=document.getElementById('tplOverlay');
   if(!ov)return;
@@ -37142,10 +37659,14 @@ async function tplOpen(si,opts){
   _tplUndoBtn();_tplStatus();
   if(typeof setPresenceContext==='function')setPresenceContext('📝 Trainingsplan '+s.date);
   _tplFlush();
-  const b=_tplBase();
+  const b=_tplBase(),o={late:()=>{if(seq===TPL.openSeq&&TPL.kept&&_tplIsOpen()&&!_tplPitchIsOpen())tplOpen(si);}};
   const [plan,idx,lib,tpls,meta,std]=await Promise.all([
-    _tplRead(b+'/plans/'+TPL.pid),_tplRead(b+'/idx'),_tplRead(b+'/lib'),_tplRead(b+'/tpl'),_tplRead(b+'/meta'),_tplRead(b+'/std')]);
+    _tplRead(b+'/plans/'+TPL.pid,o),_tplRead(b+'/idx'),_tplRead(b+'/lib'),_tplRead(b+'/tpl'),_tplRead(b+'/meta'),_tplRead(b+'/std')]);
   if(seq!==TPL.openSeq||!ov.classList.contains('open'))return;
+  // Not from the server: only to look at. A plan that exists but is not on this device either is
+  // said to be so — an empty sheet would invite to write over it
+  const miss=!!s.pid&&TPL.readFail&&!plan&&!o.kept;
+  TPL.kept=o.kept||(miss?1:0);ov.classList.toggle('tpl-ro',!_tplEditor());
   TPL.idx=(idx&&typeof idx==='object')?idx:{};TPL.idxCache[TPL.team]=TPL.idx;_tplIdxRemember(TPL.team);
   TPL.lib=(lib&&typeof lib==='object')?lib:{};
   TPL.tpls=(tpls&&typeof tpls==='object')?tpls:{};
@@ -37163,6 +37684,7 @@ async function tplOpen(si,opts){
     const bl=_tplStdBlocks();if(bl.length){TPL.plan.blocks=bl;TPL.draft=true;}
   }
   _tplRenderAll();
+  if(miss)document.getElementById('tplList').innerHTML=`<div class="tpl-load" style="flex-direction:column;gap:14px;padding:32px 20px;text-align:center"><span>Ohne Internet: Dieser Plan liegt nicht auf dem Gerät.</span><button type="button" class="tpl-btn" onclick="tplOpen(${si})">Noch einmal versuchen</button></div>`;
   if(opts&&opts.pitch&&TPL.plan.blocks.length&&!TPL.draft)tplPitchOpen();
 }
 function _tplDropStd(meta){
@@ -37180,6 +37702,7 @@ function _tplDropStd(meta){
 function tplClose(){
   if(_tplPitchIsOpen())tplPitchClose();
   if(TPL.saveT)_tplSaveNow();
+  TPL.kept=0;
   tplDlgClose();
   const ov=document.getElementById('tplOverlay');
   if(ov)ov.classList.remove('open');
@@ -39547,7 +40070,8 @@ function tplPitchSave(){
   const r=_tplRun();if(!r){tplPitchClose();return;}
   const sec=TPL.plan.blocks.map((b,i)=>Math.round(_tplRunSec(r,i)));
   TPL.plan.done={ts:r.started||Date.now(),sec:sec,tot:sec.reduce((a,x)=>a+x,0)};
-  _tplRunSave(null);_tplTouch();
+  _tplRunSave(null);
+  if(TPL.kept)_tplWrite(_tplBase()+'/plans/'+TPL.pid+'/done',TPL.plan.done);else _tplTouch();   // kept: the times alone, not the old plan
   tplPitchClose();
   _tplToast('Training gespeichert');
 }
@@ -39675,7 +40199,7 @@ function _tplPitchEndHtml(r){
     <div class="tpp-top"><button type="button" class="tpp-ib" onclick="tplPitchView('blk')" aria-label="Zurück"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="tpp-pos">Training beenden</span><span style="width:44px"></span></div>
     <div class="tpp-clock"><span class="tpp-timer">${Math.round(tot/60)}′</span><span class="tpp-tsub">trainiert · geplant ${_tplTotal()}′</span></div>
     <div class="tpp-body"><div class="tpp-er h"><span class="t">Block</span><span class="p">Plan</span><span class="a">Ist</span></div>${rows}</div>
-    <div class="tpp-foot"><div class="tpp-btns"><button type="button" class="tpp-b tpp-b2" onclick="tplPitchView('blk')">Weiter trainieren</button>${_tplEditor()?'<button type="button" class="tpp-b tpp-b1" onclick="tplPitchSave()">Speichern &amp; beenden</button>':'<button type="button" class="tpp-b tpp-b1" onclick="tplPitchFinish()">Beenden</button>'}</div></div>
+    <div class="tpp-foot"><div class="tpp-btns"><button type="button" class="tpp-b tpp-b2" onclick="tplPitchView('blk')">Weiter trainieren</button>${(_tplEditor()||(TPL.kept>1&&_tplMayPlan()))?'<button type="button" class="tpp-b tpp-b1" onclick="tplPitchSave()">Speichern &amp; beenden</button>':'<button type="button" class="tpp-b tpp-b1" onclick="tplPitchFinish()">Beenden</button>'}</div></div>
   </div>`;
 }
 
@@ -40001,7 +40525,7 @@ function tplMoreDo(fn){const m=document.getElementById('tplMoreMenu');if(m)m.hid
   ].forEach(n=>{
     const f=window[n];if(typeof f!=='function')return;
     window[n]=function(){
-      if(!_tplEditor()){if(quiet.indexOf(n)<0)_tplRoHint();const ev=arguments[0];if(ev&&ev.preventDefault&&n.indexOf('Drag')>=0)ev.preventDefault();return;}
+      if(!_tplEditor()&&!(n==='tplPitchSave'&&TPL.kept>1&&_tplMayPlan())){if(quiet.indexOf(n)<0)_tplRoHint();const ev=arguments[0];if(ev&&ev.preventDefault&&n.indexOf('Drag')>=0)ev.preventDefault();return;}
       return f.apply(this,arguments);
     };
   });
@@ -43119,8 +43643,8 @@ _pubCleanupSchedule();
       <button type="button" class="lp-fromslp" id="lp-fromslp" onclick="lpFromSeason()" hidden>Aus dem Saisonkader</button>
     <div id="lp-fmt-btns" style="display:flex;gap:5px;flex-wrap:wrap;margin-left:8px;"></div>
     <div class="lp-kind-wrap" style="display:flex;gap:4px;margin-left:10px;align-items:center;" title="Spieltyp bestimmt die Bankgröße">
-      <button class="lp-fmt-btn active" id="lp-kind-ms" onclick="lpSetMatchKind('meisterschaft')" title="Meisterschaftsspiel: 7 Bankplätze"><span class="lk-long">Meisterschaft</span><span class="lk-short">M</span><span class="lk-n"> · 7</span></button>
-      <button class="lp-fmt-btn" id="lp-kind-test" onclick="lpSetMatchKind('test')" title="Testspiel: 10 Bankplätze"><span class="lk-long">Testspiel</span><span class="lk-short">T</span><span class="lk-n"> · 10</span></button>
+      <button class="lp-fmt-btn active" id="lp-kind-ms" onclick="lpSetMatchKind('meisterschaft')" title="Meisterschaftsspiel: 7 Bankplätze"><span class="lk-long">Meisterschaft</span><span class="lk-short">Liga</span><span class="lk-n"> · 7</span></button>
+      <button class="lp-fmt-btn" id="lp-kind-test" onclick="lpSetMatchKind('test')" title="Testspiel: 10 Bankplätze"><span class="lk-long">Testspiel</span><span class="lk-short">Test</span><span class="lk-n"> · 10</span></button>
     </div>
     <div class="lp-spacer"></div>
     <div class="lp-hint" id="lp-hint">Position antippen, dann Spieler wählen</div>
@@ -43798,6 +44322,14 @@ _pubCleanupSchedule();
   <div class="mob-btns">
     <button type="button" class="btn bp" onclick="zlFbSave()">Speichern</button>
     <button type="button" class="btn bs" onclick="closeM('moZlFb')">Abbrechen</button>
+  </div>
+</div></div>
+<div class="mo" id="moUq"><div class="mob" style="width:540px;max-width:96vw;">
+  <h3>Ohne Internet eingetragen</h3>
+  <div id="uq-body"></div>
+  <div class="mob-btns">
+    <button type="button" class="btn bp" id="uq-ok" onclick="uqSave()">Übernehmen</button>
+    <button type="button" class="btn bs" onclick="closeM('moUq')">Später</button>
   </div>
 </div></div>
 <div class="mo" id="moPSt"><div class="mob pst-mob" style="width:460px;max-width:96vw;">

@@ -2,21 +2,51 @@
 // Makes the app installable and keeps the last loaded page so the app still
 // opens without a connection. Every page load goes to the network first: the
 // app must always run the newest version; on a weak signal it waits at most
-// NET_WAIT and then opens the saved copy. Everything that is not a page load
-// (Firebase, fonts, images) is left to the browser untouched.
-const CACHE='footy-page-v1';
+// NET_WAIT and then opens the saved copy.
+// The Firebase library and the fonts are kept, too (1.2.187): they never change
+// under their address. The browser keeps them as well, but only as long as it
+// likes – without the library the saved page opened to nothing but the message
+// that the browser blocks the app. Everything else is left to the browser.
+const CACHE='footy-page-v1',LIB='footy-lib-v1';
 const NET_WAIT=1000; // ms
-self.addEventListener('install',()=>self.skipWaiting());
+const CDN='https://www.gstatic.com';
+const LIBS=['app','database','auth'].map(n=>CDN+'/firebasejs/10.12.0/firebase-'+n+'-compat.js');   // as in index.html
+const isLib=u=>(u.origin===CDN&&u.pathname.startsWith('/firebasejs/'))||(u.origin===self.location.origin&&/\/fonts\/[^/]+\.(woff2|css)$/.test(u.pathname));
+// Fetched openly (cors), so that only a real answer is kept and never an error page
+async function libGet(url){
+  const res=await fetch(url,url.startsWith(CDN)?{mode:'cors',credentials:'omit'}:{});
+  if(res.ok){const copy=res.clone();caches.open(LIB).then(c=>c.put(url,copy)).catch(()=>{});}
+  return res;
+}
+self.addEventListener('install',e=>{
+  self.skipWaiting();
+  const all=Promise.all(LIBS.map(u=>caches.open(LIB).then(c=>c.match(u)).then(hit=>hit||libGet(u)).catch(()=>{})));
+  e.waitUntil(Promise.race([all,new Promise(ok=>setTimeout(ok,8000))]).catch(()=>{}));
+});
 self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
     const keys=await caches.keys();
-    await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));
+    await Promise.all(keys.filter(k=>k!==CACHE&&k!==LIB).map(k=>caches.delete(k)));
+    try{   // an older version of the library
+      const c=await caches.open(LIB);
+      for(const q of await c.keys())if(q.url.startsWith(CDN)&&!LIBS.includes(q.url))await c.delete(q);
+    }catch(x){}
     await self.clients.claim();
   })());
 });
 self.addEventListener('fetch',e=>{
   const r=e.request;
-  if(r.method!=='GET'||r.mode!=='navigate')return;
+  if(r.method!=='GET')return;
+  if(r.mode!=='navigate'){
+    const u=new URL(r.url);
+    if(!isLib(u))return;
+    e.respondWith(caches.open(LIB).then(c=>c.match(r.url)).catch(()=>null).then(hit=>{
+      if(!hit)return libGet(r.url).catch(()=>fetch(r));
+      if(/\.css$/.test(u.pathname))e.waitUntil(libGet(r.url).catch(()=>{}));   // the list of the fonts may grow
+      return hit;
+    }));
+    return;
+  }
   // One cached copy per page (index.html, report.html), whatever the query
   const key=new URL(r.url);key.search='';key.hash='';
   // no-cache: always ask the server whether the page changed (a quick 304 when

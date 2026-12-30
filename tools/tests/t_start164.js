@@ -7,8 +7,8 @@
 //    1.2.167 („а нужна ли полоска в таком случае?“): no running line on top
 //    either — the pale figures of the overview say it (t_zahlen166). Nothing
 //    is shown at first; "Aktualisiere …" comes after 1.5 s. No answer for 8 s
-//    or offline: "Keine Verbindung – Stand vom Gerät / Was du jetzt änderst,
-//    kann verloren gehen.", a tap puts the note away. Trainers only.
+//    or offline: "Keine Verbindung – Stand vom Gerät / Was du jetzt einträgst,
+//    wird später gesendet." (1.2.187), a tap puts the note away. Trainers only.
 //  • „Надо ли писать дату сегодняшней игры?“ — the reminder for the group says
 //    "vom Spiel heute" / "vom Training heute" on the day itself, the date after.
 // node tools/tests/t_start164.js [index.html]
@@ -102,7 +102,7 @@ const sync=p=>p.evaluate(()=>{if(typeof _bootSync==='function')_bootSync();});
   await p.clock.fastForward(8500);await p.waitForTimeout(450);
   s=await p.evaluate(STATE);
   ok(!s.wait&&s.late&&s.vis==='visible','E: nach 8 s ohne Antwort: kein Warten mehr');
-  ok(s.txt==='Keine Verbindung – Stand vom Gerät Was du jetzt änderst, kann verloren gehen.'&&!s.cut,'E: Text „'+s.txt+'“');
+  ok(s.txt==='Keine Verbindung – Stand vom Gerät Was du jetzt einträgst, wird später gesendet.'&&!s.cut,'E: Text „'+s.txt+'“');
   ok(s.r&&s.r.l>=12&&s.r.r<=1536-12&&s.r.b-s.r.t<=60,'E: zwei Zeilen, nicht mehr '+JSON.stringify(s.r));
   ok(!s.drain&&s.kids===1&&!s.slow,'E: nur der Hinweis');
   ok(s.pillPe==='auto','E: die Zeile lässt sich antippen');
