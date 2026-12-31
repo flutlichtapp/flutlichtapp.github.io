@@ -15,7 +15,7 @@
 //
 // db: {get, update(map), claim(path, t, now) → bool, inc(n) → increment value}
 import fs from 'node:fs';
-import { decode, pathKey, sha, sortKey, berlin, addDays, metaKey, notUsed, seasonOf } from './lib.mjs';
+import { decode, pathKey, sha, sortKey, berlin, addDays, metaKey, notUsed, seasonOf, isTur } from './lib.mjs';
 
 export const MVP_MIN_VOTES = 3;      // as in the app
 export const MVP_SHOW_DAYS = 7;
@@ -186,7 +186,7 @@ export async function inbox({ db, apply, ts = Date.now(), dry = false, log = () 
     const tk = sha('fcf-pt|' + rules.lk);
     const want = {};
     (B.blk.sessions || []).forEach(s => {
-      if (!s || s.type !== 'match' || !s.mvp || !s.mvp.c) return;
+      if (!s || s.type !== 'match' || isTur(s) || !s.mvp || !s.mvp.c) return;   // a tournament has no vote; what was cast while it was entered as a match does not count (1.2.193)
       const end = addDays(sortKey(s.date, B.season), 1);
       if (today <= end || today > addDays(end, MVP_SHOW_DAYS + 1)) return;
       const si = B.blk.sessions.indexOf(s);

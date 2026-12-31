@@ -27,6 +27,8 @@ let fails=0;const say=L=>L.forEach(x=>{const good=/^ok/.test(x);console.log((goo
    'Kader neu festgelegt':D=>{D.sessions[fut[0]].squad={p:[0,1,2].map(i=>D.players[i].name),out:[],t:2,by:'Kai'};},
    'Bericht: Tore und Wechsel':D=>{const s=D.sessions[past[past.length-1]];s.rep=Object.assign({},s.rep,{f:4,sub:[...((s.rep||{}).sub||[]),{m:80,i:D.players[7].name,o:D.players[3].name}]});D.players[7].goals[past[past.length-1]]=2;},
    'Turnier: noch ein Spiel, eines berichtigt, der Platz':D=>{const t=D.sessions.find(s=>s.mk==='tur').tur;t.g.push({k:3,o:'Dritter',f:0,a:1});t.g[0].f=4;t.g[0].sc=[D.players[9].name];t.pl=3;t.of=8;t.t=2;t.by='Kai';},
+   'Turnier: Blöcke eingeteilt':D=>{const t=D.sessions.find(s=>s.mk==='tur').tur;t.bl={n:3,tw:[D.players[0].name],b1:[D.players[5].name,D.players[3].name],b2:[D.players[9].name]};t.t=2;t.by='Kai';},
+   'Turnier: Blöcke eingeteilt, dann ein Name berichtigt':D=>{const t=D.sessions.find(s=>s.mk==='tur').tur;t.bl={n:2,b1:[D.players[5].name,D.players[3].name]};__step();_plRename(D.players[5].name,D.players[5].birthdate||'','Anders Geschrieben');},
    'Plan der Saison geändert':D=>{G.seasonLineups[0].slots={a:[5],c:[9,3]};},
    'bestätigt und zurückgenommen':D=>{delete G.slpConfirmations[k].confirmed[5];G.slpConfirmations[k].confirmed[3]=true;},
    'Ende im Verein, Pause, Probetraining':D=>{D.players[5].leftDate='2027-01-07';D.players[7].pauses=[{f:'2027-01-08',t:'2027-01-20'}];D.players[9].joinDate='2026-10-01';}};
@@ -72,6 +74,8 @@ let fails=0;const say=L=>L.forEach(x=>{const good=/^ok/.test(x);console.log((goo
   t('beide ein Spieler des Monats, verschiedene Monate, dazu ein Termin',D=>{G.db['U19__som']={'2026-12':{n:'A',t:1,by:'Ole'}};ev(D,'Mi 13.01','10:00');},D=>{G.db['U19__som']={'2026-11':{n:'B',t:1,by:'Kai'}};},D=>!!(G.db['U19__som']['2026-12']&&G.db['U19__som']['2026-11'])||'falsch '+J(G.db['U19__som']));
   t('Turnier: jeder trägt ein anderes Spiel ein',D=>{T(D).g.push({k:20,o:'Mein',f:2,a:0});},D=>{T(D).g.push({k:10,o:'Ihr',f:0,a:3});},D=>og(D)==='Erster 1:0, Ihr 0:3, Mein 2:0'||'falsch '+og(D));
   t('Turnier: ich berichtige das erste, sie tragen das zweite ein',D=>{T(D).g[0].f=2;},D=>{T(D).g.push({k:10,o:'Ihr',f:0,a:3});},D=>og(D)==='Erster 2:0, Ihr 0:3'||'falsch '+og(D));
+  t('Turnier: ich die Blöcke, sie ein Spiel und den Platz',D=>{T(D).bl={n:2,b1:[n5],b2:[n9]};},D=>{T(D).g.push({k:10,o:'Ihr',f:0,a:3});T(D).pl=2;},D=>J(T(D).bl)===J({n:2,b1:[n5],b2:[n9]})&&T(D).pl===2&&og(D)==='Erster 1:0, Ihr 0:3'||'falsch '+J(T(D)));
+  t('Turnier: ich ein Spiel, sie die Blöcke und einen Spieler weg',D=>{T(D).g.push({k:10,o:'Mein',f:1,a:1});},D=>{T(D).bl={n:2,b1:[n5]};D.players.splice(2,1);cleanPlayerFromLineups('U19',2);},D=>J(T(D).bl)===J({n:2,b1:[n5]})&&og(D)==='Erster 1:0, Mein 1:1'&&D.players.length===G0.db['U19__2026/27'].players.length-1||'falsch '+J(T(D)));
   t('Turnier: ich den Platz, sie ein Spiel',D=>{T(D).pl=3;T(D).of=8;},D=>{T(D).g.push({k:10,o:'Ihr',f:0,a:3});},D=>T(D).pl===3&&T(D).of===8&&og(D)==='Erster 1:0, Ihr 0:3'||'falsch '+J(T(D)));
   t('nur Haken auf beiden Seiten',D=>{D.players[5].s[3]=2;},D=>{D.players[6].s[3]=0;},D=>D.players[pi(D,n5)].s[3]===2&&D.players[6].s[3]===0||'falsch');
   t('beide tragen dasselbe neue Training ein',D=>ev(D,'Mi 13.01','10:00'),D=>ev(D,'Mi 13.01','10:00'),D=>D.sessions.filter(s=>s.date==='Mi 13.01').length===1||'falsch '+D.sessions.filter(s=>s.date==='Mi 13.01').length);

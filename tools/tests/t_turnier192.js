@@ -70,7 +70,7 @@ const wrong=t=>(t.match(/gegen (Hallencup|Turnier)[^|]{0,20}|Anstoß 10:00|Anpfi
   await q.evaluate(()=>{window.__dl=[];window.alert=m=>window.__dl.push(String(m));window.confirm=m=>{window.__dl.push(String(m));return true;};});
   const ti=await q.evaluate(prep,{});await q.evaluate(()=>hxGo('home'));await wq(400);let h=await txt(q,'#hxHome');ok(/Anwesenheit/.test(h)&&/Ergebnisse/.test(h.split('Pressing')[0])&&!/Belastung/.test(h.split('Pressing')[0]),'während des Turniers: Anwesenheit und Ergebnisse');
   await q.evaluate(si=>sbOpen(si),ti);await wq(300);const g=i=>q.locator('#sb-body .tur-g').nth(i),stp=(i,side,b)=>g(i).locator('.tur-s').nth(side).locator('button').nth(b);
-  ok(await q.locator('#sb-body .tur-g').count()===1&&/^Ergebnisse/.test(await txt(q,'#sbOverlay .rc-title')),'Fenster „Ergebnisse“: das erste Spiel wartet schon');
+  ok(await q.locator('#sb-body .tur-g').count()===1&&/^Turnier So 0?3\.01 · Hallencup Lindenau/.test(await txt(q,'#sbOverlay .rc-title'))&&await q.locator('#sb-tabs .on').innerText()==='Ergebnisse','Fenster „Ergebnisse“: das erste Spiel wartet schon');
   await g(0).locator('.tur-o').fill('TuS Lindenau II');await tq(stp(0,0,1));await tq(stp(0,0,1));await tq(stp(0,1,1));
   let t=await q.evaluate(si=>JSON.parse(JSON.stringify(cd().sessions[si].tur.g.map(x=>[x.o,x.f,x.a]))),ti);ok(J(t)===J([['TuS Lindenau II',2,1]]),'Gegner getippt und gleich auf + : nichts geht verloren '+J(t));
   const opts=await g(0).locator('select option').allInnerTexts(),grp=await g(0).locator('select optgroup option').count();ok(opts.length-1-grp===10&&grp>0,'Torschütze: zuerst der Kader ('+(opts.length-1-grp)+'), dann die anderen ('+grp+')');

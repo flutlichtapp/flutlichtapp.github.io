@@ -109,7 +109,7 @@ const txt=(d,sel)=>d.evaluate(s=>{const e=document.querySelector(s);return e?e.i
    return {me:JSON.stringify(me.obj),other:JSON.stringify(other.obj),shared:JSON.stringify(r.shared)};});
  ok(/"abw"/.test(sl.me)&&!/"abw"/.test(sl.other)&&!/"abw"/.test(sl.shared),'slices: only his own record has it');
  // privacy and notification kinds
- ok(await d.evaluate(()=>/krank oder verletzt“ wählen/.test(_privHtml())&&PRIV_STAND==='11.11.2026'),'Datenschutzhinweise: the reason explained');
+ ok(await d.evaluate(()=>/krank oder verletzt“ wählen/.test(_privHtml())&&PRIV_STAND==='31.12.2026'),'Datenschutzhinweise: the reason explained');
  ok(await d.evaluate(()=>TPUSH_KINDS.some(k=>k[0]==='abw'&&k[4]===true)),'trainers notification kind "Abwesenheiten", on by default');
  ok(!e2.length,'trainers: no page errors');
  await c2.close();

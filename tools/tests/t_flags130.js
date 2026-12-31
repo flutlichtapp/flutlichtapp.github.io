@@ -13,7 +13,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++;
  const r=await p.evaluate(()=>{
    const D=cd(),P=D.players,S=D.sessions;const si=d=>S.findIndex(s=>s.date===d);
    // Physio on Tuesday for Jan and Ali; Ali has also reported an absence (Wed–Fri), Tom one later (Fri–Sun)
-   [0,1].forEach(i=>{P[i].physio=[];P[i].physio[si('Di 10.11')]=true;});
+   // (1.2.193: the physio is a setting of the team, off by default)
+   G.db['U19__rules']=Object.assign({},G.db['U19__rules'],{phy:true});S[si('Di 10.11')].physio=true;[0,1].forEach(i=>{P[i].physio=[];P[i].physio[si('Di 10.11')]=true;});
    P[1].abw={b20261111:{f:20261111,u:20261113,t:Date.now()-36e5,g:'u'}};
    P[2].abw={b20261113:{f:20261113,u:20261115,t:Date.now()-36e5,g:'s'}};
    // a birthday in three days, a trial player ready to decide

@@ -316,6 +316,44 @@ button.sb-card{border:1px solid var(--hx-line,var(--gl));background:var(--hx-car
 .tur-add{margin:0 0 12px;}.tur-add[hidden]{display:none;}
 .tur-pr{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:.88rem;font-weight:600;color:rgba(255,255,255,.8);}
 .tur-pr input{width:68px;padding:0 8px;text-align:center;}
+/* Blöcke (1.2.193): the colour goes with the number, in the list and on the buttons */
+.bl-tw{--bl:#D9CCF5;}.bl-b1{--bl:#F2C230;}.bl-b2{--bl:#9CC2FF;}.bl-b3{--bl:#8FD9AE;}.bl-b4{--bl:#F7B7A3;}
+.sb-ov .rc-tabs{max-width:680px;margin-left:auto;margin-right:auto;box-sizing:border-box;}
+.bl-l{display:flex;align-items:flex-start;gap:10px;padding:8px 0;}
+.bl-l+.bl-l{border-top:1px solid rgba(255,255,255,.09);}
+.bl-l>i{flex:none;min-width:38px;height:32px;box-sizing:border-box;padding:0 7px;border-radius:9px;background:var(--bl);color:#0E2350;font:800 1.2rem/32px var(--hx-num,'Barlow'),sans-serif;text-align:center;}
+.bl-l.bl-tw>i{font:700 .84rem/32px 'Barlow',sans-serif;}
+.bl-l>span{flex:1;min-width:0;padding-top:4px;font-size:1.12rem;font-weight:600;line-height:1.35;color:#fff;}
+.bl-l s{color:#FF9C90;text-decoration-thickness:2px;}
+.bl-l u{text-decoration:none;font-weight:500;color:rgba(255,255,255,.5);}
+.bl-l>em{flex:none;padding-top:6px;font-style:normal;font-size:.86rem;font-weight:700;color:rgba(255,255,255,.6);}
+.bl-f{padding:8px 0 2px;border-top:1px solid rgba(255,255,255,.09);font-size:.86rem;color:rgba(255,255,255,.72);}
+.bl-s{padding:6px 12px;}
+.bl-e{padding-top:0;}
+.bl-h{position:sticky;top:calc(var(--sp-3)*-1);z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -12px;padding:10px 12px;border-radius:14px 14px 0 0;background:#1B3E78;font-size:.9rem;font-weight:700;color:#fff;}
+.bl-c{display:flex;gap:6px;}
+.bl-c i{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 0;border-radius:7px;background:rgba(255,255,255,.12);font-style:normal;font-size:.86rem;font-variant-numeric:tabular-nums;}
+.bl-c b{min-width:22px;border-radius:7px 0 0 7px;background:var(--bl);color:#0E2350;text-align:center;line-height:24px;}
+.bl-r{display:flex;align-items:center;gap:8px;min-height:54px;border-top:1px solid rgba(255,255,255,.08);}
+.bl-r>span:first-child{flex:1;min-width:0;}
+.bl-r b,.bl-r small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bl-r b{font-size:1rem;font-weight:600;color:#fff;}
+.bl-r small{font-size:.76rem;color:rgba(255,255,255,.6);}
+.bl-r.off b{text-decoration:line-through;color:rgba(255,255,255,.7);}.bl-r.off small{color:#FF9C90;font-weight:600;}
+.bl-ts{flex:none;display:flex;gap:6px;}
+.bl-t{width:44px;height:44px;padding:0;border-radius:11px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);font:700 1.05rem 'Barlow',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.bl-t.bl-tw{font-size:.82rem;}
+.bl-t.on{border-color:var(--bl);background:var(--bl);color:#0E2350;font-weight:800;}
+.bl-m{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;padding:4px 0 2px;border-top:1px solid rgba(255,255,255,.08);}
+@media(max-width:380px){.bl-ts{gap:4px;}.bl-t{width:40px;}}
+.bl-card .bl-l{padding:5px 0;}
+.bl-card .sqd-h{margin-bottom:4px;}
+.bl-card .bl-l+.bl-l,.bl-card .bl-f{border-color:var(--hx-line,var(--gl));}
+.bl-card .bl-l>i{min-width:32px;height:26px;font-size:1rem;line-height:26px;}.bl-card .bl-l.bl-tw>i{font-size:.76rem;line-height:26px;}
+.bl-card .bl-l>span{padding-top:3px;font-size:.92rem;color:var(--hx-ink,var(--gd));}
+.bl-card .bl-l s{color:var(--hx-bad,#A52F35);}
+.bl-card .bl-l u,.bl-card .bl-l>em,.bl-card .bl-f{color:var(--hx-muted,var(--gm));}
+.bl-card .bl-l>em{padding-top:4px;}
 .rc-foot{flex-shrink:0;padding:var(--sp-3) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.1);display:flex;gap:var(--sp-2);}
 .rc-fb{flex:1;padding:13px;border-radius:var(--r-md);border:none;font-family:'Barlow',sans-serif;font-size:var(--fs-md);font-weight:700;cursor:pointer;transition:transform .12s;}
 .rc-fb:active{transform:scale(.97);}
@@ -8033,12 +8071,12 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.192'; // v1.2.192: Turnier als eigene Art: ein Termin mit Name, Kader und Treffpunkt, Ergebnisse der einzelnen Spiele und Platz; zählt nicht in Bilanz, Spielzeit und Belastung.
-const APP_VERSION_LABEL='1.2.192';
+const APP_VERSION='1.2.193'; // v1.2.193: Blöcke beim Turnier; Physio als Einstellung der Mannschaft (aus); ein Spiel, das zum Turnier wurde, zählt nirgends mehr mit.
+const APP_VERSION_LABEL='1.2.193';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
-const APP_RELEASE_TS=1798738047179; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
+const APP_RELEASE_TS=1798744835238; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
 // ── Neu in Flutlicht (1.2.63) ──────────────────────────────────
 // News for the trainers, newest first. Rules (Artem 27./28.10.):
 // - only what changes their routine or a new tool they will use — not small
@@ -8060,6 +8098,7 @@ const _dotJoin=(...a)=>a.map(x=>String(x||'').trim()).filter(Boolean).join(' \u0
 function _clubSlug(){return (_clubName()||'Flutlicht').replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g,'-').replace(/^-|-$/g,'')||'Flutlicht';}
 function _clubInfo(){const c=(G&&G.club&&typeof G.club==='object')?G.club:{};return {name:_clubName(),resp:String(c.resp||''),addr:String(c.addr||''),mail:String(c.mail||''),dsb:String(c.dsb||'')};}
 const APP_NEWS=[
+  {id:'20261231-5',d:'31.12.',t:'Blöcke beim Turnier',x:'In der Halle wechseln vier auf einmal. Am Turnier teilst du dafür den Kader in Blöcke ein – wer spielt zusammen? Unterwegs zeigt ein Tipp auf „Blöcke“, wer als Nächstes reinkommt. Das seht nur ihr Trainer.',go:['Zum Kalender',"hxGo('cal')"]},
   {id:'20261231-4',d:'31.12.',t:'Turnier',x:'Ein Hallenturnier trägst du jetzt als ein Spiel mit der Art „Turnier“ ein: Kader, Treffpunkt und Turnierplan gehen an die Spieler wie sonst auch, danach kommen die einzelnen Ergebnisse und der Platz dazu.',go:['Zum Kalender',"hxGo('cal')"]},
   {id:'20261231-3',d:'31.12.',t:'Ohne Empfang eintragen',x:'Was du in der Kabine ohne Netz einträgst, bleibt auf dem Handy und geht von selbst raus, sobald wieder Empfang da ist – auch wenn du die App zwischendurch schließt. Auch den Trainingsplan siehst du auf dem Platz ohne Netz.'},
   {id:'20261231-2',d:'31.12.',t:'Länger nicht da',x:'Sagt dir ein Spieler, dass er länger fehlt, trägst du es einmal ein: am Termin auf seinen Namen tippen oder im Profil unter „Status“. Alle Termine in der Zeit sind dann erledigt, auch die, die noch dazukommen.'},
@@ -8657,7 +8696,7 @@ function _zlHubHtml(p,tok,sec){
 // Verein. A draft by Flutlicht: the club (responsible for the data) should
 // check it. Keep it true to what the app does — when something changes
 // (health data, new services), change this text with it.
-const PRIV_STAND='11.11.2026';
+const PRIV_STAND='31.12.2026';
 function _privHtml(){
   const c=_clubInfo(),e=escapeHtml;
   const resp=c.resp?e(c.resp):'Die Trainer deiner Mannschaft';
@@ -8671,7 +8710,7 @@ function _privHtml(){
     <p>Über Spieler:</p>
     ${li(['Name, Rückennummer, Position und – wenn eingetragen – Geburtsdatum, Telefonnummer, E-Mail, die Nummer des Spielerpasses beim Verband und Foto',
       'Zu- und Absagen und die Anwesenheit bei Training und Spiel',
-      'die eigene Einschätzung der Belastung nach Training und Spiel; die Anmeldung zur Physiotherapie (nur ja oder nein, ohne Grund)',
+      'die eigene Einschätzung der Belastung nach Training und Spiel; wenn die Mannschaft einen Physio hat, die Anmeldung bei ihm (nur ja oder nein, ohne Grund)',
       'Spielberichte: Startelf, Wechsel, Minuten, Tore, Vorlagen und Karten; die Stimme bei „Spieler des Spiels“ – geheim, niemand sieht, wen du gewählt hast',
       'Entwicklungsziele und Rückmeldungen, Einschätzungen und Notizen der Trainer',
       'Status wie Probetraining, Pause oder nicht mehr dabei – ohne Grund',
@@ -8679,7 +8718,7 @@ function _privHtml(){
       'wann du die App zuletzt geöffnet hast und, wenn du Benachrichtigungen einschaltest, die Adresse deines Geräts dafür'])}
     <p>Woher die Daten kommen: Die meisten tragen deine Trainer ein, deine Antworten gibst du selbst in der App. Das Foto ist das Spielerfoto, das der Verein für deinen Spielerpass gemacht und im DFBnet hinterlegt hat.</p>
     <p>Über Trainer: Name, Kontaktdaten, Funktion und Lizenz, die E-Mail-Adresse des Kontos und ein Protokoll, wer wann was geändert hat.</p>
-    <p>Wenn du eine Abwesenheit meldest, kannst du als Grund „krank oder verletzt“ wählen. Das ist eine Gesundheitsangabe: Du machst sie nur, wenn du willst (Art. 9 Abs. 2 lit. a DSGVO) – ohne Grund geht es genauso. Nur die Trainer sehen sie, und vier Wochen nach dem Ende der Abwesenheit wird sie gelöscht. Auch eine Anmeldung zum Physio sagt etwas über deine Gesundheit: Du meldest dich nur an, wenn du willst (ebenfalls Art. 9 Abs. 2 lit. a), nur die Trainer sehen es, und bis zum Termin kannst du wieder absagen. Weitere Gesundheitsdaten wie Diagnosen fragt die App nicht ab.</p>
+    <p>Wenn du eine Abwesenheit meldest, kannst du als Grund „krank oder verletzt“ wählen. Das ist eine Gesundheitsangabe: Du machst sie nur, wenn du willst (Art. 9 Abs. 2 lit. a DSGVO) – ohne Grund geht es genauso. Nur die Trainer sehen sie, und vier Wochen nach dem Ende der Abwesenheit wird sie gelöscht. Hat die Mannschaft einen Physio, sagt auch die Anmeldung bei ihm etwas über deine Gesundheit: Du meldest dich nur an, wenn du willst (ebenfalls Art. 9 Abs. 2 lit. a), nur die Trainer sehen es, und bis zum Termin kannst du wieder absagen. Weitere Gesundheitsdaten wie Diagnosen fragt die App nicht ab.</p>
     <h3>Wofür und auf welcher Grundlage</h3>
     <p>Um Trainings und Spiele zu planen, Kader und Aufstellungen festzulegen, an Termine zu erinnern und die Entwicklung der Spieler zu begleiten. Grundlage ist das berechtigte Interesse an einer geordneten Organisation von Training und Spielbetrieb (Art. 6 Abs. 1 lit. f DSGVO). Foto und Benachrichtigungen nur, wenn du einverstanden bist (lit. a). Nach dem Foto fragt dich die App; bis du zustimmst, sehen es nur deine Trainer, sagst du nein, wird es aus der App gelöscht. Zurücknehmen kannst du beides jederzeit – das Foto oben unter „Datenschutz“, die Benachrichtigungen dort, wo du sie eingeschaltet hast.</p>
     <h3>Wer was sieht</h3>
@@ -10443,7 +10482,7 @@ function _uqTxt(e){
   const f=e.path||[],F={s:'Anwesenheit',perf:'Einsatz',rpe:'Belastung',rpeMin:'Minuten',physio:'Physio',goals:'Tore',assists:'Vorlagen',cards:'Karte'},
     R={f:'eigene Tore',a:'Gegentore',st:'Startelf',sub:'Wechsel',ban:'Sperre',off:'Platzverweis',why:'Grund der Roten Karte'},Q={comments:'Notiz',rv:'Rückblick',squad:'Kader',rep:'Spielbericht',tur:'Turnier'},
     X={calEvents:'Termin',seasonLineups:'Saisonkader',slpConfirmations:'Saisonkader',lineups:'Aufstellung',messages:'Nachricht',quickLinks:'Links',sessionTemplates:'Vorlagen',club:'Verein',clubName:'Verein',clubLogo:'Vereinswappen',userAutomation:'Benachrichtigungen'},
-    U={abs:'Absagen',meet:'Treffpunkt',wt:'Wochenthemen',autoYes:'Zusagen',st:'Status der Spieler',ak:'Altersklasse',dur:'Spieldauer',bank:'Ersatzbank',disc:'Trainingsregel',perf:'Einsatz',ast:'Vorlagen',cards:'Karten',zl:'Ziele',fdb:'fussball.de'};
+    U={abs:'Absagen',phy:'Physio',meet:'Treffpunkt',wt:'Wochenthemen',autoYes:'Zusagen',st:'Status der Spieler',ak:'Altersklasse',dur:'Spieldauer',bank:'Ersatzbank',disc:'Trainingsregel',perf:'Einsatz',ast:'Vorlagen',cards:'Karten',zl:'Ziele',fdb:'fussball.de'};
   if(e.ty==='l'||e.ty==='k')return ['Saisonkader',e.ty==='k'?nm():'Plan'];
   if(e.ty==='e')return ['Termin im Kalender',(e.n||e.o||{}).name||''];
   if(e.ty==='t')return [((G.trainers||[]).find(z=>z&&z.id===e.tr)||{}).name||'Trainer','Trainerprofil'];
@@ -10463,7 +10502,7 @@ function _uqTxt(e){
   if(e.ty==='p')return [nm(),f[0]==='ziele'?'Ziele':f[0]==='abw'?'Abwesenheit':f[0]==='prb'?'Eindruck':'Profil'];
   if(e.ty==='S')return ['Neuer Termin',day.trim()];
   if(e.ty==='m')return [e.vr!=null?'Eigene Aufstellung':'Aufstellung',day.trim()];
-  if(e.ty==='q')return [(Q[f[0]]||'Termin')+' '+day.trim(),f[0]==='rep'?(R[f[1]]||'Eintrag'):f[0]==='tur'?({g:'Spiele',pl:'Platz',of:'Mannschaften'}[f[1]]||'Eintrag'):'Eintrag'];
+  if(e.ty==='q')return [(Q[f[0]]||'Termin')+' '+day.trim(),f[0]==='rep'?(R[f[1]]||'Eintrag'):f[0]==='tur'?({g:'Spiele',pl:'Platz',of:'Mannschaften',bl:'Blöcke'}[f[1]]||'Eintrag'):'Eintrag'];
   return [X[f[0]]||(/^location/.test(f[0])?'Orte':'Mannschaft'),'Einstellung'];
 }
 function _uqVal(e,v,mine){
@@ -17276,6 +17315,7 @@ function _pmSanitizeG(){
   delete G.newsSeen;
   // Squad of a match: whether he is in it, and where to meet — not the list
   const _meName=(()=>{try{const pp=G.db[myKey]&&G.db[myKey].players;return (pp&&myPi!=null&&pp[myPi])?pp[myPi].name:null;}catch(e){return null;}})();
+  const _phy=_phyRule(myTeam);
   const keepDb={};
   if(G.db[myKey])keepDb[myKey]=G.db[myKey];
   // The team's notice (new training times, a break): title and text only
@@ -17311,7 +17351,7 @@ function _pmSanitizeG(){
           mk:_isTur(s)?'tur':_isTest(s)?'test':undefined,tur:_turPl(s),
           // Availability only — the player needs to know the physio is there,
           // not who else signed up.
-          physio:(typeof sessPhysioOn==='function'&&sessPhysioOn(s))?true:undefined,
+          physio:(_phy&&sessPhysioOn(s))?true:undefined,
           // Spieler des Spiels: the winner(s) once the vote has closed — never the counts
           mvpWin:(()=>{try{const r=mvpResult(s);return (r&&r.winners.length)?r.winners.slice():undefined;}catch(e){return undefined;}})(),
           squad:(()=>{const q=_sqOf(s);return (q&&_meName)?{in:q.p.includes(_meName),meet:q.meet||'',where:q.where||'',t:q.t}:undefined;})(),
@@ -17663,13 +17703,13 @@ function _turPl(s){
   return o;
 }
 // The part of a session a player sees (as _pmSanitizeG)
-function _pvSess(s){
+function _pvSess(s,team){
   if(!s)return s;
   const o={date:s.date,time:s.time,type:s.type,label:s.label||'',homeAway:s.homeAway||'',
     focus:s.focus||'',focus2:s.focus2||'',location:s.location||''};
   if(typeof s.rsvpUntil==='number')o.rsvpUntil=s.rsvpUntil;
   if(typeof s.duration==='number')o.duration=s.duration;
-  if(sessPhysioOn(s))o.physio=true;
+  if(_phyRule(team)&&sessPhysioOn(s,team))o.physio=true;
   if(_isTest(s))o.mk='test';
   // A tournament: games and place, not who scored (1.2.192)
   if(_isTur(s)){o.mk='tur';const t=_turPl(s);if(t)o.tur=t;}
@@ -17708,7 +17748,7 @@ function _pvBuildSync(team,season){
   const news=(nw&&typeof nw==='object'&&typeof nw.t==='number'&&nw.title)?{t:nw.t,title:nw.title,body:nw.body||'',off:nw.off||undefined}:null;
   const loc={},la=(G.locationAddr&&typeof G.locationAddr==='object')?G.locationAddr:{};
   sessions.forEach(s=>{if(s&&s.location&&la[s.location])loc[s.location]=la[s.location];});
-  const shared={v:PV_V,team,season,club:_clubName(),cinfo:(G.club&&typeof G.club==='object')?{resp:G.club.resp||'',addr:G.club.addr||'',mail:G.club.mail||'',dsb:G.club.dsb||''}:null,sessions:sessions.map((x,si)=>{const o=_pvSess(x);const l=_sqListPl(x,players);if(o&&l)o.sql=l;
+  const shared={v:PV_V,team,season,club:_clubName(),cinfo:(G.club&&typeof G.club==='object')?{resp:G.club.resp||'',addr:G.club.addr||'',mail:G.club.mail||'',dsb:G.club.dsb||''}:null,sessions:sessions.map((x,si)=>{const o=_pvSess(x,team);const l=_sqListPl(x,players);if(o&&l)o.sql=l;
     if(o&&x.date&&sessTookPlace(x,season)&&_dbSortKey(x.date,season)>=CARD_RATED_FROM)o.rk=_cardTeamAsked(players,x,si);return o;}),news,trainers,loc,
     roster:{disp,nr,elig},names:[],rep:{},abs:pvAbsRule(teamRules(team)),ast:astOn(team),vids:_vdList(team),som:_somShared(team,players)};
   weeks.forEach(w=>{
@@ -17964,7 +18004,7 @@ function _pvAdopt(x,token){
     const q=P.squad&&P.squad[si];if(q)o.squad=q;
     // The job names the winner once the vote has closed
     const w=x.mvp[rpeMetaKey(o)];
-    if(!o.mvpWin&&Array.isArray(w)&&w.length)o.mvpWin=w.slice(0,2);
+    if(!o.mvpWin&&!_isTur(o)&&Array.isArray(w)&&w.length)o.mvpWin=w.slice(0,2);
     return o;
   });
   const db={[key]:{sessions,players}};
@@ -18335,6 +18375,13 @@ function _skAdd(k,days){
   return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
 }
 const _skDM=k=>String(k).slice(6,8)+'.'+String(k).slice(4,6)+'.';
+// The card of a player at match si that counts for the season. Yellow and yellow-red of a tournament stay
+// at the tournament (1.2.193: noted while it was still entered as a match); a red card is reported and
+// suspends him, wherever he got it.
+function _cardOf(p,si,s){
+  const c=p&&Array.isArray(p.cards)?p.cards[si]:null;
+  return c&&(c==='r'||!_isTur(s))?c:null;
+}
 function _sbMatches(D,season){
   return (D&&D.sessions||[]).map((s,i)=>({s,i,k:(s&&s.type==='match'&&s.date)?_dbSortKey(s.date,season):null}))
     .filter(x=>x.k!=null).sort((a,b)=>a.k-b.k);
@@ -18436,7 +18483,7 @@ function sbBanAt(p,ti,D,season){
   let yc=0,res=null;
   M.forEach((x,idx)=>{
     if(x.k>=tk)return;
-    const c=p.cards[x.i];if(!c)return;
+    const c=_cardOf(p,x.i,x.s);if(!c)return;
     const later=M.slice(idx+1).filter(y=>y.k>x.k),off=later.filter(y=>_mkOf(y.i,null,season)==='meisterschaft'),nth=off.findIndex(y=>y.i===ti);
     if(c==='r'){
       // Automatic: R.r days, but no more matches of the team than weeks
@@ -18473,12 +18520,12 @@ function sbBanText(b,D){
 // Yellow cards so far, and whether the next one means a suspension
 function sbYellow(p,D,season){
   const R=cardRules();let n=0;
-  if(p&&Array.isArray(p.cards))_sbMatches(D,season).forEach(x=>{if(p.cards[x.i]==='y')n++;});
+  if(p&&Array.isArray(p.cards))_sbMatches(D,season).forEach(x=>{if(_cardOf(p,x.i,x.s)==='y')n++;});
   return {n,warn:R.y>0&&n>0&&n%R.y===R.y-1};
 }
 function sbCardCounts(p,D,season){
   const o={y:0,gr:0,r:0};
-  if(p&&Array.isArray(p.cards))_sbMatches(D,season).forEach(x=>{const c=p.cards[x.i];if(c&&c in o)o[c]++;});
+  if(p&&Array.isArray(p.cards))_sbMatches(D,season).forEach(x=>{const c=_cardOf(p,x.i,x.s);if(c&&c in o)o[c]++;});
   return o;
 }
 // The next match a player is suspended for (or null), for the profile
@@ -18566,7 +18613,7 @@ function _turEdit(fn,what,detail,quiet){
   if(!t.g.length)delete t.g;
   ['pl','of'].forEach(f=>{if(!(+t[f]>0))delete t[f];});
   t.t=Date.now();t.by=(CU&&CU.name)||'';
-  if(t.g||t.pl||t.of)s.tur=t;else delete s.tur;
+  if(t.g||t.pl||t.of||t.bl)s.tur=t;else delete s.tur;
   saveG();
   if(what)logAudit(what,s.date+(s.label?' '+s.label:''),typeof detail==='function'?detail(t):(detail||''));
   if(!quiet)sbRender();
@@ -18615,16 +18662,118 @@ function turAdd(){
   const l=document.querySelectorAll('#sb-body .tur-g'),b=document.querySelector('#sb-body .tur-add');
   if(l.length)try{(b||l[l.length-1]).scrollIntoView({block:'nearest'});l[l.length-1].querySelector('.sb-step button:last-child').focus({preventScroll:true});}catch(e){}
 }
+// Everybody who was in the team that day, by position and number …
+function _turAll(D,s,season){
+  const o=x=>{const i=POS.indexOf(x);return i<0?99:i;};
+  return (D.players||[]).map((p,pi)=>({p,pi})).filter(x=>x.p&&x.p.name&&(typeof _sessAfterJoin!=='function'||_sessAfterJoin(x.p,s,season)))
+    .sort((a,b)=>(o(a.p.pos)-o(b.p.pos))||((+a.p.nr||999)-(+b.p.nr||999)));
+}
+// … and of them whoever is there: entered in the hall, before that the squad; without a squad who said yes (open: or nothing yet)
+function _turIn(x,s,si,open){
+  const z=(Array.isArray(x.p.s)&&si<x.p.s.length)?x.p.s[si]:3,q=_sqOf(s);
+  return z===1||(z!==0&&z!==2&&z!==5&&(q?q.p.includes(x.p.name):z===4||(!!open&&z===3)));
+}
+// ══ Blöcke (1.2.193, Artem 31.12.) ══
+// In the hall four or five change at once. For the tournament of 21.12. the line-up on the big pitch was used for it;
+// a tournament has no line-up. Who plays together is noted on the tournament, for the trainers only:
+//   s.tur.bl = {n: how many blocks, tw: [names], b1: [names], b2: …}
+// A player can be in several blocks. Whoever has said no since then is struck through, so that the gap is seen.
+const BL_K=['b1','b2','b3','b4'];
+function _blOf(s){
+  const b=_isTur(s)&&s.tur&&typeof s.tur==='object'?s.tur.bl:null;
+  return b&&typeof b==='object'&&BL_K.concat('tw').some(k=>Array.isArray(b[k])&&b[k].length)?b:null;
+}
+// The rows as they are shown: {rows: [{k, t: on the tile, l: spoken, L: [{x: player, off}]}], n, who, free, tw, b}
+function _blData(D,s,si,season){
+  const raw=s.tur&&typeof s.tur==='object'&&s.tur.bl&&typeof s.tur.bl==='object'?s.tur.bl:null,all=_turAll(D,s,season),who=all.filter(x=>_turIn(x,s,si,true));
+  const l=k=>raw&&Array.isArray(raw[k])?raw[k].slice():[],b=BL_K.map(l);
+  const tw=raw?l('tw'):who.filter(x=>x.p.pos==='TW').map(x=>x.p.name);   // until somebody has chosen: the goalkeepers
+  let n=Math.max(2,Math.min(BL_K.length,raw&&+raw.n||2));b.forEach((L,i)=>{if(L.length&&i>=n)n=i+1;});
+  const row=(k,t,sp,L)=>({k,t,l:sp,L:all.filter(x=>L.includes(x.p.name)).map(x=>({x,off:!who.includes(x)}))});
+  const used=new Set(tw.concat(...b));
+  return {rows:[row('tw','Tor','Tor',tw)].concat(b.slice(0,n).map((L,i)=>row(BL_K[i],String(i+1),'Block '+(i+1),L))),n,all,who,free:who.filter(x=>!used.has(x.p.name)),used,tw,b};
+}
+const _blNm=p=>escapeHtml((getDisplayName?getDisplayName(p):p.name)||'');
+function _blRows(d){
+  return d.rows.filter(r=>r.L.length||r.k!=='tw').map(r=>`<div class="bl-l bl-${r.k}"><i>${r.t}</i><span>${r.L.map(y=>y.off?`<s title="nicht dabei">${_blNm(y.x.p)}</s>`:_blNm(y.x.p)).join(', ')||'<u>noch leer</u>'}</span>${r.k!=='tw'&&r.L.length?`<em>${r.L.filter(y=>!y.off).length}</em>`:''}</div>`).join('')
+    +(d.free.length&&d.b.some(L=>L.length)?`<div class="bl-f">In keinem Block: ${d.free.map(x=>_blNm(x.p)).join(', ')}</div>`:'');
+}
+let _sbTab='g',_blCh=false;
+function turBlOpen(si){sbOpen(si,'b');}
+function sbTab(k){
+  if(_sbTab===k||_sbSi==null)return;
+  _blLog();_sbTab=k;_turNew=false;_turK=0;sbRender();
+  const b=document.getElementById('sb-body');if(b)b.scrollTop=0;
+}
+function _sbTabs(tur){
+  const t=document.getElementById('sb-tabs');if(!t)return;
+  t.hidden=!tur;if(!tur)return;
+  t.querySelectorAll('button').forEach(b=>{const on=b.dataset.t===_sbTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+}
+// One entry in the journal for the whole change, not one per tap
+function _blLog(){
+  if(!_blCh)return;_blCh=false;
+  const D=cd(),s=D&&D.sessions&&D.sessions[_sbSi];if(!_isTur(s))return;
+  const b=(s.tur&&s.tur.bl)||{};
+  logAudit('Turnier: Blöcke',s.date+(s.label?' '+s.label:''),BL_K.filter(k=>Array.isArray(b[k])&&b[k].length).map(k=>k.slice(1)+': '+b[k].length).join(', ')||'leer');
+}
+function _blEdit(fn){
+  const D=cd(),s=D&&D.sessions&&D.sessions[_sbSi];if(!_isTur(s))return;
+  const d=_blData(D,s,_sbSi,UI.currentSeason),there=new Set((D.players||[]).filter(Boolean).map(p=>p.name));
+  _turEdit(t=>{
+    const b={n:d.n,tw:d.tw};BL_K.forEach((k,i)=>{b[k]=d.b[i];});
+    if(fn(b)===false)return false;
+    BL_K.concat('tw').forEach(k=>{b[k]=b[k].filter(n=>there.has(n));if(!b[k].length)delete b[k];});   // a deleted player goes
+    t.bl=b;_blCh=true;
+  });
+}
+function blTap(pi,k){
+  const p=cd().players[pi];if(!p||!p.name)return;
+  _blEdit(b=>{const i=b[k].indexOf(p.name);if(i<0)b[k].push(p.name);else b[k].splice(i,1);});
+}
+function blMore(v){
+  _blEdit(b=>{
+    const last=BL_K[b.n-1];
+    if(v<0){if(b.n<=2||(b[last].length&&!confirm('Block '+b.n+' entfernen?\n\nDie Spieler bleiben in den anderen Blöcken.')))return false;b[last]=[];}
+    else if(b.n>=BL_K.length)return false;
+    b.n+=v;
+  });
+}
+function _blRender(body){
+  const D=cd(),si=_sbSi,s=D.sessions[si],d=_blData(D,s,si,UI.currentSeason),a=document.activeElement,foc=a&&a.id&&body.contains(a)?a.id:'';
+  // Without a goalkeeper in the squad anybody can go in goal; otherwise the button stands with the goalkeepers only
+  const noTw=!d.who.some(x=>x.p.pos==='TW'),gk=x=>noTw||x.p.pos==='TW'||x.p.pos2==='TW'||d.tw.includes(x.p.name);
+  const btn=(x,k,t,L,sp)=>{const on=L.includes(x.p.name);return `<button type="button" class="bl-t bl-${k}${on?' on':''}" id="bl-${x.pi}-${k}" aria-pressed="${on}" aria-label="${_blNm(x.p)}: ${sp}" onclick="blTap(${x.pi},'${k}')">${t}</button>`;};
+  const line=x=>{const off=!d.who.includes(x),z=(Array.isArray(x.p.s)&&si<x.p.s.length)?x.p.s[si]:3;
+    return `<div class="bl-r${off?' off':''}"><span><b>${_blNm(x.p)}</b><small>${off?(z===0||z===2?'nicht dabei':'nicht im Kader'):escapeHtml([x.p.nr?'#'+x.p.nr:'',x.p.pos||''].filter(Boolean).join(' '))}</small></span>
+      <span class="bl-ts" role="group" aria-label="${_blNm(x.p)}">${gk(x)?btn(x,'tw','Tor',d.tw,'Tor'):''}${d.b.slice(0,d.n).map((L,i)=>btn(x,BL_K[i],i+1,L,'Block '+(i+1))).join('')}</span></div>`;};
+  const L=d.who.concat(d.all.filter(x=>!d.who.includes(x)&&d.used.has(x.p.name)));   // who is out, but still in a block: at the end
+  const any=d.b.some(x=>x.length),cnt=d.rows.filter(r=>r.k!=='tw').map(r=>`<i class="bl-${r.k}" aria-label="${r.l}: ${r.L.length} Spieler"><b>${r.t}</b>${r.L.filter(y=>!y.off).length}</i>`).join('');
+  body.innerHTML=!L.length?'<div class="sb-sec"><div class="sb-hint">Noch niemand dabei. Sobald Spieler zugesagt haben oder der Kader steht, teilst du sie hier ein.</div></div>'
+    :`<section class="sb-sec bl-s" aria-label="Blöcke">${any?_blRows(d):'<div class="sb-hint">Wer zusammen auf dem Feld steht – für schnelle Wechsel. Tippe bei jedem Spieler auf seinen Block; wer in zwei Blöcken spielt, bekommt beide. Nur ihr Trainer seht das.</div>'}</section>
+    <section class="sb-sec bl-e"><div class="bl-h"><span>${sessTookPlace(s)?'Dabei':_sqOf(s)?'Kader':'Verfügbar'} · ${d.who.length}</span><span class="bl-c">${cnt}</span></div>${L.map(line).join('')}
+      <div class="bl-m">${d.n<BL_K.length?`<button type="button" class="sb-add" id="bl-add" onclick="blMore(1)">+ Block ${d.n+1}</button>`:''}${d.n>2?`<button type="button" class="sb-more" id="bl-less" onclick="blMore(-1)">Block ${d.n} entfernen</button>`:''}</div></section>`;
+  const f=foc&&document.getElementById(foc);if(f)f.focus({preventScroll:true});
+}
+// The card in the window of the tournament, under the squad – until it is over
+function _blPanelHtml(si){
+  const D=cd(),s=D&&D.sessions&&D.sessions[si];
+  if(!_isTur(s)||!s.date||!canEdit()||_hxOver(s)||dispToSortKey(s.date)<todaySK())return '';
+  const b=_blOf(s);
+  return b?`<div class="sqd-card bl-card"><div class="sqd-h"><b>Blöcke</b><span>nur für euch Trainer</span></div>${_blRows(_blData(D,s,si,UI.currentSeason))}
+    <div class="sqd-acts"><button type="button" class="sqd-go alt" onclick="turBlOpen(${si})">Ändern</button></div></div>`
+    :`<div class="sqd-card bl-card"><div class="sqd-h"><b>Blöcke</b></div>
+    <p class="sqd-txt">Wer zusammen auf dem Feld steht – für schnelle Wechsel. Nur ihr Trainer seht das.</p>
+    <button type="button" class="sqd-go alt" onclick="turBlOpen(${si})">Blöcke einteilen</button></div>`;
+}
 function _turRender(body){
+  if(_sbTab==='b'){_blRender(body);return;}
   const D=cd(),si=_sbSi,s=D.sessions[si],season=UI.currentSeason,e=escapeHtml,t=(s.tur&&typeof s.tur==='object')?s.tur:{};
   const nm=p=>(getDisplayName?getDisplayName(p):p.name)||'',G0=_turG(t),q=_turSum(s);
   const k0=_turK;if(_turK){_turNew=false;_turK=0;}   // what was new is in the list now
   const L=G0.concat(_turNew||!G0.length?[{k:0,o:''}]:[]);
   // Who can have scored: whoever was there; before the roll call the squad, without one who said yes
-  const pIdx=x=>{const i=POS.indexOf(x);return i<0?99:i;},sq=_sqOf(s),v=x=>(Array.isArray(x.p.s)&&si<x.p.s.length)?x.p.s[si]:3;
-  const all=(D.players||[]).map((p,pi)=>({p,pi})).filter(x=>x.p&&x.p.name&&(typeof _sessAfterJoin!=='function'||_sessAfterJoin(x.p,s,season)))
-    .sort((a,b)=>(pIdx(a.p.pos)-pIdx(b.p.pos))||((+a.p.nr||999)-(+b.p.nr||999)));
-  const there=all.filter(x=>{const z=v(x);return z===1||(z!==0&&z!==2&&z!==5&&(sq?sq.p.includes(x.p.name):z===4));}),rest=all.filter(x=>!there.includes(x));
+  const all=_turAll(D,s,season),there=all.filter(x=>_turIn(x,s,si)),rest=all.filter(x=>!there.includes(x));
   const opt=x=>`<option value="${x.pi}">${e((x.p.nr?x.p.nr+' ':'')+nm(x.p))}</option>`;
   const opts='<option value="">+ Torschütze</option>'+there.map(opt).join('')+(rest.length?(there.length?'<optgroup label="Weitere Spieler">':'')+rest.map(opt).join('')+(there.length?'</optgroup>':''):'');
   const step=(x,f,l,no)=>`<div class="tur-s"><small>${l}</small><div class="sb-step sb-step-s"><button type="button" onclick="turScore(${x.k},'${f}',-1)" aria-label="Spiel ${no}, ${l}: ein Tor weniger">\u2212</button><b>${typeof x[f]==='number'?x[f]:'\u2013'}</b><button type="button" onclick="turScore(${x.k},'${f}',1)" aria-label="Spiel ${no}, ${l}: ein Tor mehr">+</button></div></div>`;
@@ -19079,23 +19228,25 @@ function oppGoNext(){
 }
 // ── the report itself (full screen, like "Anwesenheit erfassen") ──
 let _sbSi=null,_sbOpenPl=null,_sbMore=false,_sbSubDraft=null;
-function sbOpen(si){
+function sbOpen(si,tab){
   if(!canEdit())return;
   const D=cd(),s=D&&D.sessions&&D.sessions[si];
   if(!s||s.type!=='match')return;
   if(typeof _navArm==='function')_navArm();
   _sbSi=si;_sbOpenPl=null;_sbMore=false;_sbSubDraft=null;_turNew=false;_turK=0;
   const ov=document.getElementById('sbOverlay'),tur=_isTur(s);if(!ov)return;
-  document.getElementById('sb-kind').textContent=tur?'Ergebnisse':'Spielbericht';
+  _sbTab=tur&&tab==='b'?'b':'g';_blCh=false;
+  document.getElementById('sb-kind').textContent=tur?'Turnier':'Spielbericht';
   document.getElementById('sb-date').textContent=s.date+(s.label?' · '+s.label:'');
-  document.getElementById('sb-sub').textContent=[s.time||'',tur?'Turnier':_isTest(s)?'Testspiel':s.homeAway==='home'?'Heimspiel':'Auswärtsspiel'].filter(Boolean).join(' · ');
+  document.getElementById('sb-sub').textContent=[s.time||'',tur?s.location||'':_isTest(s)?'Testspiel':s.homeAway==='home'?'Heimspiel':'Auswärtsspiel'].filter(Boolean).join(' · ');
   ov.classList.add('open');
   if(typeof setPresenceContext==='function')setPresenceContext('\u{1F4DD} '+(tur?'Turnier ':'Spielbericht ')+s.date);
   sbRender();
-  setTimeout(()=>{const x=ov.querySelector('.sb-score button,.sb-step button');if(x)try{x.focus({preventScroll:true});}catch(e){}},60);
+  setTimeout(()=>{const x=ov.querySelector(_sbTab==='b'?'#sb-tabs .on':'.sb-score button,.sb-step button');if(x)try{x.focus({preventScroll:true});}catch(e){}},60);
 }
 function sbClose(){
   const ov=document.getElementById('sbOverlay');if(ov)ov.classList.remove('open');
+  _blLog();
   const si=_sbSi;_sbSi=null;
   if(typeof _hxPresence==='function')_hxPresence(true);
   if(typeof render==='function')render();
@@ -19255,7 +19406,7 @@ function sbTogglePl(pi){_sbOpenPl=_sbOpenPl===pi?null:pi;sbRender();}
 function sbToggleMore(){_sbMore=!_sbMore;sbRender();}
 function sbRender(){
   const body=document.getElementById('sb-body');if(!body||_sbSi==null)return;
-  if(_isTur(cd().sessions[_sbSi])){_turRender(body);return;}
+  {const tur=_isTur(cd().sessions[_sbSi]);_sbTabs(tur);if(tur){_turRender(body);return;}}
   const D=cd(),si=_sbSi,s=D.sessions[si],season=UI.currentSeason,e=escapeHtml,r=_sbRep(s)||{};
   const club=(G&&G.clubName)||'Wir',opp=s.label||'Gegner',home=s.homeAway!=='away';
   const nm=p=>(getDisplayName?getDisplayName(p):p.name)||'';
@@ -19417,6 +19568,28 @@ function perfSet(on){
   cardRulesRender();
   try{if(typeof render==='function')render();}catch(e){}
 }
+// ── Physio: a team setting (1.2.193) ──
+// G.db[team+'__rules'].phy === true → a session can say "Physio dabei", and whoever comes is asked whether he
+// wants a place. Off by default (Artem 31.12.: the U19 has no physio any more): no trace of it at the trainers'
+// and nothing in the players' data. Marks and places already saved stay and come back when it is switched on.
+// The player's view does not know the rule: his copy says it at the session, and only where it is offered.
+function _phyRule(team){
+  const r=(G&&G.db&&G.db[(team||UI.currentTeam)+'__rules'])||{};
+  return r.phy===true;
+}
+function physioOn(team){return isPlayerMode()||_phyRule(team);}
+function physioSet(on){
+  if(!_teamSetGuard())return;
+  const t=UI.currentTeam;
+  snap();
+  if(!G.db[t+'__rules']||typeof G.db[t+'__rules']!=='object')G.db[t+'__rules']={};
+  if(on)G.db[t+'__rules'].phy=true;else delete G.db[t+'__rules'].phy;
+  saveG();
+  logAudit('Physio',t,on?'an':'aus');
+  if(typeof showSaveFlash==='function')showSaveFlash('\u2713 Gespeichert');
+  cardRulesRender();
+  try{if(typeof render==='function')render();}catch(e){}
+}
 // ── Einstellungen → Mannschaft: Karten und Sperren ──
 function cardRulesRender(){
   const box=document.getElementById('cardBox');if(!box)return;
@@ -19438,7 +19611,9 @@ function cardRulesRender(){
     <div class="setting-row"><div><div class="setting-label"><label for="disc-on">Trainingsregel</label></div><div class="setting-sub">${discOn(t)?'Wer in der Spielwoche beim Training 1× unentschuldigt oder 2× entschuldigt gefehlt hat, steht in der Aufstellung unter „Zu klären“ und wird zuletzt vorgeschlagen. Die Spieler sehen es nicht.':'Aus: Wer in der Spielwoche beim Training gefehlt hat, wird in der Aufstellung nicht markiert und ganz normal vorgeschlagen.'}</div></div>
       <div class="setting-control"><label class="setting-switch"><input type="checkbox" id="disc-on" ${discOn(t)?'checked':''} onchange="discSet(this.checked)"><span class="setting-slider"></span></label></div></div>
     <div class="setting-row"><div><div class="setting-label"><label for="perf-on">Einsatz bewerten</label></div><div class="setting-sub">${perfOn(t)?'\u25b2 stark / \u25bc schwach in \u201eAnwesenheit erfassen\u201c, im Profil, in der Statistik und im Trainingsplaner. Die Spieler sehen es nie.':'Aus: kein Einsatz in \u201eAnwesenheit erfassen\u201c, im Profil, in der Statistik und im Trainingsplaner. Schon eingetragene Bewertungen bleiben gespeichert und sind beim Einschalten wieder da.'}</div></div>
-      <div class="setting-control"><label class="setting-switch"><input type="checkbox" id="perf-on" ${perfOn(t)?'checked':''} onchange="perfSet(this.checked)"><span class="setting-slider"></span></label></div></div>`;
+      <div class="setting-control"><label class="setting-switch"><input type="checkbox" id="perf-on" ${perfOn(t)?'checked':''} onchange="perfSet(this.checked)"><span class="setting-slider"></span></label></div></div>
+    <div class="setting-row"><div><div class="setting-label"><label for="phy-on">Physio</label></div><div class="setting-sub">${_phyRule(t)?'An einem Termin „Physio dabei“ anhaken: Wer kommt, wird gefragt, ob er einen Platz möchte. Wer sich anmeldet, sehen nur die Trainer.':'Aus: vom Physio ist nirgends etwas zu sehen, auch nicht bei den Spielern. Frühere Anmeldungen bleiben gespeichert.'}</div></div>
+      <div class="setting-control"><label class="setting-switch"><input type="checkbox" id="phy-on" ${_phyRule(t)?'checked':''} onchange="physioSet(this.checked)"><span class="setting-slider"></span></label></div></div>`;
 }
 function cardRuleSet(k,val){
   if(!_teamSetGuard())return;
@@ -20787,11 +20962,11 @@ function rpeCloseLabel(s,si){
 // plan was off, and if it splits 3/9 the intensity was unevenly distributed.
 // s.physio = number of slots (0/undefined = no physio that day)
 // p.physio[si] = true when this player booked one
-function sessPhysioOn(s){
+function sessPhysioOn(s,team){
   // Kept tolerant of the old numeric field: any positive number means the
   // physio was marked available for that session.
   const v=s&&s.physio;
-  return v===true||(typeof v==='number'&&v>0);
+  return (v===true||(typeof v==='number'&&v>0))&&physioOn(team);
 }
 function sessPhysioBooked(si){
   const D=cd();
@@ -20804,7 +20979,7 @@ function sessPhysioBooked(si){
 }
 
 function sessSetPhysio(si,on){
-  if(!canEdit())return;
+  if(!canEdit()||!physioOn())return;
   const D=cd();const s=D&&D.sessions&&D.sessions[si];
   if(!s)return;
   const v=!!on;
@@ -21017,7 +21192,7 @@ function renderRpeOverview(){
   const {block,season,players}=data;
   const rows=[];
   (block.sessions||[]).forEach((s,si)=>{
-    if(!s||!sessTookPlace(s,season))return;
+    if(!s||_isTur(s)||!sessTookPlace(s,season))return;   // nobody is asked about a tournament
     const vals=[];
     players.forEach((p,pi)=>{
       const r=(p&&Array.isArray(p.rpe))?p.rpe[si]:null;
@@ -21638,6 +21813,7 @@ function _mvpOffPitch(s){
   }catch(e){return null;}
 }
 function mvpResult(s){
+  if(_isTur(s))return null;   // votes from the time it was still a match (1.2.193)
   const w=_mvpSpan(s);if(!w||Date.now()<=w.end)return null;
   const c=(s.mvp&&s.mvp.c&&typeof s.mvp.c==='object')?s.mvp.c:{};
   const off=_mvpOffPitch(s);
@@ -21750,6 +21926,7 @@ const CARD_RATED_FROM=20261017; // ratings count from the day the app asked ever
 // that is not one player's failing. A rating he gave still counts.
 const CARD_TEAM_ASKED=1/3;
 function _cardTeamAsked(players,s,si){
+  if(_isTur(s))return false;
   let a=0,r=0;
   (players||[]).forEach(p=>{
     if(!p)return;
@@ -21792,7 +21969,7 @@ function cardData(p,D,season){
     // rate today does not count against him yet. A number he gave counts
     // straight away, before the trainer has taken the roll — unless the
     // trainer has him down as absent or excused.
-    if(held&&v!==0&&v!==2&&_dbSortKey(s.date,season)>=CARD_RATED_FROM){
+    if(held&&!_isTur(s)&&v!==0&&v!==2&&_dbSortKey(s.date,season)>=CARD_RATED_FROM){
       if(_rpeNotAsked(s,p,si))return;                       // never on the pitch: not asked (1.2.169)
       const num=Array.isArray(p.rpe)&&typeof p.rpe[si]==='number';
       if(v===1){
@@ -25473,7 +25650,7 @@ function dbRenderWeekReportSection(data){
     const lNow=iNow.l,lPrev=iPrev.l;
     if(LOAD_HINTS_ON&&lPrev>0&&held.length>=LOAD_MIN_EV&&prevHeld.length>=LOAD_MIN_EV&&!iNow.miss&&!iPrev.miss&&!iNow.estM&&!iPrev.estM&&lNow>lPrev*(1+LOAD_SPIKE_PCT/100))
       flags.push({pi,p,cls:'warn',ic:'📈',t:'Belastung +'+Math.round((lNow/lPrev-1)*100)+'% zur Vorwoche'});
-    const phy=own.filter(x=>Array.isArray(p.physio)&&p.physio[x.si]===true);
+    const phy=own.filter(x=>sessPhysioOn(x.s)&&Array.isArray(p.physio)&&p.physio[x.si]===true);
     if(phy.length)flags.push({pi,p,cls:'info',ic:'🧑‍⚕️',t:'Physio: '+phy.map(x=>x.s.date).join(', ')});
   });
   html+='<div class="wr2-sec wr2s-flags"><div class="db-h">Auffällig diese Woche</div>';
@@ -25539,7 +25716,7 @@ function dbRenderWeekReportSection(data){
   });
   // ── 5. Load ──
   const loads=players.map((p,pi)=>({p,pi})).filter(x=>x.p).map(x=>{
-    const present=held.filter(h=>_sessCounts(x.p,h.s,season)&&stat(x.p,h.si)===1);
+    const present=held.filter(h=>!_isTur(h.s)&&_sessCounts(x.p,h.s,season)&&stat(x.p,h.si)===1);
     const rated=present.filter(h=>Array.isArray(x.p.rpe)&&typeof x.p.rpe[h.si]==='number').length;
     const iN=loadInfo(x.p,held),iP=loadInfo(x.p,prevHeld);
     return Object.assign(x,{now:iN.l,pr:iP.l,est:iN.est,gap:iN.miss||iP.miss||iN.estM||iP.estM||held.length<LOAD_MIN_EV||prevHeld.length<LOAD_MIN_EV,present:present.length,rated});
@@ -27655,7 +27832,7 @@ function _plRename(old,bd,neu){
       if(!s)return;
       if(s.squad){arr(s.squad.p);arr(s.squad.out);}
       arr(s.subIn);arr(s.mvpWin);if(s.mvp)key(s.mvp.c);
-      _turG(s.tur).forEach(x=>arr(x.sc));
+      _turG(s.tur).forEach(x=>arr(x.sc));if(s.tur&&s.tur.bl)Object.values(s.tur.bl).forEach(arr);
       const r=s.rep;if(!r)return;
       arr(r.st);key(r.off);key(r.why);key(r.ban);
       (Array.isArray(r.sub)?r.sub:[]).forEach(x=>{if(x&&x.i===old)x.i=neu;if(x&&x.o===old)x.o=neu;});
@@ -29078,6 +29255,7 @@ function openSessStats(si){
             <option value="test"${_mkOf(si)==='test'?' selected':''}>Testspiel</option>
             <option value="tur"${tur?' selected':''}>Turnier</option>
           </select></div>
+        ${tur&&_mlParts((G.matchLineups||{})[_mlKey(UI.currentTeam,UI.currentSeason,si)]).some(_lvFull)?'<p class="tp-note">Die Aufstellung von vorher bleibt gespeichert, zählt beim Turnier aber nirgends. Stellst du die Art zurück, ist sie wieder da.</p>':''}
         ${tur?'':_evtFormRow(si)}`:`
         <div class="tp-row"><span class="tp-l" title="Prim\u00e4rer Schwerpunkt">Schwerpunkt 1</span>
           <select id="ss-e-foc" class="tp-in" onchange="updSessFoc(${si},this.value)">
@@ -29088,8 +29266,8 @@ function openSessStats(si){
             <option value="">\u2013 Kein \u2013</option>${_fo(s.focus2)}
           </select></div>
         ${_wtFormRow(si)}`}
-        <div class="tp-row"><span class="tp-l">Physio dabei</span>
-          <label class="ss-e-check"><input type="checkbox" id="ss-e-physio" ${sessPhysioOn(s)?'checked':''} onchange="sessSetPhysio(${si},this.checked)"><span>${tur?'am Turniertag':isMat?'am Spieltag':'am Trainingstag'} verf\u00fcgbar</span></label></div>
+        ${physioOn()?`<div class="tp-row"><span class="tp-l">Physio dabei</span>
+          <label class="ss-e-check"><input type="checkbox" id="ss-e-physio" ${sessPhysioOn(s)?'checked':''} onchange="sessSetPhysio(${si},this.checked)"><span>${tur?'am Turniertag':isMat?'am Spieltag':'am Trainingstag'} verf\u00fcgbar</span></label></div>`:''}
         <div class="tp-row"><span class="tp-l">${tur?'Link zum Turnier':isMat?'Link zum Spiel':'Trainingsplan'}</span>
           <input type="url" id="ss-e-link" value="${escapeHtml(s.planLink||'')}" class="tp-in" placeholder="https://..." onchange="updSessLink(${si},this.value)"/></div>
       </div>
@@ -29162,7 +29340,7 @@ function _ssHxAttRender(si){
     frist=dl?(_amRsvpLocked(si)?'Antworten gesperrt seit '+_amFmtDeadline(dl):'Antwort bis '+_amFmtDeadline(dl)):'Keine Antwortfrist';
   }
   const sb=(k,l)=>`<button type="button" class="${sortBy===k?'on':''}" aria-pressed="${sortBy===k}" onclick="_ssxSetSort('${k}',${si})">${l}</button>`;
-  let h=(roll?'':_sqPanelHtml(si)+_mpPanelHtml(si))+`<div class="ssx-head"><h4>${roll?'Wer war da?':'Wer kommt?'}</h4>${frist?`<span class="ssx-frist">${e(frist)}</span>`:''}</div>
+  let h=(roll?_blPanelHtml(si):_sqPanelHtml(si)+_blPanelHtml(si)+_mpPanelHtml(si))+`<div class="ssx-head"><h4>${roll?'Wer war da?':'Wer kommt?'}</h4>${frist?`<span class="ssx-frist">${e(frist)}</span>`:''}</div>
     <div class="ssx-sum"><b>${roll?c.present:c.yes}</b><span>von ${c.total} ${roll?'anwesend':_ywFor(cd().sessions[si])}</span></div>${_hxSeg(parts,c.total)}
     <div class="ssx-sort" role="group" aria-label="Sortieren"><span>Sortieren</span>${sb('pos','Position')}${sb('name','Name')}${sb('nr','Nr.')}</div>`;
   const chip=({p,pi},noPos)=>{
@@ -31515,7 +31693,7 @@ function _hxNextBtns(D,s,si,season,c){
   const isM=s.type==='match',tur=_isTur(s),left=_hxLeft(c)>0,over=_hxOver(s);
   const b=(txt,on,pri,ic)=>`<button type="button" class="hx-btn${pri?' primary':''}" onclick="${on}">${ic?hxIcon(ic):''}<span>${txt}</span></button>`;
   const att=pri=>b('Anwesenheit<span class="hx-opt"> '+(left?'erfassen':'ändern')+'</span>',`rcOpen(${si})`,pri,left?'check':'');
-  if(!over)return att(left)+(tur?b('Ergebnisse',`sbOpen(${si})`,!left):'');   // between two games of a tournament
+  if(!over)return att(left)+(tur?b('Ergebnisse',`sbOpen(${si})`,!left)+(_blOf(s)?b('Blöcke',`turBlOpen(${si})`):''):'');   // between two games of a tournament
   const rep=isM&&!(tur?_turSum(s):sbResult(s));let ask=null;
   try{const g=_rpeSessGroups(D,s,si,season);if(g.open.length&&_rpeSessWindowOpen(s,si,season))ask={r:g.rated.length,n:g.rated.length+g.open.length,sent:!!(s.rpeGrp&&s.rpeGrp.t)};}catch(e){}
   const load=pri=>b(ask.sent?'Belastung '+ask.r+'/'+ask.n:pri?'Belastung abfragen':'Belastung<span class="hx-opt"> abfragen</span>',`rpeOpenFromHome(${si})`,pri),report=pri=>b(tur?'Ergebnisse':'Spielbericht',`sbOpen(${si})`,pri);
@@ -31618,7 +31796,7 @@ function hxRender(){
     const att=_hxAttHtml(c,roll,fi,'');
     let btns=roll?_hxNextBtns(D,s,fi,season,c):`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${fi})">Wer kommt?</button>`;
     if(!_hxOver(s)){
-      if(tur){if(!_sqStarted(s,season)&&canEdit())btns+=`<button type="button" class="hx-btn" onclick="squadOpen(${fi})"><span>Kader<span class="hx-opt"> ${_sqOf(s)?'ändern':'festlegen'}</span></span></button>`;}
+      if(tur){if(!_sqStarted(s,season)&&canEdit())btns+=`<button type="button" class="hx-btn" onclick="squadOpen(${fi})"><span>Kader<span class="hx-opt"> ${_sqOf(s)?'ändern':'festlegen'}</span></span></button>`+(_sqOf(s)?`<button type="button" class="hx-btn" onclick="turBlOpen(${fi})"><span>Blöcke</span></button>`:'');}
       else if(isM)btns+=`<button type="button" class="hx-btn" onclick="openLineupPlanner(${fi})" title="Aufstellung planen">Aufstellung<span class="hx-opt"> planen</span></button>`;
       else if(s.planLink)btns+=`<a class="hx-btn" href="${esc(s.planLink)}" target="_blank" rel="noopener">Trainingsplan</a>`;
       if(!isM&&typeof _tplHomeBtn==='function')btns+=_tplHomeBtn(fi);
@@ -31653,9 +31831,9 @@ function hxRender(){
       <span class="hx-meta"><span class="hx-mpre">${isM?'Nächstes '+_evW(s):'Danach'} · </span>${esc(w.charAt(0).toUpperCase()+w.slice(1))}${s.time?', '+esc(s.time):''}${isM&&_isTest(s)?' · Testspiel':isM&&s.homeAway?' · '+(s.homeAway==='home'?(tur?'Heim':'Heimspiel'):'auswärts'):''}</span>
       <h3 class="hx-h2 hx-match-t">${esc(isM?(s.label||_evW(s)):(s.focus||s.focus2||'Training'))}${_f2Html(s,esc)}</h3>
       ${_hxAttHtml(c,_isSessRollCallTime(si2),si2,isM?'dark':'')}
-      ${tur?`<div class="hx-lu${_sqOf(s)?' on':''}">${_sqOf(s)?'Kader steht':'Noch kein Kader'}</div>`:isM?(()=>{let has=false;try{const k=_mlKey(UI.currentTeam,season,si2);const lu=G.matchLineups&&G.matchLineups[k];has=!!(lu&&lu.slots&&Object.values(lu.slots).some(v=>v!=null&&v!==''));}catch(e){}
+      ${tur?`<div class="hx-lu${_sqOf(s)?' on':''}">${_sqOf(s)?(_blOf(s)?'Kader und Blöcke stehen':'Kader steht'):'Noch kein Kader'}</div>`:isM?(()=>{let has=false;try{const k=_mlKey(UI.currentTeam,season,si2);const lu=G.matchLineups&&G.matchLineups[k];has=!!(lu&&lu.slots&&Object.values(lu.slots).some(v=>v!=null&&v!==''));}catch(e){}
         return `<div class="hx-lu${has?' on':''}">${has?'Aufstellung steht':'Noch keine Aufstellung'}</div>`;})():''}
-      <div class="hx-btns">${isM?`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${si2})">Wer kommt?</button>${!tur?`<button type="button" class="hx-btn dark ghost" onclick="openLineupPlanner(${si2})" title="Aufstellung planen">Aufstellung</button>`:canEdit()&&!_sqStarted(s,season)?`<button type="button" class="hx-btn dark ghost" onclick="squadOpen(${si2})">Kader</button>`:''}`:`<button type="button" class="hx-btn" onclick="openSessFromMain(${si2})">Wer kommt?</button>${typeof _tplHomeBtn==='function'?_tplHomeBtn(si2):''}`}</div>
+      <div class="hx-btns">${isM?`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${si2})">Wer kommt?</button>${!tur?`<button type="button" class="hx-btn dark ghost" onclick="openLineupPlanner(${si2})" title="Aufstellung planen">Aufstellung</button>`:canEdit()&&!_sqStarted(s,season)?(_sqOf(s)?`<button type="button" class="hx-btn dark ghost" onclick="turBlOpen(${si2})">Blöcke</button>`:`<button type="button" class="hx-btn dark ghost" onclick="squadOpen(${si2})">Kader</button>`):''}`:`<button type="button" class="hx-btn" onclick="openSessFromMain(${si2})">Wer kommt?</button>${typeof _tplHomeBtn==='function'?_tplHomeBtn(si2):''}`}</div>
     </section>`;
   }
   try{
@@ -31743,7 +31921,7 @@ function hxRender(){
   }
   D.players.forEach((p,pi)=>{
     if(!p)return;
-    S.forEach((s,si)=>{if(s&&s.date&&inDays(s,0,7)&&Array.isArray(p.physio)&&p.physio[si]===true)flags.push({lv:4,due:_rpeStartMs(s),dot:'#1659B8',who:nm(p),what:'Physio '+_hxWhen(sk(s)),on:`openPlayerFromMain(${pi})`});});
+    S.forEach((s,si)=>{if(s&&s.date&&inDays(s,0,7)&&sessPhysioOn(s)&&Array.isArray(p.physio)&&p.physio[si]===true)flags.push({lv:4,due:_rpeStartMs(s),dot:'#1659B8',who:nm(p),what:'Physio '+_hxWhen(sk(s)),on:`openPlayerFromMain(${pi})`});});
   });
   // "To watch" (1.2.135, Artem 18.11.: 18 rows, 12 of them unexcused absences,
   // load jumps and playing time): one row; the players are in Statistik →
@@ -32622,7 +32800,7 @@ function kbRender(){
     // First the squad, then the lineup: the yellow button is the next step
     let acts='';
     if(m&&ed){
-      const lu=_isTur(s)?'':`<button type="button" class="kb-lu${sqOn&&!q?' alt':''}" onclick="kbLineup()">${q?'Aufstellung aus dem Kader':'Aufstellung aus Zusagen'}</button>`;
+      const lu=_isTur(s)?`<button type="button" class="kb-lu alt" onclick="turBlOpen(${si})">Blöcke</button>`:`<button type="button" class="kb-lu${sqOn&&!q?' alt':''}" onclick="kbLineup()">${q?'Aufstellung aus dem Kader':'Aufstellung aus Zusagen'}</button>`;
       const sq=sqOn?`<button type="button" class="kb-lu${q?' alt':''}" onclick="squadOpen(${si})">${q?'Kader ändern':'Kader festlegen'}</button>`:'';
       if(lu||sq)acts=`<div class="kb-acts">${sqOn&&!q?sq+lu:lu+sq}</div>`;
     }
@@ -33461,7 +33639,7 @@ function _statsPlayerTable(D,opts){
     const stOf=mIdx.filter(i=>luAt[i]&&(luAt[i].has(_pi)||(p.s&&p.s[i]===1))).length;
     const subN=mIdx.filter(i=>luAt[i]&&!luAt[i].has(_pi)&&Array.isArray(ss[i].subIn)&&ss[i].subIn.includes(p.name)).length;
     const minT=mIdx.reduce((t,i)=>{const m=sbMinutes(ss[i]);return t+(m?(m[p.name]||0):0);},0);
-    const cc={y:0,gr:0,r:0};mIdx.forEach(i=>{const c=Array.isArray(p.cards)?p.cards[i]:null;if(c&&c in cc)cc[c]++;});
+    const cc={y:0,gr:0,r:0};mIdx.forEach(i=>{const c=_cardOf(p,i,ss[i]);if(c&&c in cc)cc[c]++;});
     return{minT,cy:cc.y,cgr:cc.gr,cr:cc.r,cSort:cc.r*100+cc.gr*10+cc.y,pi:D.players.indexOf(p),nr:p.nr,name:p.name,shortname:p.shortname,pos:p.pos,pos2:p.pos2||'',tA,tPl,tPct,mA,mPl,mPct,pct:tPct,perfAvg,perfAvgSort:perfAvg!=null?perfAvg:99,perfCount:perfVals.length,
       goals,assists,gSort:goals*1000+assists,mvp,stIn,stOf,stSort:stIn*1000+stOf,subN};
   });
@@ -38029,7 +38207,7 @@ function _isTest(s){
 // against somebody: no line-up, no question about the load (games spread over the day: the number would be
 // wrong, 22.12.), no Spieler des Spiels, nothing for balance, goals, minutes and suspensions.
 //   s.tur = {g: [{k: created, o: opponent, f: ours, a: theirs, sc: [names]}], pl: place, of: teams, t, by}
-// The players see the games and the place, never who scored (as with a match).
+// The players see the games and the place, never who scored (as with a match), and nothing of the blocks (s.tur.bl).
 function _isTur(s){return !!(s&&s.type==='match'&&s.mk==='tur');}
 // "Hallencup Dortmund" says it itself, "TuS Musterstadt" becomes "Turnier TuS Musterstadt"
 function _turNm(s){const l=String((s&&s.label)||'').trim();return !l?'Turnier':/turnier|cup|pokal|masters|trophy|meisterschaft/i.test(l)?l:'Turnier '+l;}
@@ -44349,7 +44527,7 @@ function _demoData(){
   {const tn=sessions.map((s,si)=>si).filter(si=>sessions[si].type==='training'&&start[si]>nowMs),nt=tn.length>1?tn[1]:(tn.length?tn[0]:-1);
    if(nt>=0){sessions[nt].physio=3;[2,9].forEach(pi=>{const p=players[pi];if(!Array.isArray(p.physio))p.physio=[];p.physio[nt]=true;});}}
   const db={[key]:{sessions,players},
-    [team+'__rules']:{autoYes:{t:true,m:true},abs:{m:'frist',h:4},meet:{h:60,a:75,aw:'Parkplatz am Sportplatz'},wt:['Breite','Tiefe']},
+    [team+'__rules']:{autoYes:{t:true,m:true},abs:{m:'frist',h:4},phy:true,meet:{h:60,a:75,aw:'Parkplatz am Sportplatz'},wt:['Breite','Tiefe']},
     [team+'__focuses']:foc.slice(),[team+'__gegner']:{o:oppN}};
   {const m0=new Date(from);m0.setDate(m0.getDate()-((m0.getDay()+6)%7));db[key].wk={['w'+skOf(m0)]:'Breite'};}
   // Spieler des Monats: last month
@@ -45008,6 +45186,10 @@ _pubCleanupSchedule();
         <div class="sb-hsub" id="sb-sub"></div>
       </div>
       <button class="rc-x" onclick="sbClose()" title="Schließen" aria-label="Schließen">✕</button>
+    </div>
+    <div class="rc-tabs" id="sb-tabs" role="tablist" hidden>
+      <button type="button" role="tab" data-t="g" onclick="sbTab('g')">Ergebnisse</button>
+      <button type="button" role="tab" data-t="b" onclick="sbTab('b')">Blöcke</button>
     </div>
   </div>
   <div class="rc-list sb-body" id="sb-body"></div>

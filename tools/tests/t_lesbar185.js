@@ -39,6 +39,9 @@ const TR=[
  ['abwesend',"abwNew(3);abnLen(14);"],['abwesend-aendern',"abwNew(3);abnSave();const k=Object.keys(cd().players[3].abw||{})[0];abwNew(3,{key:k});"],['abwesend-termin',"abwNew(3);abnLen(21);abnSave();openSessStats(next('training'));document.querySelector('.ssx-abw')?.scrollIntoView({block:'center'});"],
  ['kadertiefe',"kaderGo('saison');depthOpen();"],['kadertiefe-ende',"kaderGo('saison');depthOpen();document.querySelector('#moDepth .mob').scrollTop=9999;"],['kadertiefe-sommer',"kaderGo('saison');cd().players.forEach((q,i)=>{if(i%3===0)q.birthdate='2008-03-0'+(1+i%9);});depthOpen();depthNext(true);"],
  ['suche-spieler',"openSearch();document.getElementById('search-input').value='iv';renderSearchResults();"],['neues-spiel',"openM('moMatch');setMK('test');"],['bericht-wechsel',"sbOpen(last('match'));sbSubStart();"],
+ // 1.2.192/193: a tournament with squad, blocks and results (from here on the next match is one)
+ ['turnier',"openSessStats(__tur());"],['turnier-bearb',"openSessStats(__tur());toggleSessEdit();document.getElementById('ss-e-mk').scrollIntoView({block:'center'});"],['turnier-bloecke',"turBlOpen(__tur());"],['turnier-bloecke-ende',"turBlOpen(__tur());document.getElementById('sb-body').scrollTop=9999;"],['turnier-bloecke-leer',"const s=cd().sessions[__tur()],x=s.tur;s.tur={};turBlOpen(__tur());s.tur=x;"],
+ ['turnier-ergebnisse',"sbOpen(__tur());"],['turnier-uebersicht',"__tur();render();hxRender();"],['turnier-tafel',"openSpieltagKader(__tur());"],['turnier-kader',"squadOpen(__tur());"],['turnier-neu',"openM('moMatch');setMK('tur');"],
  ['set-bild',"openSettings('verein');document.querySelectorAll('#setLogoDel,#setHeroDel,#add-photo-del').forEach(b=>b.style.display='');"],
 ];
 const scan=lim=>{
@@ -76,7 +79,11 @@ const reset=()=>{const d=document.getElementById('_slpDraftDialog');if(d)d.query
   try{mobSheetClose();}catch(e){}document.querySelectorAll('.ssx-menu.open,.team-tabs.open,.notif-panel.open,#linksDropdown.open,#userDropdown.open').forEach(e=>e.classList.remove('open'));
   try{document.getElementById('hxActivity').hidden=true;}catch(e){}CU=window.__cu||CU;try{hxGo('home');}catch(e){}};
 // what the demo does not have: an own event with people, leftovers for „Wartung“, a template, a link, a note at a backup
-const fill=()=>{window.__cu=CU;const D=cd(),k=calEventsKey(),i=D.sessions.findIndex(s=>_rpeStartMs(s)>Date.now());getCalEvents().push({id:'cev_t1',name:'Mannschaftsabend',date:D.sessions[i].date,time:'19:00',note:'Bitte pünktlich',players:[0,1,2]});G.calEvents['U17__2024/25']=[{id:'o1',name:'Altes Fest',date:'So 10.10'}];G.quickLinks=[{text:'Tabelle',url:'https://example.org'}];
+const fill=()=>{window.__cu=CU;
+  window.__tur=()=>{const D=cd(),i=D.sessions.findIndex(s=>s.type==='match'&&_rpeStartMs(s)>Date.now()),s=D.sessions[i],n=k=>D.players[k].name;if(s.mk==='tur')return i;
+    G.matchLineups[_mlKey(UI.currentTeam,UI.currentSeason,i)]={sessDate:s.date,formation:'4-2-3-1',slots:{gk:0,cb1:1},subs:[]};D.players[4].s[i]=0;
+    Object.assign(s,{mk:'tur',label:'Hallencup Lindenau',duration:240,squad:{p:D.players.slice(0,12).map(q=>q.name),out:[],meet:'09:00',where:'Bahnhof',t:Date.now()-36e5,by:'Kai'},tur:{g:[{k:1,o:'SV Westfeld',f:2,a:1,sc:[n(9)]},{k:2,o:'TuS Lindenau',f:0,a:1}],pl:3,of:8,bl:{n:4,tw:[n(0)],b1:[n(3),n(1)],b2:[n(2),n(4)],b3:[n(5)],b4:[n(6)]},t:1,by:'Kai'}});return i;};
+  const D=cd(),k=calEventsKey(),i=D.sessions.findIndex(s=>_rpeStartMs(s)>Date.now());getCalEvents().push({id:'cev_t1',name:'Mannschaftsabend',date:D.sessions[i].date,time:'19:00',note:'Bitte pünktlich',players:[0,1,2]});G.calEvents['U17__2024/25']=[{id:'o1',name:'Altes Fest',date:'So 10.10'}];G.quickLinks=[{text:'Tabelle',url:'https://example.org'}];
   if(!Array.isArray(G.sessionTemplates))G.sessionTemplates=[];G.sessionTemplates.push({id:'v1',type:'training',name:'Dienstag',focus:'Pressing',time:'18:30',uses:4,team:UI.currentTeam});};
 (async()=>{const b=await chromium.launch();const seen=new Set();let states=0,texts=0;
  const one=async(tag,vp,night)=>{const ph=vp.width<600;const c=await b.newContext({viewport:vp,isMobile:ph,hasTouch:ph,timezoneId:'Europe/Berlin',locale:'de-DE',reducedMotion:'reduce'});await c.route(/^https?:/,r=>r.abort());const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.addInitScript(()=>{window.open=()=>null;});

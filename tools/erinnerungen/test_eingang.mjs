@@ -187,6 +187,10 @@ const mv = db.peek(`fcf_pt/${TK}/mvp`) || {};
 ok(JSON.stringify(mv['k1025-1300m']) === '["Tom Berg"]' && JSON.stringify(mv['k1018-1300m']) === '["Ali Kaya"]', 'winners of closed votes published: ' + JSON.stringify(mv));
 r = await inbox({ db, apply, ts: Date.UTC(2026, 9, 27, 8, 15) });
 ok(r.winners === 0, 'not written twice');
+// a match that became a tournament (1.2.193): the votes cast before elect nobody
+{ const S = db.root.fcf_data.db[ek('U19__2026/27')].sessions.v, si = blk().sessions.findIndex(s => s.date === 'So 25.10');
+  delete db.root.fcf_pt; S[si].mk = 'tur'; r = await inbox({ db, apply, ts: Date.UTC(2026, 9, 27, 8, 20) }); const m = db.peek(`fcf_pt/${TK}/mvp`) || {};
+  ok(r.winners === 1 && !m['k1025-1300m'] && JSON.stringify(m['k1018-1300m']) === '["Ali Kaya"]', 'no winner for a tournament: ' + JSON.stringify(m)); delete S[si].mk; }
 ok(JSON.stringify(winners({ A: 2, B: 2 })) === '["A","B"]' && winners({ A: 2 }).length === 0 && winners({ A: 2, B: 2, C: 2 }).length === 0, 'winner rule as in the app');
 ok(JSON.stringify(winners({ A: 3, B: 2, C: 2 }, new Set(['A']))) === '["B","C"]' && JSON.stringify(winners({ A: 3, B: 2 }, new Set(['B']))) === '["A"]' && winners({ A: 3, B: 1 }, new Set(['A'])).length === 0,
   'votes for who was never on the pitch do not count (1.2.170)');

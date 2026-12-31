@@ -29,7 +29,7 @@ const PI=2,NAME='Tom Berg';
  const srv=(t,f)=>t.evaluate(`(()=>{const S=fbDecode(__FB.get('fcf_data')).db['U19__2026/27'];const ix=d=>S.sessions.findIndex(s=>s.date===d);const p=S.players[${PI}];return (${f})(S,p,ix);})()`);
 
  // ══ Monday 09.11., 12:00: the week and the physio ══
- {const MO=new Date('2026-11-09T12:00:00+01:00');const T=await trainer(MO,D=>{D.sessions[D.sessions.findIndex(s=>s.date==='Fr 13.11')].physio=true;});const sl=await slice(T);const P=await player(MO,sl);
+ {const MO=new Date('2026-11-09T12:00:00+01:00');const T=await trainer(MO,D=>{G.db['U19__rules']=Object.assign({},G.db['U19__rules'],{phy:true});D.sessions[D.sessions.findIndex(s=>s.date==='Fr 13.11')].physio=true;});const sl=await slice(T);const P=await player(MO,sl);
   ok(/Tom/.test(await txt(P))&&!/Jan Hoffstedt/.test(J(sl.x.P)),'der Spieler ist in seiner Übersicht, mit seinem Ausschnitt');
   await go(P,'week');await P.waitForTimeout(200);
   await card(P,10).locator('.pm-no').tap();await P.waitForTimeout(250);const w1=await sent(P);const v1=w1[0]||[];
