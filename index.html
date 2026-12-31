@@ -316,44 +316,43 @@ button.sb-card{border:1px solid var(--hx-line,var(--gl));background:var(--hx-car
 .tur-add{margin:0 0 12px;}.tur-add[hidden]{display:none;}
 .tur-pr{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:.88rem;font-weight:600;color:rgba(255,255,255,.8);}
 .tur-pr input{width:68px;padding:0 8px;text-align:center;}
-/* Blöcke (1.2.193): the colour goes with the number, in the list and on the buttons */
-.bl-tw{--bl:#D9CCF5;}.bl-b1{--bl:#F2C230;}.bl-b2{--bl:#9CC2FF;}.bl-b3{--bl:#8FD9AE;}.bl-b4{--bl:#F7B7A3;}
+/* Wechselpaare (1.2.194): on the left the field, on the right the bench */
 .sb-ov .rc-tabs{max-width:680px;margin-left:auto;margin-right:auto;box-sizing:border-box;}
-.bl-l{display:flex;align-items:flex-start;gap:10px;padding:8px 0;}
-.bl-l+.bl-l{border-top:1px solid rgba(255,255,255,.09);}
-.bl-l>i{flex:none;min-width:38px;height:32px;box-sizing:border-box;padding:0 7px;border-radius:9px;background:var(--bl);color:#0E2350;font:800 1.2rem/32px var(--hx-num,'Barlow'),sans-serif;text-align:center;}
-.bl-l.bl-tw>i{font:700 .84rem/32px 'Barlow',sans-serif;}
-.bl-l>span{flex:1;min-width:0;padding-top:4px;font-size:1.12rem;font-weight:600;line-height:1.35;color:#fff;}
-.bl-l s{color:#FF9C90;text-decoration-thickness:2px;}
-.bl-l u{text-decoration:none;font-weight:500;color:rgba(255,255,255,.5);}
-.bl-l>em{flex:none;padding-top:6px;font-style:normal;font-size:.86rem;font-weight:700;color:rgba(255,255,255,.6);}
-.bl-f{padding:8px 0 2px;border-top:1px solid rgba(255,255,255,.09);font-size:.86rem;color:rgba(255,255,255,.72);}
-.bl-s{padding:6px 12px;}
-.bl-e{padding-top:0;}
-.bl-h{position:sticky;top:calc(var(--sp-3)*-1);z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -12px;padding:10px 12px;border-radius:14px 14px 0 0;background:#1B3E78;font-size:.9rem;font-weight:700;color:#fff;}
-.bl-c{display:flex;gap:6px;}
-.bl-c i{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 0;border-radius:7px;background:rgba(255,255,255,.12);font-style:normal;font-size:.86rem;font-variant-numeric:tabular-nums;}
-.bl-c b{min-width:22px;border-radius:7px 0 0 7px;background:var(--bl);color:#0E2350;text-align:center;line-height:24px;}
-.bl-r{display:flex;align-items:center;gap:8px;min-height:54px;border-top:1px solid rgba(255,255,255,.08);}
-.bl-r>span:first-child{flex:1;min-width:0;}
-.bl-r b,.bl-r small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.bl-r b{font-size:1rem;font-weight:600;color:#fff;}
-.bl-r small{font-size:.76rem;color:rgba(255,255,255,.6);}
-.bl-r.off b{text-decoration:line-through;color:rgba(255,255,255,.7);}.bl-r.off small{color:#FF9C90;font-weight:600;}
-.bl-ts{flex:none;display:flex;gap:6px;}
-.bl-t{width:44px;height:44px;padding:0;border-radius:11px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);font:700 1.05rem 'Barlow',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.bl-t.bl-tw{font-size:.82rem;}
-.bl-t.on{border-color:var(--bl);background:var(--bl);color:#0E2350;font-weight:800;}
-.bl-m{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;padding:4px 0 2px;border-top:1px solid rgba(255,255,255,.08);}
-@media(max-width:380px){.bl-ts{gap:4px;}.bl-t{width:40px;}}
-.bl-card .bl-l{padding:5px 0;}
-.bl-card .sqd-h{margin-bottom:4px;}
-.bl-card .bl-l+.bl-l,.bl-card .bl-f{border-color:var(--hx-line,var(--gl));}
-.bl-card .bl-l>i{min-width:32px;height:26px;font-size:1rem;line-height:26px;}.bl-card .bl-l.bl-tw>i{font-size:.76rem;line-height:26px;}
-.bl-card .bl-l>span{padding-top:3px;font-size:.92rem;color:var(--hx-ink,var(--gd));}
-.bl-card .bl-l s{color:var(--hx-bad,#A52F35);}
-.bl-card .bl-l u,.bl-card .bl-l>em,.bl-card .bl-f{color:var(--hx-muted,var(--gm));}
-.bl-card .bl-l>em{padding-top:4px;}
+.wp-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.9rem;font-weight:700;color:#fff;}
+.wp-h .sb-step{align-items:center;}.wp-h .sb-step b{min-width:3.4em;font-family:var(--hx-num,'Barlow'),sans-serif;font-size:1.35rem;font-weight:800;text-align:center;}
+.wp-in{margin-top:8px;}
+.wp-c,.wp-r{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:0 6px;}
+.wp-c{margin:10px 0 2px;font-size:.78rem;font-weight:700;color:rgba(255,255,255,.62);}
+.wp-r{align-items:start;padding:4px 0;}
+.wp-r.tw{margin-bottom:4px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.12);}
+.wp-r>div{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.wp-p,.wp-e{display:flex;align-items:center;width:100%;min-height:44px;box-sizing:border-box;border-radius:11px;font-family:'Barlow',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.wp-p{justify-content:space-between;gap:8px;padding:0 12px;border:1.5px solid rgba(255,255,255,.24);background:rgba(255,255,255,.07);color:#fff;text-align:left;}
+.wp-p b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.02rem;font-weight:700;}
+.wp-p small{flex:none;font-size:.74rem;font-weight:600;color:rgba(255,255,255,.72);}
+.wp-p.on{border-color:#2A7F56;background:#2A7F56;}.wp-p.on small{color:#fff;}
+.wp-p.off{border-color:#FF9C90;background:transparent;}.wp-p.off b{color:#FF9C90;text-decoration:line-through;}.wp-p.off small{color:#FF9C90;}
+.wp-p.sel{border-color:#F2C230;box-shadow:0 0 0 2px #F2C230;}
+.wp-e{justify-content:center;border:1.5px dashed rgba(255,255,255,.3);background:transparent;color:rgba(255,255,255,.7);font-size:1.2rem;font-weight:700;}
+.wp-b{display:flex;gap:6px;}.wp-b>.wp-p{flex:1;min-width:0;}.wp-b>.wp-p small{display:none;}.wp-e.s{flex:none;width:36px;}
+.wp-p.off.to{border:1.5px dashed #F2C230;}
+.wp-t{margin-top:8px;padding-bottom:0;}
+.wp-e.to{border-color:#F2C230;color:#F2C230;background:rgba(242,194,48,.1);}
+.wp-0{display:flex;align-items:center;min-height:44px;padding:0 12px;font-size:.84rem;color:rgba(255,255,255,.55);}
+.wp-x{width:44px;height:44px;padding:0;border:none;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:1.15rem;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.wp-x:active{transform:scale(.92);}
+.wp-f{position:sticky;bottom:calc(8px - var(--sp-6) - env(safe-area-inset-bottom,0px));z-index:2;margin-bottom:0;padding-bottom:6px;background:#1B3E78;box-shadow:0 -6px 18px rgba(6,22,40,.45);}
+.wp-f .sb-h{align-items:center;}
+.wp-out{margin-left:auto;padding:6px 2px;border:none;background:none;color:#FF9C90;font:600 .84rem 'Barlow',sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+.wp-f .rc-sc{min-height:42px;font-size:.96rem;}
+.wp-l{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:0 8px;align-items:baseline;padding:6px 0;border-top:1px solid var(--hx-line,var(--gl));font-size:.94rem;font-weight:600;color:var(--hx-ink,var(--gd));}
+.sqd-h+.wp-l{margin-top:4px;}
+.wp-l i{font-style:normal;text-align:center;color:var(--hx-muted,var(--gm));}
+.wp-l small{margin-right:3px;font-size:.76rem;font-weight:600;color:var(--hx-muted,var(--gm));}
+.wp-l span:last-child{font-weight:500;}
+.wp-l s{color:var(--hx-bad,#A52F35);text-decoration-thickness:2px;}
+.wp-l u{text-decoration:none;font-weight:500;color:var(--hx-muted,var(--gm));}
+.wp-fr{padding:6px 0 0;border-top:1px solid var(--hx-line,var(--gl));font-size:.84rem;color:var(--hx-muted,var(--gm));}
 .rc-foot{flex-shrink:0;padding:var(--sp-3) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.1);display:flex;gap:var(--sp-2);}
 .rc-fb{flex:1;padding:13px;border-radius:var(--r-md);border:none;font-family:'Barlow',sans-serif;font-size:var(--fs-md);font-weight:700;cursor:pointer;transition:transform .12s;}
 .rc-fb:active{transform:scale(.97);}
@@ -8071,12 +8070,12 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.193'; // v1.2.193: Blöcke beim Turnier; Physio als Einstellung der Mannschaft (aus); ein Spiel, das zum Turnier wurde, zählt nirgends mehr mit.
-const APP_VERSION_LABEL='1.2.193';
+const APP_VERSION='1.2.194'; // v1.2.194: Turnier: Wechselpaare – wer für wen reinkommt, für jedes Format (bis dahin zwei Stunden lang: ganze Blöcke).
+const APP_VERSION_LABEL='1.2.194';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
-const APP_RELEASE_TS=1798744835238; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
+const APP_RELEASE_TS=1798749876391; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
 // ── Neu in Flutlicht (1.2.63) ──────────────────────────────────
 // News for the trainers, newest first. Rules (Artem 27./28.10.):
 // - only what changes their routine or a new tool they will use — not small
@@ -8098,7 +8097,7 @@ const _dotJoin=(...a)=>a.map(x=>String(x||'').trim()).filter(Boolean).join(' \u0
 function _clubSlug(){return (_clubName()||'Flutlicht').replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g,'-').replace(/^-|-$/g,'')||'Flutlicht';}
 function _clubInfo(){const c=(G&&G.club&&typeof G.club==='object')?G.club:{};return {name:_clubName(),resp:String(c.resp||''),addr:String(c.addr||''),mail:String(c.mail||''),dsb:String(c.dsb||'')};}
 const APP_NEWS=[
-  {id:'20261231-5',d:'31.12.',t:'Blöcke beim Turnier',x:'In der Halle wechseln vier auf einmal. Am Turnier teilst du dafür den Kader in Blöcke ein – wer spielt zusammen? Unterwegs zeigt ein Tipp auf „Blöcke“, wer als Nächstes reinkommt. Das seht nur ihr Trainer.',go:['Zum Kalender',"hxGo('cal')"]},
+  {id:'20261231-6',d:'31.12.',t:'Wechselpaare',x:'Wer kommt in der Halle für wen rein? Im Fenster des Turniers legst du es fest: links, wer auf dem Feld steht, rechts sein Partner. Das Format stellst du ein, zum Beispiel 4 + 1 oder 5 + 1. Mit ⇄ wechselt ein Paar, so siehst du immer, wer gerade spielt. Das seht nur ihr Trainer.',go:['Zum Kalender',"hxGo('cal')"]},
   {id:'20261231-4',d:'31.12.',t:'Turnier',x:'Ein Hallenturnier trägst du jetzt als ein Spiel mit der Art „Turnier“ ein: Kader, Treffpunkt und Turnierplan gehen an die Spieler wie sonst auch, danach kommen die einzelnen Ergebnisse und der Platz dazu.',go:['Zum Kalender',"hxGo('cal')"]},
   {id:'20261231-3',d:'31.12.',t:'Ohne Empfang eintragen',x:'Was du in der Kabine ohne Netz einträgst, bleibt auf dem Handy und geht von selbst raus, sobald wieder Empfang da ist – auch wenn du die App zwischendurch schließt. Auch den Trainingsplan siehst du auf dem Platz ohne Netz.'},
   {id:'20261231-2',d:'31.12.',t:'Länger nicht da',x:'Sagt dir ein Spieler, dass er länger fehlt, trägst du es einmal ein: am Termin auf seinen Namen tippen oder im Profil unter „Status“. Alle Termine in der Zeit sind dann erledigt, auch die, die noch dazukommen.'},
@@ -10502,7 +10501,7 @@ function _uqTxt(e){
   if(e.ty==='p')return [nm(),f[0]==='ziele'?'Ziele':f[0]==='abw'?'Abwesenheit':f[0]==='prb'?'Eindruck':'Profil'];
   if(e.ty==='S')return ['Neuer Termin',day.trim()];
   if(e.ty==='m')return [e.vr!=null?'Eigene Aufstellung':'Aufstellung',day.trim()];
-  if(e.ty==='q')return [(Q[f[0]]||'Termin')+' '+day.trim(),f[0]==='rep'?(R[f[1]]||'Eintrag'):f[0]==='tur'?({g:'Spiele',pl:'Platz',of:'Mannschaften',bl:'Blöcke'}[f[1]]||'Eintrag'):'Eintrag'];
+  if(e.ty==='q')return [(Q[f[0]]||'Termin')+' '+day.trim(),f[0]==='rep'?(R[f[1]]||'Eintrag'):f[0]==='tur'?({g:'Spiele',pl:'Platz',of:'Mannschaften',wp:'Wechselpaare'}[f[1]]||'Eintrag'):'Eintrag'];
   return [X[f[0]]||(/^location/.test(f[0])?'Orte':'Mannschaft'),'Einstellung'];
 }
 function _uqVal(e,v,mine){
@@ -18613,7 +18612,7 @@ function _turEdit(fn,what,detail,quiet){
   if(!t.g.length)delete t.g;
   ['pl','of'].forEach(f=>{if(!(+t[f]>0))delete t[f];});
   t.t=Date.now();t.by=(CU&&CU.name)||'';
-  if(t.g||t.pl||t.of||t.bl)s.tur=t;else delete s.tur;
+  if(t.g||t.pl||t.of||t.wp)s.tur=t;else delete s.tur;
   saveG();
   if(what)logAudit(what,s.date+(s.label?' '+s.label:''),typeof detail==='function'?detail(t):(detail||''));
   if(!quiet)sbRender();
@@ -18673,37 +18672,45 @@ function _turIn(x,s,si,open){
   const z=(Array.isArray(x.p.s)&&si<x.p.s.length)?x.p.s[si]:3,q=_sqOf(s);
   return z===1||(z!==0&&z!==2&&z!==5&&(q?q.p.includes(x.p.name):z===4||(!!open&&z===3)));
 }
-// ══ Blöcke (1.2.193, Artem 31.12.) ══
-// In the hall four or five change at once. For the tournament of 21.12. the line-up on the big pitch was used for it;
-// a tournament has no line-up. Who plays together is noted on the tournament, for the trainers only:
-//   s.tur.bl = {n: how many blocks, tw: [names], b1: [names], b2: …}
-// A player can be in several blocks. Whoever has said no since then is struck through, so that the gap is seen.
-const BL_K=['b1','b2','b3','b4'];
-function _blOf(s){
-  const b=_isTur(s)&&s.tur&&typeof s.tur==='object'?s.tur.bl:null;
-  return b&&typeof b==='object'&&BL_K.concat('tw').some(k=>Array.isArray(b[k])&&b[k].length)?b:null;
+// ══ Wechselpaare (1.2.194, Artem 31.12.) ══
+// In the hall a player has a partner he changes with. One row for every place on the field: who is on, who comes on
+// for him; the number of places is the format (4 + 1, 5 + 1 …). A team that changes all four at once reads the same
+// table in columns. For the trainers only:
+//   s.tur.wp = {n: outfield players, tw: [on, off …], p1: [on, off, off …], p2: …}
+// An empty name in front: nobody on that place yet, the partner stays where he is. Rows beyond n keep their players
+// in case the format is set back. Whoever has said no since then is struck through, so that the gap is seen.
+const WP_MIN=2,WP_MAX=10,WP_K=['tw'].concat(Array.from({length:WP_MAX},(_,i)=>'p'+(i+1)));
+const _wpRaw=s=>s&&s.tur&&typeof s.tur==='object'&&s.tur.wp&&typeof s.tur.wp==='object'?s.tur.wp:null;
+const _wpClamp=n=>Math.max(WP_MIN,Math.min(WP_MAX,Math.round(+n)||4));
+// Somebody has begun with it: a name on one of the places (the goalkeeper alone is no pair)
+function _wpOf(s){
+  const w=_isTur(s)?_wpRaw(s):null;
+  return w&&WP_K.slice(1,_wpClamp(w.n)+1).some(k=>Array.isArray(w[k])&&w[k].some(Boolean))?w:null;
 }
-// The rows as they are shown: {rows: [{k, t: on the tile, l: spoken, L: [{x: player, off}]}], n, who, free, tw, b}
-function _blData(D,s,si,season){
-  const raw=s.tur&&typeof s.tur==='object'&&s.tur.bl&&typeof s.tur.bl==='object'?s.tur.bl:null,all=_turAll(D,s,season),who=all.filter(x=>_turIn(x,s,si,true));
-  const l=k=>raw&&Array.isArray(raw[k])?raw[k].slice():[],b=BL_K.map(l);
-  const tw=raw?l('tw'):who.filter(x=>x.p.pos==='TW').map(x=>x.p.name);   // until somebody has chosen: the goalkeepers
-  let n=Math.max(2,Math.min(BL_K.length,raw&&+raw.n||2));b.forEach((L,i)=>{if(L.length&&i>=n)n=i+1;});
-  const row=(k,t,sp,L)=>({k,t,l:sp,L:all.filter(x=>L.includes(x.p.name)).map(x=>({x,off:!who.includes(x)}))});
-  const used=new Set(tw.concat(...b));
-  return {rows:[row('tw','Tor','Tor',tw)].concat(b.slice(0,n).map((L,i)=>row(BL_K[i],String(i+1),'Block '+(i+1),L))),n,all,who,free:who.filter(x=>!used.has(x.p.name)),used,tw,b};
+function _wpData(D,s,si,season){
+  const w=_wpRaw(s),all=_turAll(D,s,season),who=all.filter(x=>_turIn(x,s,si,true)),rows={};
+  // the format of the last tournament, until somebody chooses another one
+  let n=w?w.n:0;if(!w)(D.sessions||[]).forEach((x,i)=>{const o=i!==si&&_isTur(x)?_wpRaw(x):null;if(o&&+o.n)n=o.n;});n=_wpClamp(n);
+  WP_K.forEach(k=>{rows[k]=w&&Array.isArray(w[k])?w[k].map(x=>String(x||'')):[];});
+  if(!w)rows.tw=who.filter(x=>x.p.pos==='TW').map(x=>x.p.name);   // until somebody has chosen: the goalkeepers
+  const vis=WP_K.slice(0,n+1),used=new Set([].concat(...vis.map(k=>rows[k])));
+  return {n,rows,vis,all,who,free:who.filter(x=>!used.has(x.p.name)),fmt:n+'\u00a0+\u00a01'};
 }
-const _blNm=p=>escapeHtml((getDisplayName?getDisplayName(p):p.name)||'');
-function _blRows(d){
-  return d.rows.filter(r=>r.L.length||r.k!=='tw').map(r=>`<div class="bl-l bl-${r.k}"><i>${r.t}</i><span>${r.L.map(y=>y.off?`<s title="nicht dabei">${_blNm(y.x.p)}</s>`:_blNm(y.x.p)).join(', ')||'<u>noch leer</u>'}</span>${r.k!=='tw'&&r.L.length?`<em>${r.L.filter(y=>!y.off).length}</em>`:''}</div>`).join('')
-    +(d.free.length&&d.b.some(L=>L.length)?`<div class="bl-f">In keinem Block: ${d.free.map(x=>_blNm(x.p)).join(', ')}</div>`:'');
+const _wpNm=p=>escapeHtml((getDisplayName?getDisplayName(p):p.name)||'');
+// The table as text, for the card in the window of the tournament
+function _wpRows(d){
+  const one=n=>{const x=d.all.find(y=>y.p.name===n);return !x?'':d.who.includes(x)?_wpNm(x.p):`<s title="nicht dabei">${_wpNm(x.p)}</s>`;};
+  return d.vis.map(k=>{const r=d.rows[k],a=one(r[0]),b=r.slice(1).map(one).filter(Boolean).join(', ');if(k==='tw'&&!a&&!b)return '';
+    return `<div class="wp-l${k==='tw'?' tw':''}"><span>${k==='tw'?'<small>Tor</small> ':''}${a||'<u>noch frei</u>'}</span><i aria-hidden="true">${b?'\u21c4':''}</i><span>${b}</span></div>`;}).join('')
+    +(d.free.length?`<div class="wp-fr">Noch frei: ${d.free.map(x=>_wpNm(x.p)).join(', ')}</div>`:'');
 }
-let _sbTab='g',_blCh=false;
-function turBlOpen(si){sbOpen(si,'b');}
+let _sbTab='g',_wpSel=null,_wpCh=false,_wpShow=false;
+function turWpOpen(si){sbOpen(si,'w');}
 function sbTab(k){
   if(_sbTab===k||_sbSi==null)return;
-  _blLog();_sbTab=k;_turNew=false;_turK=0;sbRender();
+  _wpLog();_sbTab=k;_wpSel=null;_turNew=false;_turK=0;
   const b=document.getElementById('sb-body');if(b)b.scrollTop=0;
+  _wpShow=true;sbRender();
 }
 function _sbTabs(tur){
   const t=document.getElementById('sb-tabs');if(!t)return;
@@ -18711,63 +18718,97 @@ function _sbTabs(tur){
   t.querySelectorAll('button').forEach(b=>{const on=b.dataset.t===_sbTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
 }
 // One entry in the journal for the whole change, not one per tap
-function _blLog(){
-  if(!_blCh)return;_blCh=false;
+function _wpLog(){
+  if(!_wpCh)return;_wpCh=false;
   const D=cd(),s=D&&D.sessions&&D.sessions[_sbSi];if(!_isTur(s))return;
-  const b=(s.tur&&s.tur.bl)||{};
-  logAudit('Turnier: Blöcke',s.date+(s.label?' '+s.label:''),BL_K.filter(k=>Array.isArray(b[k])&&b[k].length).map(k=>k.slice(1)+': '+b[k].length).join(', ')||'leer');
+  const d=_wpData(D,s,_sbSi,UI.currentSeason);
+  logAudit('Turnier: Wechselpaare',s.date+(s.label?' '+s.label:''),d.n+' + 1, '+[].concat(...d.vis.map(k=>d.rows[k])).filter(Boolean).length+' Spieler');
 }
-function _blEdit(fn){
+function _wpEdit(fn){
   const D=cd(),s=D&&D.sessions&&D.sessions[_sbSi];if(!_isTur(s))return;
-  const d=_blData(D,s,_sbSi,UI.currentSeason),there=new Set((D.players||[]).filter(Boolean).map(p=>p.name));
+  const d=_wpData(D,s,_sbSi,UI.currentSeason),there=new Set((D.players||[]).filter(Boolean).map(p=>p.name));
   _turEdit(t=>{
-    const b={n:d.n,tw:d.tw};BL_K.forEach((k,i)=>{b[k]=d.b[i];});
-    if(fn(b)===false)return false;
-    BL_K.concat('tw').forEach(k=>{b[k]=b[k].filter(n=>there.has(n));if(!b[k].length)delete b[k];});   // a deleted player goes
-    t.bl=b;_blCh=true;
+    const w={n:d.n};WP_K.forEach(k=>{w[k]=d.rows[k].slice();});
+    if(fn(w)===false)return false;
+    WP_K.forEach(k=>{const r=w[k],f=there.has(r[0])?r[0]:'',b=r.slice(1).filter(n=>there.has(n));if(f||b.length)w[k]=[f].concat(b);else delete w[k];});   // a deleted player goes
+    t.wp=w;delete t.bl;_wpCh=true;   // bl: the blocks of 1.2.193
   });
 }
-function blTap(pi,k){
-  const p=cd().players[pi];if(!p||!p.name)return;
-  _blEdit(b=>{const i=b[k].indexOf(p.name);if(i<0)b[k].push(p.name);else b[k].splice(i,1);});
+// Where the next player goes: the place that was tapped, else the first gap row by row – whoever is not there leaves
+// one –, else a third man where the fewest are
+function _wpGap(d){
+  const no=n=>!n||!d.who.some(x=>x.p.name===n);
+  for(const k of d.vis.slice(1)){const r=d.rows[k];if(no(r[0]))return {k,j:0};if(r.length<2)return {k,j:1};const j=r.findIndex((n,i)=>i&&no(n));if(j>0)return {k,j};}
+  return null;
 }
-function blMore(v){
-  _blEdit(b=>{
-    const last=BL_K[b.n-1];
-    if(v<0){if(b.n<=2||(b[last].length&&!confirm('Block '+b.n+' entfernen?\n\nDie Spieler bleiben in den anderen Blöcken.')))return false;b[last]=[];}
-    else if(b.n>=BL_K.length)return false;
-    b.n+=v;
+function _wpNext(d){
+  if(_wpSel&&d.vis.includes(_wpSel.k))return _wpSel;
+  const g=_wpGap(d);if(g)return g;
+  const k=d.vis.slice(1).reduce((a,b)=>d.rows[b].length<d.rows[a].length?b:a);
+  return {k,j:d.rows[k].length};
+}
+function wpPut(pi){
+  const D=cd(),p=D.players[pi],s=D.sessions[_sbSi];if(!p||!p.name||!_isTur(s))return;
+  const c=_wpNext(_wpData(D,s,_sbSi,UI.currentSeason));_wpSel=null;_wpShow=true;
+  _wpEdit(w=>{
+    WP_K.forEach(k=>{const i=w[k].indexOf(p.name);if(i===0)w[k][0]='';else if(i>0)w[k].splice(i,1);});   // he may still stand in a row the format has hidden
+    const r=w[c.k];if(!r.length)r.push('');r[Math.min(c.j,r.length)]=p.name;
   });
 }
-function _blRender(body){
-  const D=cd(),si=_sbSi,s=D.sessions[si],d=_blData(D,s,si,UI.currentSeason),a=document.activeElement,foc=a&&a.id&&body.contains(a)?a.id:'';
-  // Without a goalkeeper in the squad anybody can go in goal; otherwise the button stands with the goalkeepers only
-  const noTw=!d.who.some(x=>x.p.pos==='TW'),gk=x=>noTw||x.p.pos==='TW'||x.p.pos2==='TW'||d.tw.includes(x.p.name);
-  const btn=(x,k,t,L,sp)=>{const on=L.includes(x.p.name);return `<button type="button" class="bl-t bl-${k}${on?' on':''}" id="bl-${x.pi}-${k}" aria-pressed="${on}" aria-label="${_blNm(x.p)}: ${sp}" onclick="blTap(${x.pi},'${k}')">${t}</button>`;};
-  const line=x=>{const off=!d.who.includes(x),z=(Array.isArray(x.p.s)&&si<x.p.s.length)?x.p.s[si]:3;
-    return `<div class="bl-r${off?' off':''}"><span><b>${_blNm(x.p)}</b><small>${off?(z===0||z===2?'nicht dabei':'nicht im Kader'):escapeHtml([x.p.nr?'#'+x.p.nr:'',x.p.pos||''].filter(Boolean).join(' '))}</small></span>
-      <span class="bl-ts" role="group" aria-label="${_blNm(x.p)}">${gk(x)?btn(x,'tw','Tor',d.tw,'Tor'):''}${d.b.slice(0,d.n).map((L,i)=>btn(x,BL_K[i],i+1,L,'Block '+(i+1))).join('')}</span></div>`;};
-  const L=d.who.concat(d.all.filter(x=>!d.who.includes(x)&&d.used.has(x.p.name)));   // who is out, but still in a block: at the end
-  const any=d.b.some(x=>x.length),cnt=d.rows.filter(r=>r.k!=='tw').map(r=>`<i class="bl-${r.k}" aria-label="${r.l}: ${r.L.length} Spieler"><b>${r.t}</b>${r.L.filter(y=>!y.off).length}</i>`).join('');
-  body.innerHTML=!L.length?'<div class="sb-sec"><div class="sb-hint">Noch niemand dabei. Sobald Spieler zugesagt haben oder der Kader steht, teilst du sie hier ein.</div></div>'
-    :`<section class="sb-sec bl-s" aria-label="Blöcke">${any?_blRows(d):'<div class="sb-hint">Wer zusammen auf dem Feld steht – für schnelle Wechsel. Tippe bei jedem Spieler auf seinen Block; wer in zwei Blöcken spielt, bekommt beide. Nur ihr Trainer seht das.</div>'}</section>
-    <section class="sb-sec bl-e"><div class="bl-h"><span>${sessTookPlace(s)?'Dabei':_sqOf(s)?'Kader':'Verfügbar'} · ${d.who.length}</span><span class="bl-c">${cnt}</span></div>${L.map(line).join('')}
-      <div class="bl-m">${d.n<BL_K.length?`<button type="button" class="sb-add" id="bl-add" onclick="blMore(1)">+ Block ${d.n+1}</button>`:''}${d.n>2?`<button type="button" class="sb-more" id="bl-less" onclick="blMore(-1)">Block ${d.n} entfernen</button>`:''}</div></section>`;
+// A place is tapped: it is marked. A second one: the two change places (or the one player moves to the empty place)
+function wpCell(k,j){
+  const D=cd(),d=_wpData(D,D.sessions[_sbSi],_sbSi,UI.currentSeason),a=_wpSel&&d.vis.includes(_wpSel.k)?_wpSel:null,b={k,j},at=c=>d.rows[c.k][c.j]||'';
+  if(a&&a.k===k&&a.j===j)_wpSel=null;
+  else if(a&&(at(a)||at(b))){
+    const x=at(a),y=at(b);_wpSel=null;
+    _wpEdit(w=>{const put=(c,n)=>{const r=w[c.k];if(!r.length)r.push('');if(n||c.j<r.length)r[Math.min(c.j,r.length)]=n;};put(a,y);put(b,x);WP_K.forEach(q=>{w[q]=w[q].filter((n,i)=>!i||n);});});
+    return;
+  }else _wpSel=b;
+  sbRender();
+}
+function wpOut(){
+  const c=_wpSel;if(!c)return;
+  _wpEdit(w=>{const r=w[c.k];if(!r[c.j])return false;if(c.j===0)r[0]='';else r.splice(c.j,1);_wpSel={k:c.k,j:c.j===0?0:r.length};});   // his place waits for the next one
+}
+// They have changed: the next one from the bench is on
+function wpTurn(k){_wpSel=null;_wpEdit(w=>{const r=w[k];if(r.length<2)return false;const f=r.shift();if(f)r.push(f);});}
+function wpFormat(v){_wpSel=null;_wpEdit(w=>{const n=w.n+v;if(n<WP_MIN||n>WP_MAX)return false;w.n=n;});}
+function _wpRender(body){
+  const D=cd(),si=_sbSi,s=D.sessions[si],d=_wpData(D,s,si,UI.currentSeason),e=escapeHtml,a=document.activeElement,foc=a&&a.id&&body.contains(a)?a.id:'';
+  if(_wpSel&&!d.vis.includes(_wpSel.k))_wpSel=null;
+  const at=n=>d.all.find(y=>y.p.name===n),any=d.vis.slice(1).some(k=>d.rows[k].some(at)),sel=_wpSel,to=d.free.length?_wpNext(d):sel,third=!!sel||(d.free.length&&!_wpGap(d)),is=(c,k,j)=>!!c&&c.k===k&&c.j===j;
+  const sp=(k,j)=>(k==='tw'?'Tor':'Platz '+k.slice(1))+(j?', Bank':', Feld');
+  const cell=(k,j)=>{const n=d.rows[k][j],x=n&&at(n);
+    if(!x)return d.free.length||sel?`<button type="button" class="wp-e${is(to,k,j)?' to':''}" id="wp-${k}-${j}" onclick="wpCell('${k}',${j})" aria-label="${sp(k,j)}: frei">+${k==='tw'&&!j?' Tor':''}</button>`:`<span class="wp-0">${j?'kein Wechsel':'frei'}</span>`;
+    const off=!d.who.includes(x);
+    return `<button type="button" class="wp-p${j?'':' on'}${off?' off':''}${is(sel,k,j)?' sel':off&&is(to,k,j)?' to':''}" id="wp-${k}-${j}" aria-pressed="${is(sel,k,j)}" aria-label="${_wpNm(x.p)}, ${sp(k,j)}${off?', nicht dabei':''}" onclick="wpCell('${k}',${j})"><b>${_wpNm(x.p)}</b><small>${off?'fehlt':k==='tw'&&!j?'Tor':e(x.p.pos||'')}</small></button>`;};
+  const row=k=>{const r=d.rows[k],b=r.map((n,j)=>j&&at(n)?j:0).filter(Boolean);
+    return `<div class="wp-r${k==='tw'?' tw':''}"><div>${cell(k,0)}</div>${b.length?`<button type="button" class="wp-x" id="wp-x-${k}" onclick="wpTurn('${k}')" aria-label="${sp(k,0).split(',')[0]}: wechseln" title="Wechseln">\u21c4</button>`:'<span></span>'}<div>${b.length?b.map((j,i)=>i||!third?cell(k,j):`<div class="wp-b">${cell(k,j)}<button type="button" class="wp-e s${is(to,k,r.length)?' to':''}" id="wp-${k}-${r.length}" onclick="wpCell('${k}',${r.length})" aria-label="${sp(k,1)}: noch einer">+</button></div>`).join(''):cell(k,1)}</div></div>`;};
+  const cur=sel&&at(d.rows[sel.k][sel.j]);
+  body.innerHTML=!d.who.length&&!any?'<div class="sb-sec"><div class="sb-hint">Noch niemand dabei. Sobald Spieler zugesagt haben oder der Kader steht, teilst du sie hier ein.</div></div>'
+    :`<section class="sb-sec wp-s" aria-label="Wechselpaare"><div class="wp-h"><span>Format</span><div class="sb-step sb-step-s"><button type="button" id="wp-minus" onclick="wpFormat(-1)"${d.n<=WP_MIN?' disabled':''} aria-label="Ein Feldspieler weniger">\u2212</button><b aria-live="polite">${d.fmt}</b><button type="button" id="wp-plus" onclick="wpFormat(1)"${d.n>=WP_MAX?' disabled':''} aria-label="Ein Feldspieler mehr">+</button></div></div>
+      ${any?'':'<div class="sb-hint wp-in">Wer kommt für wen rein? Tippe der Reihe nach: ein Spieler, sein Partner, der nächste Spieler … Nur ihr Trainer seht das.</div>'}
+      <div class="wp-c"><span>Feld</span><span></span><span>Bank</span></div>${d.vis.map(row).join('')}
+      ${any?`<div class="sb-hint wp-t">${d.free.length?'':'Alle eingeteilt. '}\u21c4 wechselt ein Paar. Zwei Spieler nacheinander antippen tauscht ihre Plätze.</div>`:''}</section>
+    ${!cur&&!d.free.length?'':`<section class="sb-sec wp-f" aria-label="Noch frei"><div class="sb-h">${cur?(d.free.length?'Statt ':'')+_wpNm(cur.p):'Noch frei'}${d.free.length?`<b>${d.free.length}</b>`:''}${cur?`<button type="button" class="wp-out" id="wp-out" onclick="wpOut()">${_wpNm(cur.p)} herausnehmen</button>`:''}</div>
+      ${d.free.length?`<div class="rc-sub-c">${d.free.map(x=>`<button type="button" class="rc-sc" id="wp-f-${x.pi}" onclick="wpPut(${x.pi})" aria-label="${_wpNm(x.p)}: auf ${to?sp(to.k,to.j):'den Platz'}">${_wpNm(x.p)}<i>${e(x.p.pos||'')}</i></button>`).join('')}</div>`:''}</section>`}`;
   const f=foc&&document.getElementById(foc);if(f)f.focus({preventScroll:true});
+  // On a small screen the free players stay at the bottom edge: the next place must not lie under them
+  if(_wpShow){_wpShow=false;const q=body.querySelector('.to'),z=body.querySelector('.wp-f');if(q&&z){const u=q.getBoundingClientRect(),v=z.getBoundingClientRect(),o=body.getBoundingClientRect();body.scrollTop+=u.bottom>v.top-6?u.bottom-v.top+10:u.top<o.top?u.top-o.top-10:0;}}
 }
 // The card in the window of the tournament, under the squad – until it is over
-function _blPanelHtml(si){
+function _wpPanelHtml(si){
   const D=cd(),s=D&&D.sessions&&D.sessions[si];
   if(!_isTur(s)||!s.date||!canEdit()||_hxOver(s)||dispToSortKey(s.date)<todaySK())return '';
-  const b=_blOf(s);
-  return b?`<div class="sqd-card bl-card"><div class="sqd-h"><b>Blöcke</b><span>nur für euch Trainer</span></div>${_blRows(_blData(D,s,si,UI.currentSeason))}
-    <div class="sqd-acts"><button type="button" class="sqd-go alt" onclick="turBlOpen(${si})">Ändern</button></div></div>`
-    :`<div class="sqd-card bl-card"><div class="sqd-h"><b>Blöcke</b></div>
-    <p class="sqd-txt">Wer zusammen auf dem Feld steht – für schnelle Wechsel. Nur ihr Trainer seht das.</p>
-    <button type="button" class="sqd-go alt" onclick="turBlOpen(${si})">Blöcke einteilen</button></div>`;
+  if(!_wpOf(s))return `<div class="sqd-card wp-card"><div class="sqd-h"><b>Wechselpaare</b></div>
+    <p class="sqd-txt">Wer für wen reinkommt – für 4 + 1 und jedes andere Format. Nur ihr Trainer seht das.</p>
+    <button type="button" class="sqd-go alt" onclick="turWpOpen(${si})">Paare einteilen</button></div>`;
+  const d=_wpData(D,s,si,UI.currentSeason);
+  return `<div class="sqd-card wp-card"><div class="sqd-h"><b>Wechselpaare · ${d.fmt}</b><span>nur für euch Trainer</span></div>${_wpRows(d)}
+    <div class="sqd-acts"><button type="button" class="sqd-go alt" onclick="turWpOpen(${si})">Ändern</button></div></div>`;
 }
 function _turRender(body){
-  if(_sbTab==='b'){_blRender(body);return;}
+  if(_sbTab==='w'){_wpRender(body);return;}
   const D=cd(),si=_sbSi,s=D.sessions[si],season=UI.currentSeason,e=escapeHtml,t=(s.tur&&typeof s.tur==='object')?s.tur:{};
   const nm=p=>(getDisplayName?getDisplayName(p):p.name)||'',G0=_turG(t),q=_turSum(s);
   const k0=_turK;if(_turK){_turNew=false;_turK=0;}   // what was new is in the list now
@@ -19235,18 +19276,18 @@ function sbOpen(si,tab){
   if(typeof _navArm==='function')_navArm();
   _sbSi=si;_sbOpenPl=null;_sbMore=false;_sbSubDraft=null;_turNew=false;_turK=0;
   const ov=document.getElementById('sbOverlay'),tur=_isTur(s);if(!ov)return;
-  _sbTab=tur&&tab==='b'?'b':'g';_blCh=false;
+  _sbTab=tur&&tab==='w'?'w':'g';_wpSel=null;_wpCh=false;_wpShow=true;
   document.getElementById('sb-kind').textContent=tur?'Turnier':'Spielbericht';
   document.getElementById('sb-date').textContent=s.date+(s.label?' · '+s.label:'');
   document.getElementById('sb-sub').textContent=[s.time||'',tur?s.location||'':_isTest(s)?'Testspiel':s.homeAway==='home'?'Heimspiel':'Auswärtsspiel'].filter(Boolean).join(' · ');
   ov.classList.add('open');
   if(typeof setPresenceContext==='function')setPresenceContext('\u{1F4DD} '+(tur?'Turnier ':'Spielbericht ')+s.date);
   sbRender();
-  setTimeout(()=>{const x=ov.querySelector(_sbTab==='b'?'#sb-tabs .on':'.sb-score button,.sb-step button');if(x)try{x.focus({preventScroll:true});}catch(e){}},60);
+  setTimeout(()=>{const x=ov.querySelector(_sbTab==='w'?'#sb-tabs .on':'.sb-score button,.sb-step button');if(x)try{x.focus({preventScroll:true});}catch(e){}},60);
 }
 function sbClose(){
   const ov=document.getElementById('sbOverlay');if(ov)ov.classList.remove('open');
-  _blLog();
+  _wpLog();
   const si=_sbSi;_sbSi=null;
   if(typeof _hxPresence==='function')_hxPresence(true);
   if(typeof render==='function')render();
@@ -27832,7 +27873,7 @@ function _plRename(old,bd,neu){
       if(!s)return;
       if(s.squad){arr(s.squad.p);arr(s.squad.out);}
       arr(s.subIn);arr(s.mvpWin);if(s.mvp)key(s.mvp.c);
-      _turG(s.tur).forEach(x=>arr(x.sc));if(s.tur&&s.tur.bl)Object.values(s.tur.bl).forEach(arr);
+      _turG(s.tur).forEach(x=>arr(x.sc));if(s.tur&&s.tur.wp)Object.values(s.tur.wp).forEach(arr);
       const r=s.rep;if(!r)return;
       arr(r.st);key(r.off);key(r.why);key(r.ban);
       (Array.isArray(r.sub)?r.sub:[]).forEach(x=>{if(x&&x.i===old)x.i=neu;if(x&&x.o===old)x.o=neu;});
@@ -29340,7 +29381,7 @@ function _ssHxAttRender(si){
     frist=dl?(_amRsvpLocked(si)?'Antworten gesperrt seit '+_amFmtDeadline(dl):'Antwort bis '+_amFmtDeadline(dl)):'Keine Antwortfrist';
   }
   const sb=(k,l)=>`<button type="button" class="${sortBy===k?'on':''}" aria-pressed="${sortBy===k}" onclick="_ssxSetSort('${k}',${si})">${l}</button>`;
-  let h=(roll?_blPanelHtml(si):_sqPanelHtml(si)+_blPanelHtml(si)+_mpPanelHtml(si))+`<div class="ssx-head"><h4>${roll?'Wer war da?':'Wer kommt?'}</h4>${frist?`<span class="ssx-frist">${e(frist)}</span>`:''}</div>
+  let h=(roll?_wpPanelHtml(si):_sqPanelHtml(si)+_wpPanelHtml(si)+_mpPanelHtml(si))+`<div class="ssx-head"><h4>${roll?'Wer war da?':'Wer kommt?'}</h4>${frist?`<span class="ssx-frist">${e(frist)}</span>`:''}</div>
     <div class="ssx-sum"><b>${roll?c.present:c.yes}</b><span>von ${c.total} ${roll?'anwesend':_ywFor(cd().sessions[si])}</span></div>${_hxSeg(parts,c.total)}
     <div class="ssx-sort" role="group" aria-label="Sortieren"><span>Sortieren</span>${sb('pos','Position')}${sb('name','Name')}${sb('nr','Nr.')}</div>`;
   const chip=({p,pi},noPos)=>{
@@ -31693,7 +31734,7 @@ function _hxNextBtns(D,s,si,season,c){
   const isM=s.type==='match',tur=_isTur(s),left=_hxLeft(c)>0,over=_hxOver(s);
   const b=(txt,on,pri,ic)=>`<button type="button" class="hx-btn${pri?' primary':''}" onclick="${on}">${ic?hxIcon(ic):''}<span>${txt}</span></button>`;
   const att=pri=>b('Anwesenheit<span class="hx-opt"> '+(left?'erfassen':'ändern')+'</span>',`rcOpen(${si})`,pri,left?'check':'');
-  if(!over)return att(left)+(tur?b('Ergebnisse',`sbOpen(${si})`,!left)+(_blOf(s)?b('Blöcke',`turBlOpen(${si})`):''):'');   // between two games of a tournament
+  if(!over)return att(left)+(tur?b('Ergebnisse',`sbOpen(${si})`,!left)+(_wpOf(s)?b('Wechsel',`turWpOpen(${si})`):''):'');   // between two games of a tournament
   const rep=isM&&!(tur?_turSum(s):sbResult(s));let ask=null;
   try{const g=_rpeSessGroups(D,s,si,season);if(g.open.length&&_rpeSessWindowOpen(s,si,season))ask={r:g.rated.length,n:g.rated.length+g.open.length,sent:!!(s.rpeGrp&&s.rpeGrp.t)};}catch(e){}
   const load=pri=>b(ask.sent?'Belastung '+ask.r+'/'+ask.n:pri?'Belastung abfragen':'Belastung<span class="hx-opt"> abfragen</span>',`rpeOpenFromHome(${si})`,pri),report=pri=>b(tur?'Ergebnisse':'Spielbericht',`sbOpen(${si})`,pri);
@@ -31796,7 +31837,7 @@ function hxRender(){
     const att=_hxAttHtml(c,roll,fi,'');
     let btns=roll?_hxNextBtns(D,s,fi,season,c):`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${fi})">Wer kommt?</button>`;
     if(!_hxOver(s)){
-      if(tur){if(!_sqStarted(s,season)&&canEdit())btns+=`<button type="button" class="hx-btn" onclick="squadOpen(${fi})"><span>Kader<span class="hx-opt"> ${_sqOf(s)?'ändern':'festlegen'}</span></span></button>`+(_sqOf(s)?`<button type="button" class="hx-btn" onclick="turBlOpen(${fi})"><span>Blöcke</span></button>`:'');}
+      if(tur){if(!_sqStarted(s,season)&&canEdit())btns+=`<button type="button" class="hx-btn" onclick="squadOpen(${fi})"><span>Kader<span class="hx-opt"> ${_sqOf(s)?'ändern':'festlegen'}</span></span></button>`+(_sqOf(s)?`<button type="button" class="hx-btn" onclick="turWpOpen(${fi})"><span>Wechsel<span class="hx-opt">paare</span></span></button>`:'');}
       else if(isM)btns+=`<button type="button" class="hx-btn" onclick="openLineupPlanner(${fi})" title="Aufstellung planen">Aufstellung<span class="hx-opt"> planen</span></button>`;
       else if(s.planLink)btns+=`<a class="hx-btn" href="${esc(s.planLink)}" target="_blank" rel="noopener">Trainingsplan</a>`;
       if(!isM&&typeof _tplHomeBtn==='function')btns+=_tplHomeBtn(fi);
@@ -31831,9 +31872,9 @@ function hxRender(){
       <span class="hx-meta"><span class="hx-mpre">${isM?'Nächstes '+_evW(s):'Danach'} · </span>${esc(w.charAt(0).toUpperCase()+w.slice(1))}${s.time?', '+esc(s.time):''}${isM&&_isTest(s)?' · Testspiel':isM&&s.homeAway?' · '+(s.homeAway==='home'?(tur?'Heim':'Heimspiel'):'auswärts'):''}</span>
       <h3 class="hx-h2 hx-match-t">${esc(isM?(s.label||_evW(s)):(s.focus||s.focus2||'Training'))}${_f2Html(s,esc)}</h3>
       ${_hxAttHtml(c,_isSessRollCallTime(si2),si2,isM?'dark':'')}
-      ${tur?`<div class="hx-lu${_sqOf(s)?' on':''}">${_sqOf(s)?(_blOf(s)?'Kader und Blöcke stehen':'Kader steht'):'Noch kein Kader'}</div>`:isM?(()=>{let has=false;try{const k=_mlKey(UI.currentTeam,season,si2);const lu=G.matchLineups&&G.matchLineups[k];has=!!(lu&&lu.slots&&Object.values(lu.slots).some(v=>v!=null&&v!==''));}catch(e){}
+      ${tur?`<div class="hx-lu${_sqOf(s)?' on':''}">${_sqOf(s)?(_wpOf(s)?'Kader und Wechsel stehen':'Kader steht'):'Noch kein Kader'}</div>`:isM?(()=>{let has=false;try{const k=_mlKey(UI.currentTeam,season,si2);const lu=G.matchLineups&&G.matchLineups[k];has=!!(lu&&lu.slots&&Object.values(lu.slots).some(v=>v!=null&&v!==''));}catch(e){}
         return `<div class="hx-lu${has?' on':''}">${has?'Aufstellung steht':'Noch keine Aufstellung'}</div>`;})():''}
-      <div class="hx-btns">${isM?`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${si2})">Wer kommt?</button>${!tur?`<button type="button" class="hx-btn dark ghost" onclick="openLineupPlanner(${si2})" title="Aufstellung planen">Aufstellung</button>`:canEdit()&&!_sqStarted(s,season)?(_sqOf(s)?`<button type="button" class="hx-btn dark ghost" onclick="turBlOpen(${si2})">Blöcke</button>`:`<button type="button" class="hx-btn dark ghost" onclick="squadOpen(${si2})">Kader</button>`):''}`:`<button type="button" class="hx-btn" onclick="openSessFromMain(${si2})">Wer kommt?</button>${typeof _tplHomeBtn==='function'?_tplHomeBtn(si2):''}`}</div>
+      <div class="hx-btns">${isM?`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${si2})">Wer kommt?</button>${!tur?`<button type="button" class="hx-btn dark ghost" onclick="openLineupPlanner(${si2})" title="Aufstellung planen">Aufstellung</button>`:canEdit()&&!_sqStarted(s,season)?(_sqOf(s)?`<button type="button" class="hx-btn dark ghost" onclick="turWpOpen(${si2})">Wechsel</button>`:`<button type="button" class="hx-btn dark ghost" onclick="squadOpen(${si2})">Kader</button>`):''}`:`<button type="button" class="hx-btn" onclick="openSessFromMain(${si2})">Wer kommt?</button>${typeof _tplHomeBtn==='function'?_tplHomeBtn(si2):''}`}</div>
     </section>`;
   }
   try{
@@ -32800,7 +32841,7 @@ function kbRender(){
     // First the squad, then the lineup: the yellow button is the next step
     let acts='';
     if(m&&ed){
-      const lu=_isTur(s)?`<button type="button" class="kb-lu alt" onclick="turBlOpen(${si})">Blöcke</button>`:`<button type="button" class="kb-lu${sqOn&&!q?' alt':''}" onclick="kbLineup()">${q?'Aufstellung aus dem Kader':'Aufstellung aus Zusagen'}</button>`;
+      const lu=_isTur(s)?`<button type="button" class="kb-lu alt" onclick="turWpOpen(${si})">Wechselpaare</button>`:`<button type="button" class="kb-lu${sqOn&&!q?' alt':''}" onclick="kbLineup()">${q?'Aufstellung aus dem Kader':'Aufstellung aus Zusagen'}</button>`;
       const sq=sqOn?`<button type="button" class="kb-lu${q?' alt':''}" onclick="squadOpen(${si})">${q?'Kader ändern':'Kader festlegen'}</button>`:'';
       if(lu||sq)acts=`<div class="kb-acts">${sqOn&&!q?sq+lu:lu+sq}</div>`;
     }
@@ -38207,7 +38248,7 @@ function _isTest(s){
 // against somebody: no line-up, no question about the load (games spread over the day: the number would be
 // wrong, 22.12.), no Spieler des Spiels, nothing for balance, goals, minutes and suspensions.
 //   s.tur = {g: [{k: created, o: opponent, f: ours, a: theirs, sc: [names]}], pl: place, of: teams, t, by}
-// The players see the games and the place, never who scored (as with a match), and nothing of the blocks (s.tur.bl).
+// The players see the games and the place, never who scored (as with a match), and nothing of the pairs (s.tur.wp).
 function _isTur(s){return !!(s&&s.type==='match'&&s.mk==='tur');}
 // "Hallencup Dortmund" says it itself, "TuS Musterstadt" becomes "Turnier TuS Musterstadt"
 function _turNm(s){const l=String((s&&s.label)||'').trim();return !l?'Turnier':/turnier|cup|pokal|masters|trophy|meisterschaft/i.test(l)?l:'Turnier '+l;}
@@ -45189,7 +45230,7 @@ _pubCleanupSchedule();
     </div>
     <div class="rc-tabs" id="sb-tabs" role="tablist" hidden>
       <button type="button" role="tab" data-t="g" onclick="sbTab('g')">Ergebnisse</button>
-      <button type="button" role="tab" data-t="b" onclick="sbTab('b')">Blöcke</button>
+      <button type="button" role="tab" data-t="w" onclick="sbTab('w')">Wechsel</button>
     </div>
   </div>
   <div class="rc-list sb-body" id="sb-body"></div>
