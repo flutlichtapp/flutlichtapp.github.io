@@ -69,8 +69,8 @@ const J=JSON.stringify;
   r=await p.evaluate(()=>{const t=document.getElementById('moWeekReport').textContent;return {a:/Auffällig diese Woche/.test(t),b:/Im Blick behalten/.test(t)};});
   ok(r.a&&!r.b,'Wochenbericht: „Auffällig diese Woche“ statt „Im Blick behalten“');
   // the news entry goes to the Spieltag
-  r=await p.evaluate(()=>({id:APP_NEWS[0].id,old:APP_NEWS.some(n=>n.id==='20261117-1'||n.id==='20261118-1'),go:APP_NEWS[0].go&&APP_NEWS[0].go[1]}));
-  ok(r.id==='20261121-1'&&!r.old&&r.go==='hxSpieltag()','Neuigkeit „Spieltag: Aufstellung und Kader auf einem Blatt“ ersetzt die vom 18.11.');
+  r=await p.evaluate(()=>{const n=APP_NEWS.find(x=>x.id==='20261121-1');return {n:!!n,old:APP_NEWS.some(n=>n.id==='20261117-1'||n.id==='20261118-1'),go:n&&n.go&&n.go[1]};});
+  ok(r.n&&!r.old&&r.go==='hxSpieltag()','Neuigkeit „Spieltag: Aufstellung und Kader auf einem Blatt“ ersetzt die vom 18.11.');
   ok(!errs.length,'keine Fehler'+(errs.length?': '+errs[0]:''));await c.close();}
 
  // ── "Nur ansehen": Spieltag to look at (1.2.155; before: the Tafel), nothing to change
@@ -96,10 +96,10 @@ const J=JSON.stringify;
   const {p,c,errs}=await open(b,{vp:{width:w,height:h},time:MI});
   const r=await p.evaluate(()=>{const sc=document.getElementById('hxHome'),top=document.querySelector('#hxHome .hx-nwtop'),card=document.querySelector('#hxHome .hx-card.hx-nw');
     return {over:sc.scrollHeight-sc.clientHeight,top:!!(top&&top.offsetParent),card:!!(card&&card.offsetParent),t:top?top.textContent.replace(/\s+/g,' ').trim():'',
-      inHead:!!(top&&top.closest('.hx-top'))};});
+      inHead:!!(top&&top.closest('.hx-top')),n0:APP_NEWS[0].t};});
   ok(r.over<=0&&r.top&&!r.card&&r.inHead,`Übersicht ${w}×${h} mit Neuigkeit: ohne Scrollen, Neuigkeit oben neben der Begrüßung (${r.over})`);
   if(w===1536&&h===730){
-    ok(/^Neu: Spieltag: Aufstellung und Kader auf einem Blatt/.test(r.t),'Text: „Neu: Spieltag: Aufstellung und Kader auf einem Blatt …“');
+    ok(r.t.indexOf('Neu: '+r.n0)===0,'Text: „Neu: …“ mit der neuesten Neuigkeit ('+r.t.slice(0,60)+')');
     if(out)await p.screenshot({path:out+'/spieltag133_uebersicht.png'});
     await p.click('#hxHome .hx-nwtop-go');await p.waitForTimeout(300);
     const o=await p.evaluate(()=>document.getElementById('moNews').classList.contains('open'));

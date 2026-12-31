@@ -35,6 +35,10 @@ const TR=[
  ['spieler-link',"openPlayerStats(4,{edit:true});document.querySelectorAll('#moPlayer details').forEach(d=>d.open=true);"],
  ['spieler-details',"openPlayerStats(2);document.querySelectorAll('#moPlayer details').forEach(d=>d.open=true);"],
  ['saison-fragen',"kaderGo('saison');slpState.formation='3-5-2';slpRender();closeSeasonLineup();"],
+ // 1.2.187/188: absence entered by a trainer, squad depth, search, friendly, substitutions, entries that wait
+ ['abwesend',"abwNew(3);abnLen(14);"],['abwesend-aendern',"abwNew(3);abnSave();const k=Object.keys(cd().players[3].abw||{})[0];abwNew(3,{key:k});"],['abwesend-termin',"abwNew(3);abnLen(21);abnSave();openSessStats(next('training'));document.querySelector('.ssx-abw')?.scrollIntoView({block:'center'});"],
+ ['kadertiefe',"kaderGo('saison');depthOpen();"],['kadertiefe-ende',"kaderGo('saison');depthOpen();document.querySelector('#moDepth .mob').scrollTop=9999;"],['kadertiefe-sommer',"kaderGo('saison');cd().players.forEach((q,i)=>{if(i%3===0)q.birthdate='2008-03-0'+(1+i%9);});depthOpen();depthNext(true);"],
+ ['suche-spieler',"openSearch();document.getElementById('search-input').value='iv';renderSearchResults();"],['neues-spiel',"openM('moMatch');setMK('test');"],['bericht-wechsel',"sbOpen(last('match'));sbSubStart();"],
  ['set-bild',"openSettings('verein');document.querySelectorAll('#setLogoDel,#setHeroDel,#add-photo-del').forEach(b=>b.style.display='');"],
 ];
 const scan=lim=>{

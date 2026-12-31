@@ -251,7 +251,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 .sb-btn{flex:1;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font:700 .86rem 'Barlow',sans-serif;cursor:pointer;}
 .sb-btn-p{background:#2E8B5E;border-color:#2E8B5E;}
 .sb-btn:disabled{opacity:.45;cursor:default;}
-@media(max-width:480px){.sb-subf{grid-template-columns:1fr 1fr;}.sb-f-m{grid-column:1/-1;}}
+@media(max-width:480px){.sb-subf{grid-template-columns:1fr 1fr;}.sb-f-m{grid-column:1/-1;}.sb-f-b{flex-wrap:wrap;}.sb-f-b .sb-btn-q{flex-basis:100%;}}
 /* who played */
 .sb-pl{margin-bottom:4px;border-radius:10px;background:rgba(255,255,255,.04);}
 .sb-pl.open{background:rgba(255,255,255,.1);}
@@ -860,8 +860,9 @@ tr:hover .drb{color:var(--gm);}
 .mob-hr{border:none;border-top:1px solid var(--gl);margin:10px 0;}
 input[type="date"]{cursor:pointer;}
 .radio-row{display:flex;gap:8px;margin-bottom:10px;}
-.radio-opt{display:flex;align-items:center;gap:5px;padding:6px 12px;border:1.5px solid var(--gl);border-radius:7px;cursor:pointer;font-size:.8rem;font-weight:600;color:var(--gd);transition:all .13s;}
-.radio-opt.sel{border-color:var(--mc1);background:rgba(176,48,0,.07);color:var(--mc1);}
+.radio-opt{display:flex;align-items:center;gap:5px;min-height:38px;padding:0 16px;border:1.5px solid var(--gl);border-radius:999px;cursor:pointer;font-size:.8rem;font-weight:600;color:var(--gd);transition:all .13s;}
+.radio-opt.sel{border-color:var(--hx-nav,#0E2350);background:var(--hx-nav,#0E2350);color:#fff;}
+.etc-ic{display:inline-flex;width:28px;justify-content:center;color:var(--hx-ink2,var(--gd));}
 .dow-grid{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;}
 .dow-btn{padding:5px 8px;border:1.5px solid var(--gl);border-radius:6px;cursor:pointer;font-family:'Barlow',sans-serif;font-size:.73rem;font-weight:700;color:var(--gd);background:#fff;transition:all .12s;user-select:none;}
 .dow-btn.sel{border-color:var(--bm);background:rgba(22,89,184,.1);color:var(--bm);}
@@ -1856,7 +1857,9 @@ select.slp-fmt-btn option:checked{background:var(--bm);color:#fff;}
 .sr-section{padding:6px 14px 4px;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gm);}
 .sr-item{display:grid;grid-template-columns:32px 1fr auto;gap:10px;padding:8px 14px;cursor:pointer;align-items:center;border-left:3px solid transparent;}
 .sr-item:hover,.sr-item.sel{background:rgba(22,89,184,.08);border-left-color:var(--bm);}
-.sr-icon{font-size:1.1rem;text-align:center;}
+.sr-ic{display:inline-flex;color:var(--hx-muted,var(--gm));}
+@media (hover:none){.sr-keys,.sr-arrow{display:none !important;}}
+.sr-icon{display:flex;justify-content:center;color:var(--hx-muted,var(--gm));}
 .sr-label{font-size:.84rem;color:var(--bd);font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .sr-meta{font-size:.7rem;color:var(--gm);margin-top:2px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .sr-arrow{font-size:.82rem;color:var(--gm);opacity:.4;transition:opacity .15s,transform .15s;}
@@ -2353,6 +2356,7 @@ body.player-mode .fl .fl-gfb.old{background:none;border-left-color:var(--fl-line
 .rc-pzb{margin-left:auto;flex:none;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;}
 .rc-pzb:hover{background:rgba(255,255,255,.1);}
 .ssx-pz .ssx-chip{opacity:.85;}
+.ssx-abw{margin-left:6px;font-size:.76rem;font-weight:500;color:var(--hx-muted,var(--gm));}
 .ssx-pzt{margin-left:6px;font-size:.72rem;font-weight:600;color:var(--hx-blue,var(--bm));}
 /* Balanced tile rows (1.2.49, _balTiles): flex instead of an auto-fit grid */
 [data-bal]{display:flex !important;flex-wrap:wrap;}
@@ -2825,7 +2829,7 @@ body.player-mode .rpo-mbtn.rpo-verify-ok{background:var(--fl-lamp);border-color:
 .load-note{font-size:.66rem;color:var(--gm);margin-top:8px;line-height:1.4;}
 .ico-loc{vertical-align:-.13em;opacity:.85;}
 .u-empty-icon .ico-loc{width:1.8rem;height:1.8rem;}
-.loc-field{display:flex;align-items:center;gap:6px;}
+.loc-field{display:flex;align-items:center;gap:6px;margin-bottom:10px;}
 .loc-field input{flex:1;min-width:0;}
 .loc-mgr-btn{flex-shrink:0;padding:6px 10px;font-size:.8rem;}
 .loc-row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--gl);}
@@ -3444,7 +3448,7 @@ body.design-heute .lp-nik-t{color:var(--hx-muted);}
   padding:11px 13px;border-radius:12px;border:1px solid transparent;cursor:pointer;
   font-family:'Barlow',sans-serif;transition:transform .1s,box-shadow .12s;}
 .rpe-card:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.12);}
-.rpe-card-ic{font-size:1.3rem;flex-shrink:0;}
+.rpe-card-ic{display:inline-flex;flex-shrink:0;color:var(--hx-ink2,var(--gd));}
 .rpe-card-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
 .rpe-card-txt b{font-size:.86rem;}
 .rpe-card-txt span{font-size:.68rem;opacity:.9;}
@@ -3862,7 +3866,7 @@ body.design-kabine:not(.theme-dark) .mob .db-h{font-family:var(--d-num);font-wei
 .set-nav-it,.set-link{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:none;background:none;border-radius:9px;cursor:pointer;text-align:left;font-family:'Barlow',sans-serif;color:var(--gd);box-sizing:border-box;}
 .set-nav-it:hover{background:rgba(0,0,0,.05);}
 .set-nav-it.on{background:var(--bm);color:#fff;}
-.set-nav-ic{font-size:1.1rem;width:26px;text-align:center;flex-shrink:0;}
+.set-nav-ic{display:inline-flex;justify-content:center;width:26px;flex-shrink:0;}
 .set-nav-tx{display:flex;flex-direction:column;min-width:0;gap:1px;}
 .set-nav-tx b{font-size:.88rem;font-weight:700;}
 .set-nav-tx small{font-size:.7rem;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -4251,6 +4255,23 @@ body.design-heute.hxk-dk .calx-e:hover{filter:brightness(1.15);}
 .abw-c-s.st1{background:#DDF3E6;color:#16653A;}
 .abw-c-f{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
 .pst-line.pst-abw{border-left:3px solid #E0912F;}
+/* 1.2.188 a trainer enters an absence */
+.abn-d{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:4px;}
+.abn-d label{display:block;font-size:.8rem;font-weight:600;color:var(--hx-muted,var(--gm));text-transform:none;letter-spacing:0;}
+.abn-d input{display:block;width:100%;min-width:0;margin-top:4px;min-height:46px;box-sizing:border-box;font-size:1rem;}
+.abn-q{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;}
+.abn-chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--hx-line,var(--gl));background:var(--hx-field,#fff);color:var(--hx-ink,var(--gd));font:600 .88rem 'Barlow',sans-serif;cursor:pointer;}
+.abn-chip.on{background:var(--hx-solid,var(--hx-nav,#0E2350));border-color:var(--hx-solid,var(--hx-nav,#0E2350));color:var(--hx-on-solid,#fff);}
+.abn-how{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 0;padding:4px;border-radius:14px;background:var(--hx-ground,#EEF2F8);}
+.abn-how button{min-height:42px;border:0;border-radius:11px;background:none;color:var(--hx-ink2,var(--gd));font:600 .9rem 'Barlow',sans-serif;cursor:pointer;}
+.abn-how button.on{background:var(--hx-field,#fff);color:var(--hx-ink,var(--gd));box-shadow:0 1px 3px rgba(10,20,50,.16);}
+.abw-c-list li.abn-k{color:var(--hx-muted,var(--gm));}
+.abw-c-list li small{font-size:.8rem;}
+#abn-pz:empty{display:none;}
+#abn-del[hidden]{display:none !important;}
+#abn-pz .pst-link{margin:0;padding:0;min-height:0;font-size:inherit;}
+.pst-line.pst-abw{padding-left:10px;}
+body.design-heute.hxk-dk .abn-how button.on{background:color-mix(in srgb,#fff 17%,transparent);color:#fff;box-shadow:none;}
 .wt-pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;border:1px solid var(--hx-line,#C8D1DE);background:transparent;color:var(--hx-ink2,#33425F);font:700 .78rem/1.5 'Barlow',sans-serif;white-space:nowrap;max-width:14em;overflow:hidden;text-overflow:ellipsis;}
 button.wt-pill{cursor:pointer;}
 button.wt-pill:hover{border-color:var(--hx-muted,#465472);}
@@ -4860,6 +4881,30 @@ body.design-heute .lp-out-h{color:var(--hx-muted);}
 body.design-heute .slp-pcard{display:flex;}
 body.design-heute #moSeasonLineup .slp-body{gap:16px;padding:16px max(40px,calc((100% - 1320px) / 2 + 40px)) 20px;box-sizing:border-box;}
 body.design-heute .slp-gcard .kb-head{gap:6px;}
+/* 1.2.188 Kadertiefe */
+.dp-seg{margin:2px 0 10px;}
+.dp-seg[hidden]{display:none;}
+.dp-sum{margin:0 0 10px;font-size:.95rem;line-height:1.45;color:var(--hx-muted,var(--gm));}
+.dp-sum .r{color:var(--hx-bad,#A52F35);}.dp-sum .a{color:var(--hx-warn,#8A5212);}.dp-sum .g{color:var(--hx-ok,#1E6B46);}
+.dp-old,.dp-free,.dp-leg,.dp-no{margin:0 0 10px;font-size:.86rem;line-height:1.5;color:var(--hx-ink2,var(--gd));}
+.dp-old span,.dp-free span{color:var(--hx-muted,var(--gm));}
+.dp-free{margin-top:12px;}.dp-free + .dp-free{margin-top:0;}.dp-leg{font-size:.78rem;color:var(--hx-muted,var(--gm));}
+.dp-r{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--hx-line,var(--gl));}
+.dp-p{display:flex;align-items:center;gap:5px;}
+.dp-p small{font-size:.78rem;color:var(--hx-muted,var(--gm));}
+.dp-n{display:flex;flex-wrap:wrap;gap:6px;min-width:0;}
+.dp-c{display:block;text-align:left;padding:6px 11px;border-radius:12px;border:1px solid var(--hx-line,var(--gl));background:var(--hx-field,#fff);color:var(--hx-ink,var(--gd));font:inherit;line-height:1.25;cursor:pointer;}
+.dp-c b{display:block;font-size:.92rem;font-weight:700;}
+.dp-c small{font-size:.76rem;color:var(--hx-muted,var(--gm));}
+.dp-c i{font-style:normal;}.dp-c i.w{color:var(--hx-warn,#8A5212);font-weight:700;}.dp-c i.o{color:var(--hx-bad,#A52F35);}
+.dp-c.k b{font-weight:600;}.dp-c.l{border-style:dashed;}.dp-c.l b{font-weight:500;font-style:italic;}
+.dp-e{font-size:.88rem;color:var(--hx-muted,var(--gm));}
+.dp-s{justify-self:end;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap;background:var(--hx-ok-bg,#E2F2E9);color:var(--hx-ok,#1E6B46);}
+.dp-r.l1 .dp-s{background:var(--hx-warn-bg,#FBEBD6);color:var(--hx-warn,#8A5212);}
+.dp-r:is(.l2,.l3) .dp-s{background:var(--hx-bad-bg,#F8DEDF);color:var(--hx-bad,#A52F35);}
+@media (max-width:560px){.dp-r{grid-template-columns:1fr auto;}.dp-s{grid-area:1 / 2;}.dp-n{grid-area:2 / 1 / 3 / 3;}}
+.slp-depth{display:inline-flex;align-items:center;min-height:36px;margin:0;padding:0;border:0;background:none;color:var(--hx-blue,#1659B8);font:600 .86rem 'Barlow',sans-serif;cursor:pointer;text-align:left;}
+.slp-depth:hover{text-decoration:underline;}
 body.design-heute .slp-gaps b{font-family:inherit;font-size:.86rem;font-weight:700;}
 body.design-heute .slp-leg2{display:flex;justify-content:center;gap:16px;padding:8px 12px 12px;font-size:.78rem;color:var(--hx-muted);flex-shrink:0;}
 body.design-heute .slp-leg2 span{display:inline-flex;align-items:center;gap:6px;}
@@ -7216,7 +7261,7 @@ body.design-heute.hxk-dk #mcd-title{color:var(--hk-bad) !important;}
 body.design-heute.hxk-dk button[onclick="resetAppearance()"]{color:var(--hk-bad) !important;background:var(--hk-bad-bg) !important;border-color:color-mix(in srgb,var(--hk-bad) 35%,transparent) !important;}
 body.design-heute.hxk-dk{--hk-nr:#FFD36B;}
 body.design-heute.hxk-dk :is(.ssx-pb:not(.ssx-pb-none),.kb-pb){filter:invert(.9) hue-rotate(180deg) saturate(1.2);}
-body.design-heute.hxk-dk .radio-opt.sel{border-color:var(--hk-warn);background:color-mix(in srgb,var(--hk-warn) 14%,transparent);color:var(--hk-warn);}
+body.design-heute.hxk-dk .radio-opt.sel{border-color:var(--hx-yellow);background:var(--hx-yellow);color:#0B1A38;}
 body.design-heute.hxk-dk .full-table td{color:var(--hk-ink);}
 body.design-heute.hxk-dk :is(.tpl-tot .ok,.tpl-gyes .big){color:var(--hk-ok);}
 body.design-heute.hxk-dk :is(.tpl-tot .under,.tpl-gout b.exc){color:var(--hk-warn);}
@@ -7501,7 +7546,7 @@ if(window._fbBlocked){
 <div class="mo hx-panel" id="moPlayer"><div class="mob" style="width:440px;max-width:96vw;">
   <div class="ps-sticky">
   <div class="ps-title-row">
-    <h3 class="ps-title">👤 Spielerprofil</h3>
+    <h3 class="ps-title">Spielerprofil</h3>
     <div class="ps-head-btns">
       <span class="pnav" id="pnav-p"></span>
       <button class="btn" aria-label="Zurück" id="ps-back-btn" style="font-size:.76rem;background:var(--ow);color:var(--bd);border:1.5px solid var(--gl);" onclick="playerGoBack()"><span class="ps-b-lbl">← Zurück</span><span class="ps-b-ico">←</span></button>
@@ -7552,8 +7597,9 @@ if(window._fbBlocked){
   </div>
   <div id="ps-note-card"></div>
   <div id="ps-ext-btn-wrap" style="margin:2px 0 12px;">
-    <button class="btn bp" id="ps-ext-btn" onclick="openPlayerStatsExt()" style="width:100%;justify-content:center;font-size:.8rem;padding:9px 14px;">📊 Alle Statistiken</button>
-    <button class="btn" id="ps-preview-btn" onclick="psPreviewPlayer()" style="display:none;width:100%;justify-content:center;font-size:.8rem;padding:9px 14px;margin-top:6px;background:var(--ow);color:var(--bd);border:1.5px solid var(--gl);" title="Das Spieler-Menü so sehen, wie dieser Spieler es sieht — ohne zu speichern">👁 Spieleransicht</button>
+    <button class="btn bp" id="ps-ext-btn" onclick="openPlayerStatsExt()" style="width:100%;justify-content:center;font-size:.8rem;padding:9px 14px;">Alle Statistiken</button>
+    <button class="btn bs" id="ps-gb-btn" onclick="gbPrint(currentPI)" style="display:none;width:100%;justify-content:center;font-size:.8rem;padding:9px 14px;margin-top:6px;" title="Eine Seite für das Gespräch mit ihm: Training, Spiele, Ziele und Platz zum Schreiben">Gesprächsbogen drucken</button>
+    <button class="btn" id="ps-preview-btn" onclick="psPreviewPlayer()" style="display:none;width:100%;justify-content:center;font-size:.8rem;padding:9px 14px;margin-top:6px;background:var(--ow);color:var(--bd);border:1.5px solid var(--gl);" title="Das Spieler-Menü so sehen, wie dieser Spieler es sieht — ohne zu speichern">Spieleransicht</button>
   </div>
   <!-- Everything below is the former front page: still here, still updated by
        the same code, but folded away. The card should answer "who is this and
@@ -7561,11 +7607,11 @@ if(window._fbBlocked){
   <details class="ps-more">
     <summary class="ps-more-sum"><span>Weitere Details</span><span class="ps-more-chev">›</span></summary>
     <div class="ps-more-body">
-      <div class="sec" id="ps-focuses-sec" style="margin-bottom:6px;">🎯 Schwerpunkte</div>
+      <div class="sec" id="ps-focuses-sec" style="margin-bottom:6px;">Schwerpunkte</div>
       <div id="ps-focuses" style="margin-bottom:12px;"></div>
-      <div class="sec" id="ps-notes-sec" style="margin-bottom:6px;">📜 Notizen-Timeline <span id="ps-notes-count" style="font-size:.7rem;color:var(--gm);font-weight:500;margin-left:6px;"></span></div>
+      <div class="sec" id="ps-notes-sec" style="margin-bottom:6px;">Notizen-Timeline <span id="ps-notes-count" style="font-size:.7rem;color:var(--gm);font-weight:500;margin-left:6px;"></span></div>
       <div id="ps-notes-timeline" style="margin-bottom:12px;"></div>
-      <div class="sec" style="margin-bottom:6px;">📋 Alle Einheiten</div>
+      <div class="sec" style="margin-bottom:6px;">Alle Einheiten</div>
       <div class="sess-list" id="ps-sessions"></div>
     </div>
   </details>
@@ -7668,13 +7714,13 @@ if(window._fbBlocked){
         <button class="btn" style="background:#E8C840;color:#0B2550;border:1.5px solid #D6B42A;font-size:.78rem;font-weight:700;" onclick="tplOpen(_currentSessIdx,{pitch:1})">▶ Auf dem Platz</button>
       </div>
       <div id="ss-plan-btn-wrap" style="display:none;">
-        <button class="btn" style="background:rgba(232,200,64,.2);color:#6b5200;border:1.5px solid rgba(214,180,40,.65);font-size:.78rem;font-weight:700;" onclick="tplOpen(_currentSessIdx)">📝 Trainingsplan</button>
+        <button class="btn" style="background:rgba(232,200,64,.2);color:#6b5200;border:1.5px solid rgba(214,180,40,.65);font-size:.78rem;font-weight:700;" onclick="tplOpen(_currentSessIdx)">Trainingsplan</button>
       </div>
       <div id="ss-lineup-btn-wrap" style="display:none;">
-        <button class="btn" style="background:rgba(39,174,96,.15);color:#1a7a40;border:1.5px solid rgba(39,174,96,.4);font-size:.78rem;" onclick="openLineupForSess()">⚽ Aufstellung planen</button>
+        <button class="btn" style="background:rgba(39,174,96,.15);color:#1a7a40;border:1.5px solid rgba(39,174,96,.4);font-size:.78rem;" onclick="openLineupForSess()">Aufstellung planen</button>
       </div>
       <div id="ss-lineup-view-wrap" style="display:none;">
-        <button class="btn" style="background:rgba(52,152,219,.15);color:#1f6ea8;border:1.5px solid rgba(52,152,219,.4);font-size:.78rem;" onclick="openLineupForSess()">📋 Aufstellung ansehen</button>
+        <button class="btn" style="background:rgba(52,152,219,.15);color:#1f6ea8;border:1.5px solid rgba(52,152,219,.4);font-size:.78rem;" onclick="openLineupForSess()">Aufstellung ansehen</button>
       </div>
       </div><!-- /ss-actions -->
       <div id="ss-report-wrap" style="display:none;"></div>
@@ -7711,7 +7757,7 @@ if(window._fbBlocked){
 <!-- Templates Management -->
 <div class="mo" id="moTemplates" style="z-index:870;"><div class="mob" style="width:520px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column;position:relative;">
   <button class="mob-close-x" onclick="closeM('moTemplates')" aria-label="Schließen">✕</button>
-  <h3 style="margin:0 0 6px;color:var(--bd);padding-right:32px;">📋 Vorlagen verwalten</h3>
+  <h3 style="margin:0 0 6px;color:var(--bd);padding-right:32px;">Vorlagen verwalten</h3>
   <div id="tpl-list" style="overflow-y:auto;flex:1;"></div>
 </div></div>
 
@@ -7723,8 +7769,8 @@ if(window._fbBlocked){
     <div style="flex:1;">
       <div style="font-size:.7rem;font-weight:700;color:var(--gd);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;">Profilfoto (optional)</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn bs" type="button" onclick="pickAddPlayerPhoto()" style="font-size:.74rem;">📷 Foto wählen</button>
-        <button class="btn" type="button" id="add-photo-del" onclick="removeAddPlayerPhoto()" style="background:rgba(231,76,60,.1);color:#c0392b;border:1px solid rgba(231,76,60,.3);font-size:.74rem;display:none;">🗑 Entfernen</button>
+        <button class="btn bs" type="button" onclick="pickAddPlayerPhoto()" style="font-size:.74rem;">Foto wählen</button>
+        <button class="btn" type="button" id="add-photo-del" onclick="removeAddPlayerPhoto()" style="background:rgba(231,76,60,.1);color:#c0392b;border:1px solid rgba(231,76,60,.3);font-size:.74rem;display:none;">Entfernen</button>
       </div>
     </div>
   </div>
@@ -7752,39 +7798,39 @@ if(window._fbBlocked){
       <div id="add-pos2-sel"></div>
     </div>
     <div>
-      <label>🦵 Fuß</label>
+      <label>Fuß</label>
       <div id="add-foot-sel"></div>
     </div>
   </div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
     <div>
-      <label>🎫 Spieler-Passnummer</label>
+      <label>Spieler-Passnummer</label>
       <input type="text" id="newPassnr" placeholder="z.B. 12345678" style="margin-bottom:0;"/>
     </div>
     <div>
-      <label>🎂 Geburtsdatum</label>
+      <label>Geburtsdatum</label>
       <input type="date" id="newBirthdate" style="margin-bottom:0;"/>
     </div>
   </div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
     <div>
-      <label>📞 Telefon</label>
+      <label>Telefon</label>
       <input type="tel" id="newPhone" placeholder="z.B. +49 170 1234567" style="margin-bottom:0;"/>
     </div>
     <div>
-      <label>✉️ E-Mail</label>
+      <label>E-Mail</label>
       <input type="email" id="newEmail" placeholder="z.B. spieler@email.de" style="margin-bottom:0;"/>
     </div>
   </div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;align-items:end;">
     <div>
-      <label>📅 Dabei seit</label>
+      <label>Dabei seit</label>
       <input type="date" id="newJoinDate" style="margin-bottom:0;"/>
     </div>
     <div style="font-size:.68rem;color:var(--mu,#8a93a6);line-height:1.3;padding-bottom:6px;">Einheiten vor diesem Datum zählen nicht in seine Statistik.</div>
   </div>
   <label class="ap-trial"><input type="checkbox" id="newTrial"><span><b>Probetraining</b> – wird erfasst, zählt aber erst nach „Aufnehmen“</span></label>
-  <label>📝 Kommentar</label>
+  <label>Kommentar</label>
   <textarea id="newNote" rows="2" placeholder="z. B. Absprachen, Stärken, woran er arbeitet" style="width:100%;padding:7px;border:1.5px solid var(--gl);border-radius:7px;font-family:'Barlow',sans-serif;font-size:.8rem;resize:vertical;margin-bottom:8px;"></textarea>
   <div class="mob-btns">
     <button class="btn bp" onclick="addPlayer()">＋ Hinzufügen</button>
@@ -7796,7 +7842,7 @@ if(window._fbBlocked){
 <div class="mo" id="moSession" style="z-index:860;"><div class="mob" style="width:350px;">
   <h3>Training hinzufügen</h3>
   <div id="tpl-training-row" style="display:none;margin-bottom:10px;padding:8px 10px;background:rgba(22,89,184,.06);border:1px solid rgba(22,89,184,.2);border-radius:7px;">
-    <label style="font-size:.7rem;color:var(--bm);font-weight:600;margin:0 0 4px;">📋 Vorlage anwenden</label>
+    <label style="font-size:.7rem;color:var(--bm);font-weight:600;margin:0 0 4px;">Vorlage anwenden</label>
     <div style="display:flex;gap:6px;">
       <select id="tpl-training-sel" onchange="applyTemplate('training',this.value)" style="flex:1;padding:5px 7px;font-size:.78rem;border:1px solid var(--gl);border-radius:5px;background-color:var(--hx-field,#fff);color:var(--hx-ink,#0E2350);"></select>
       <button class="btn bs" style="font-size:.66rem;padding:4px 9px;" onclick="manageTemplates()" title="Vorlagen verwalten">⚙</button>
@@ -7818,21 +7864,26 @@ if(window._fbBlocked){
 
 <!-- Add Match -->
 <div class="mo" id="moMatch" style="z-index:860;"><div class="mob" style="width:370px;">
-  <h3>⚽ Spiel hinzufügen</h3>
+  <h3>Spiel hinzufügen</h3>
   <label>Datum</label><input type="date" id="newMatchDate"/>
   <label>Uhrzeit</label><input type="time" id="newMatchTime" value="15:00"/>
   <label>Gegner</label><input type="text" id="newMatchLabel" list="gegner-list" placeholder="z.B. SV Musterstadt"/>
   <datalist id="gegner-list"></datalist>
   <label>Heim / Auswärts</label>
   <div class="radio-row">
-    <div class="radio-opt sel" id="ha-home" onclick="setHA('home')">🏠 Heim</div>
-    <div class="radio-opt" id="ha-away" onclick="setHA('away')">🚌 Auswärts</div>
+    <div class="radio-opt sel" id="ha-home" onclick="setHA('home')">Heim</div>
+    <div class="radio-opt" id="ha-away" onclick="setHA('away')">Auswärts</div>
+  </div>
+  <label>Art</label>
+  <div class="radio-row">
+    <div class="radio-opt sel" id="mk-liga" onclick="setMK('liga')">Meisterschaft</div>
+    <div class="radio-opt" id="mk-test" onclick="setMK('test')">Testspiel</div>
   </div>
   <label>Ort</label>
   <div class="loc-field" id="newMatchLocWrap"></div>
   <label>Dauer (Minuten)</label><input type="number" id="newMatchDur" value="90" min="15" max="240" step="5"/>
   <div class="mob-btns">
-    <button class="btn bp" onclick="addMatch()">⚽ Eintragen</button>
+    <button class="btn bp" onclick="addMatch()">Eintragen</button>
     <button class="btn bs" onclick="closeM('moMatch')">Abbrechen</button>
   </div>
 </div></div>
@@ -7851,7 +7902,7 @@ if(window._fbBlocked){
 
 <!-- Gen Plan -->
 <div class="mo hx-full" id="moGenSch" style="z-index:860;"><div class="mob" style="width:410px;">
-  <h3>⚙️ Trainingsplan generieren</h3>
+  <h3>Trainingsplan generieren</h3>
   <div style="background:rgba(231,76,60,.08);border-left:3px solid #e74c3c;padding:9px 11px;border-radius:5px;margin:0 0 12px;font-size:.74rem;color:#7a2828;line-height:1.4;">
     ⚠️ <strong>Achtung:</strong> Alle bestehenden Trainings im gewählten Zeitraum werden überschrieben. Spiele bleiben unverändert.
   </div>
@@ -7948,12 +7999,12 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.187'; // v1.2.187: Was ein Trainer ohne Internet einträgt, bleibt auf dem Gerät und geht raus, sobald wieder Empfang da ist – auch wenn die App zwischendurch geschlossen war. Die Übersicht zeigt nach Training und Spiel den nächsten Schritt.
-const APP_VERSION_LABEL='1.2.187';
+const APP_VERSION='1.2.188'; // v1.2.188: Ein Trainer trägt nach einem Anruf eine Abwesenheit von … bis … ein; Gesprächsbogen zum Drucken; Kadertiefe je Position; „Testspiel“ steht am Spiel selbst; Suche und Einstellungen mit den Symbolen der App.
+const APP_VERSION_LABEL='1.2.188';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
-const APP_RELEASE_TS=1798673754352; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
+const APP_RELEASE_TS=1798677621319; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
 // ── Neu in Flutlicht (1.2.63) ──────────────────────────────────
 // News for the trainers, newest first. Rules (Artem 27./28.10.):
 // - only what changes their routine or a new tool they will use — not small
@@ -7975,6 +8026,9 @@ const _dotJoin=(...a)=>a.map(x=>String(x||'').trim()).filter(Boolean).join(' \u0
 function _clubSlug(){return (_clubName()||'Flutlicht').replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g,'-').replace(/^-|-$/g,'')||'Flutlicht';}
 function _clubInfo(){const c=(G&&G.club&&typeof G.club==='object')?G.club:{};return {name:_clubName(),resp:String(c.resp||''),addr:String(c.addr||''),mail:String(c.mail||''),dsb:String(c.dsb||'')};}
 const APP_NEWS=[
+  {id:'20261231-3',d:'31.12.',t:'Ohne Empfang eintragen',x:'Was du in der Kabine ohne Netz einträgst, bleibt auf dem Handy und geht von selbst raus, sobald wieder Empfang da ist – auch wenn du die App zwischendurch schließt. Auch den Trainingsplan siehst du auf dem Platz ohne Netz.'},
+  {id:'20261231-2',d:'31.12.',t:'Länger nicht da',x:'Sagt dir ein Spieler, dass er länger fehlt, trägst du es einmal ein: am Termin auf seinen Namen tippen oder im Profil unter „Status“. Alle Termine in der Zeit sind dann erledigt, auch die, die noch dazukommen.'},
+  {id:'20261231-1',d:'31.12.',t:'Für die Winterpause: Gesprächsbogen und Kadertiefe',x:'Im Spielerprofil druckst du eine Seite für das Gespräch: Training, Spielzeit, Ziele und Platz zum Schreiben. Im Saisonkader zeigt „Kadertiefe“, auf welcher Position euch jemand fehlt – jetzt und ab Sommer.',go:['Zur Kadertiefe','depthOpen()']},
   {id:'20261121-1',d:'21.11.',t:'Spieltag: Aufstellung und Kader auf einem Blatt',x:'Unter „Spieltag“ öffnet sich jetzt gleich das Feld. Stell auf, wie du es dir vorstellst – „Kader festlegen“ oben beim Spiel hat alle vom Feld und von der Bank schon ausgewählt, dazu noch der Treffpunkt. Daneben stehen die Spieler nach Linien, mit ihrer Anwesenheit der letzten fünf Termine. Gegner und Matchplan öffnest du direkt von dort.',go:['Zum Spieltag','hxSpieltag()']},
   {id:'20261116-1',d:'16.11.',t:'Neue Adresse: FlutlichtApp.de',x:'Flutlicht ist umgezogen. Alte Links führen automatisch hierher. Einmal neu anmelden, Benachrichtigungen unter Einstellungen → Benachrichtigungen neu einschalten und den Kalender, falls abonniert, neu abonnieren.',go:['Zu den Benachrichtigungen',"hxGo('settings')"]},
   {id:'20261112-2',d:'12.11.',t:'Spieler des Monats',x:'In der Statistik wählt ihr jeden Monat einen Spieler des Monats. Flutlicht schlägt vor, wer im Training am häufigsten da war, danach zählen ▲ und Spieler des Spiels; die Spieler sehen ihn zwei Wochen lang in ihrer App, mit eurem Satz und ohne Zahlen.',go:['Zur Statistik',"hxGo('stats')"]},
@@ -8513,7 +8567,7 @@ function zlRuleRender(){
   const box=document.getElementById('zlBox');if(!box)return;
   if(!CU||!(typeof canEdit==='function'&&canEdit())){box.innerHTML='';return;}
   const t=UI.currentTeam||'',R=_zlRule(t),e=escapeHtml;
-  box.innerHTML=`<div class="setting-label ay-h">🎯 Entwicklungsziele <span>${e(t)}</span></div>
+  box.innerHTML=`<div class="setting-label ay-h">Entwicklungsziele <span>${e(t)}</span></div>
     <p class="ay-note">Ziele legt ihr im Spielerprofil an, alle zusammen stehen unter Kader → Ziele. Der Spieler sieht seine Ziele und eure Rückmeldungen in seiner App.</p>
     <div class="setting-row"><div><div class="setting-label"><label for="zl-fbw">Rückmeldung</label></div><div class="setting-sub">so lange ohne Rückmeldung, dann erinnert „Im Blick behalten“</div></div>
       <div class="setting-control"><select id="zl-fbw" onchange="zlRuleSet(this.value)">${[[2,'2 Wochen'],[3,'3 Wochen'],[4,'4 Wochen'],[6,'6 Wochen'],[8,'8 Wochen'],[0,'nie erinnern']].map(([v,l])=>`<option value="${v}"${R.fb===v?' selected':''}>${l}</option>`).join('')}</select></div></div>`;
@@ -8583,7 +8637,7 @@ function _privHtml(){
       'Spielberichte: Startelf, Wechsel, Minuten, Tore, Vorlagen und Karten; die Stimme bei „Spieler des Spiels“ – geheim, niemand sieht, wen du gewählt hast',
       'Entwicklungsziele und Rückmeldungen, Einschätzungen und Notizen der Trainer',
       'Status wie Probetraining, Pause oder nicht mehr dabei – ohne Grund',
-      'Abwesenheiten, die du selbst meldest: Zeitraum und, wenn du willst, ein Grund (krank oder verletzt, Urlaub, Schule oder Arbeit, Anderes)',
+      'Abwesenheiten, die du selbst meldest: Zeitraum und, wenn du willst, ein Grund (krank oder verletzt, Urlaub, Schule oder Arbeit, Anderes). Sagst du einem Trainer Bescheid, kann er den Zeitraum eintragen – ohne Grund',
       'wann du die App zuletzt geöffnet hast und, wenn du Benachrichtigungen einschaltest, die Adresse deines Geräts dafür'])}
     <p>Woher die Daten kommen: Die meisten tragen deine Trainer ein, deine Antworten gibst du selbst in der App. Das Foto ist das Spielerfoto, das der Verein für deinen Spielerpass gemacht und im DFBnet hinterlegt hat.</p>
     <p>Über Trainer: Name, Kontaktdaten, Funktion und Lizenz, die E-Mail-Adresse des Kontos und ein Protokoll, wer wann was geändert hat.</p>
@@ -12632,7 +12686,7 @@ function _showUpdateBanner(remoteVer,srvTs){
   banner.innerHTML=`
     <span style="font-size:1.1rem;">📦</span>
     <span style="flex:1;font-weight:600;">Neue Version verfügbar${remoteVer?' ('+escapeHtml(remoteVer)+')':''} — wird in <span id="_updRldCnt">10</span> Sek. automatisch geladen…</span>
-    <button type="button" style="background:rgba(255,255,255,.25);color:#fff;border:none;padding:6px 14px;border-radius:5px;font-weight:700;font-size:.82rem;cursor:pointer;">🔄 Jetzt aktualisieren</button>`;
+    <button type="button" style="background:rgba(255,255,255,.25);color:#fff;border:none;padding:6px 14px;border-radius:5px;font-weight:700;font-size:.82rem;cursor:pointer;">Jetzt aktualisieren</button>`;
   banner.addEventListener('click',()=>{_updReloadCount(srvTs,true);_hardReload();});
   document.body.appendChild(banner);
   // Auto-reload countdown
@@ -13181,11 +13235,11 @@ function buildSearchCorpus(){
       if(!p||!p.name)return;
       items.push({
         type:'player',
-        icon:'👕',
+        icon:'user',
         section:'Spieler',
         label:p.name,
-        meta:`#${p.nr||'?'}${p.pos1?' · '+p.pos1:''}${p.pos2?'/'+p.pos2:''}`,
-        searchText:[p.name,p.nr,p.pos1,p.pos2,p.note].filter(Boolean).join(' ').toLowerCase(),
+        meta:[p.nr?'Nr. '+p.nr:'',[p.pos,p.pos2].filter(Boolean).join(' / '),_pGone(p)?'nicht mehr dabei':''].filter(Boolean).join(' · '),
+        searchText:[p.name,p.shortname,p.nr,p.pos,p.pos2,p.note].filter(Boolean).join(' ').toLowerCase(),
         action:()=>{closeSearch();openPlayerStats&&openPlayerStats(pi);}
       });
     });
@@ -13197,10 +13251,10 @@ function buildSearchCorpus(){
       const isMatch=s.type==='match';
       items.push({
         type:'session',
-        icon:isMatch?'⚽':'🏃',
+        icon:isMatch?'lineup':'cal',
         section:isMatch?'Spiele':'Trainings',
         label:`${s.date}${s.label?' · '+s.label:_focTxt(s)?' · '+_focTxt(s):''}`,
-        meta:`${isMatch?(s.homeAway==='home'?'🏠 Heim':'🚌 Auswärts'):'Training'}${s.time?' · '+s.time:''}`,
+        meta:[isMatch?(_isTest(s)?'Testspiel':'Spiel'):'Training',isMatch?(s.homeAway==='home'?'Heim':'Auswärts'):'',s.time||''].filter(Boolean).join(' · '),
         searchText:[s.date,s.label,s.focus,s.focus2,s.note,isMatch?'spiel match':'training'].filter(Boolean).join(' ').toLowerCase(),
         action:()=>{closeSearch();openSessStats&&openSessStats(si);}
       });
@@ -13213,7 +13267,7 @@ function buildSearchCorpus(){
       if(!ev||!ev.date)return;
       items.push({
         type:'calevent',
-        icon:'🗓',
+        icon:'cal',
         section:'Termine',
         label:ev.name||'(Termin)',
         meta:`${ev.date}${ev.time?' · '+ev.time:''}`,
@@ -13228,7 +13282,7 @@ function buildSearchCorpus(){
       if(!t||!t.name)return;
       items.push({
         type:'trainer',
-        icon:'🎽',
+        icon:'clip',
         section:'Trainer',
         label:t.name,
         meta:Array.isArray(t.teams)?t.teams.join(', '):'',
@@ -13243,7 +13297,7 @@ function buildSearchCorpus(){
       if(!l||!l.text)return;
       items.push({
         type:'link',
-        icon:'🔗',
+        icon:'links',
         section:'Links',
         label:l.text,
         meta:l.url,
@@ -13257,38 +13311,41 @@ function buildSearchCorpus(){
     });
   }
   // ── Commands / Quick actions ──
-  const cmds=[];
-  cmds.push({label:'📅 Kalender öffnen',meta:'Termin-Übersicht',fn:()=>typeof openCalendar==='function'&&openCalendar()});
-  if(canEdit()){
-    cmds.push({label:'➕ Training hinzufügen',meta:'Neue Trainings-Sitzung',fn:()=>openM('moSession')});
-    cmds.push({label:'➕ Spiel hinzufügen',meta:'Neuer Spieltermin',fn:()=>openM('moMatch')});
-    cmds.push({label:'➕ Spieler hinzufügen',meta:'Neuer Spieler',fn:()=>openM('moAddPlayer')});
-    cmds.push({label:'📊 Dashboard',meta:'Statistiken & Reports',fn:()=>typeof openDashboard==='function'&&openDashboard()});
-    cmds.push({label:'⚽ Aufstellung erstellen',meta:'Lineup-Planer',fn:()=>typeof openLineupPlanner==='function'&&openLineupPlanner()});
-    cmds.push({label:'📋 Saisonkader',meta:'Saison-Lineup-Plan',fn:()=>typeof openSeasonLineup==='function'&&openSeasonLineup()});
-    if(getTemplates('training').length)cmds.push({label:'📋 Vorlagen verwalten',meta:'Trainings-/Spiel-Vorlagen',fn:()=>typeof manageTemplates==='function'&&manageTemplates()});
-    cmds.push({label:'💬 Nachricht senden',meta:'An Trainer schreiben',fn:()=>typeof openMsgComposer==='function'&&openMsgComposer()});
-    cmds.push({label:'📤 Termin-Export (ICS)',meta:'Kalender-Export',fn:()=>typeof openExportIcs==='function'&&openExportIcs()});
-  }
-  if(isAdmin()){
-    cmds.push({label:'⚙ Administration',meta:'Verwaltung',fn:()=>openAdmin()});
-    cmds.push({label:'📜 Verlauf',meta:'Audit-Log',fn:()=>typeof openAuditLog==='function'&&openAuditLog()});
-    cmds.push({label:'🔧 Wartung',meta:'Daten-Konsistenz prüfen',fn:()=>openAdmin('wartung')});
-    cmds.push({label:'💾 Backups verwalten',meta:'Datensicherung',fn:()=>typeof openBackupModal==='function'&&openBackupModal()});
-  }
-  cmds.push({label:'⌨️ Tastatur-Kürzel',meta:'Hotkeys-Übersicht',fn:()=>typeof openShortcutsHelp==='function'&&openShortcutsHelp()});
-  cmds.push({label:'⚙️ Einstellungen',meta:'Konto, Darstellung, Benachrichtigungen',fn:()=>typeof openSettings==='function'&&openSettings()});
-  cmds.push({label:'🎨 Darstellung',meta:'Aussehen, Schrift',fn:()=>typeof openSettings==='function'&&openSettings('darstellung')});
-  cmds.push({label:'👤 Konto',meta:'Anmeldung, Sitzung',fn:()=>typeof openSettings==='function'&&openSettings('konto')});
-  cmds.push({label:'🚪 Abmelden',meta:'Logout',fn:()=>typeof confirmLogout==='function'&&confirmLogout()});
+  const cmds=[],add=(ic,label,meta,fn,kw)=>cmds.push({ic,label,meta,fn,kw}),ed=canEdit(),S=(D&&D.sessions)||[];
+  if(!reduced){
+    if(ed){
+      const now=S.map((x,si)=>si).filter(si=>S[si]&&S[si].date&&_isSessRollCallTime(si)).pop(),nx=S.findIndex((x,si)=>x&&x.type==='training'&&x.date&&!sessTookPlace(x)&&_dbSortKey(x.date,UI.currentSeason)>=todaySK());
+      if(now!=null)add('table','Anwesenheit erfassen',S[now].date+(S[now].type==='match'?' · Spiel':' · Training'),()=>rcOpen(now));
+      if(nx>=0&&typeof tplOpen==='function')add('clip','Training planen',S[nx].date+(S[nx].time?' · '+S[nx].time:''),()=>tplOpen(nx));
+      add('plus','Training hinzufügen','Neuer Termin',()=>openM('moSession'));
+      add('plus','Spiel hinzufügen','Meisterschaft oder Testspiel',()=>openM('moMatch'));
+      add('plus','Spieler hinzufügen','Name, Nummer, Position',()=>openM('moAddPlayer'));
+      add('send','Nachricht senden','An einen Trainer',()=>openMsgComposer());
+    }
+    add('home','Übersicht','Diese Woche',()=>hxGo('home'));
+    add('table','Anwesenheit','Alle Termine der Saison',()=>hxGo('table'));
+    add('cal','Kalender','Monat, Woche, Termine',()=>hxGo('cal'));
+    add('team','Kader','Spieler',()=>hxGo('team'));
+    if(ed){add('team','Saisonkader','Wer spielt auf welcher Position',()=>kaderGo('saison',1));add('team','Kadertiefe','Wie jede Position besetzt ist',()=>depthOpen());add('print','Gesprächsbögen drucken','Eine Seite je Spieler',()=>gbPrint());}
+    add('lineup','Spieltag','Aufstellung und Kader für das nächste Spiel',()=>hxGo('lineup'),'formation');
+    add('stats','Statistik','Saison in Zahlen',()=>hxGo('stats'),'dashboard auswertung');
+    add('week','Wochenbericht','Die letzte Woche',()=>hxGo('week'));
+    if(ed){if(getTemplates('training').length)add('clip','Vorlagen verwalten','Für neue Termine',()=>manageTemplates());add('exp','Kalender exportieren','Als .ics-Datei',()=>openExportIcs(),'abonnieren');}
+    if(isAdmin()){add('sliders','Verwaltung','Mannschaften, Wartung, Online-Sync',()=>openAdmin(),'administration');add('data','Verlauf','Wer wann was geändert hat',()=>openAuditLog(),'protokoll audit');add('data','Backups','Datensicherung',()=>openBackupModal());}
+  }else add('cal','Kalender','Termine',()=>openCalendar());
+  add('settings','Einstellungen','Konto, Darstellung, Benachrichtigungen',()=>openSettings());
+  add('look','Darstellung','Aussehen, Schrift',()=>openSettings('darstellung'));
+  add('user','Konto','Anmeldung, Sitzung',()=>openSettings('konto'));
+  if(!reduced)add('key','Tastatur-Kürzel','Schneller mit der Tastatur',()=>openShortcutsHelp());
+  add('logout','Abmelden','Auf diesem Gerät',()=>confirmLogout());
   cmds.forEach(c=>{
     items.push({
       type:'command',
-      icon:'⌘',
+      icon:c.ic,
       section:'Aktionen',
       label:c.label,
       meta:c.meta,
-      searchText:(c.label+' '+c.meta).toLowerCase(),
+      searchText:(c.label+' '+c.meta+' '+(c.kw||'')).toLowerCase(),   // kw: other words for it
       action:()=>{closeSearch();c.fn&&c.fn();}
     });
   });
@@ -13354,7 +13411,7 @@ function renderSearchResults(){
     groups[sec].forEach(({it,idx})=>{
       const cls=idx===_searchSelected?'sr-item sel':'sr-item';
       html+=`<div class="${cls}" onclick="activateSearchItemByIdx(${idx})" onmouseenter="_searchSelected=${idx};updateSearchSelection();">
-        <div class="sr-icon">${it.icon}</div>
+        <div class="sr-icon">${hxIcon(it.icon,18)}</div>
         <div style="min-width:0;">
           <div class="sr-label">${highlightMatch(it.label,q)}</div>
           ${it.meta?'<div class="sr-meta">'+highlightMatch(it.meta,q)+'</div>':''}
@@ -13800,6 +13857,8 @@ function updateViewChecks(){
 function applyCollapse(){document.body.classList.toggle('no-photos',!colState.photos);}
 function zoom(d){zoomLvl=d===0?100:Math.min(150,Math.max(50,zoomLvl+d));applyZoom();saveVS();const l2=document.getElementById('zoomLbl2');if(l2)l2.textContent=zoomLvl+'%';}
 function applyZoom(){document.getElementById('tableWrap').style.zoom=zoomLvl/100;const l2=document.getElementById('zoomLbl2');if(l2)l2.textContent=zoomLvl+'%';}
+let newMatchMK='liga';
+function setMK(v){newMatchMK=v;['liga','test'].forEach(k=>document.getElementById('mk-'+k).classList.toggle('sel',k===v));}
 function setHA(v){newMatchHA=v;document.getElementById('ha-home').classList.toggle('sel',v==='home');document.getElementById('ha-away').classList.toggle('sel',v==='away');}
 
 // ══════════════════════════════
@@ -14501,10 +14560,10 @@ function ayRender(){
       <div><div class="setting-label">${label}</div><div class="setting-sub">${ruleAutoYes(t,type)?'Alle gelten als dabei – wer nicht kann, sagt ab.':'Jeder sagt selbst zu oder ab.'}</div></div>
       <div class="setting-control"><label class="setting-switch"><input type="checkbox" id="ay-${type}" ${ruleAutoYes(t,type)?'checked':''} onchange="aySet('${type}',this.checked)"><span class="setting-slider"></span></label></div>
     </div>`;
-  box.innerHTML=`<div class="setting-label ay-h">✅ Wer gilt als dabei? <span>${escapeHtml(t)}</span></div>
+  box.innerHTML=`<div class="setting-label ay-h">Wer gilt als dabei? <span>${escapeHtml(t)}</span></div>
     <p class="ay-note">Eingeschaltet: Ohne Absage steht jeder Spieler bei künftigen Terminen auf „M“. Spieler sehen „Du bist dabei“ und sagen ab, wenn sie nicht können.</p>
-    ${row('training','🏃 Trainings: alle gelten als dabei')}
-    ${row('match','⚽ Spiele: alle gelten als dabei')}`;
+    ${row('training','Trainings: alle gelten als dabei')}
+    ${row('match','Spiele: alle gelten als dabei')}`;
 }
 // ── Absage-Regel (1.2.45): Einstellungen → Mannschaft → „Absagen“ ──
 // G.db[team+'__rules'].abs = {m:'frist'|'anruf'|'app', h:hours}; see pvAbsRule
@@ -14519,7 +14578,7 @@ function stRender(){
   if(!CU||!(typeof canEdit==='function'&&canEdit())){box.innerHTML='';return;}
   const t=UI.currentTeam||'',R=_stRule(t),e=escapeHtml;
   const sel=(k,opts)=>`<select id="st-${k}" onchange="stSet('${k}',this.value)">${opts.map(([v,l])=>`<option value="${v}"${R[k]===v?' selected':''}>${l}</option>`).join('')}</select>`;
-  box.innerHTML=`<div class="setting-label ay-h">👥 Spielerstatus <span>${e(t)}</span></div>
+  box.innerHTML=`<div class="setting-label ay-h">Spielerstatus <span>${e(t)}</span></div>
     <p class="ay-note">Wann „Im Blick behalten“ nachfragt. Von selbst ändert sich nichts – den Status setzt ihr im Spielerprofil.</p>
     <div class="setting-row"><div><div class="setting-label"><label for="st-probe">Probetraining</label></div><div class="setting-sub">nach so vielen Terminen fragen: aufnehmen?</div></div>
       <div class="setting-control">${sel('probe',[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[8,'8']])}</div></div>
@@ -14546,7 +14605,7 @@ function absRender(){
   const t=UI.currentTeam||'',r=pvAbsRule(teamRules(t)),e=escapeHtml;
   const opt=(m,label,sub)=>`<label class="abs-opt${r.m===m?' on':''}"><input type="radio" name="abs-m" value="${m}"${r.m===m?' checked':''} onchange="absSet('m',this.value)"><span class="abs-txt"><b>${label}</b><span>${sub}</span></span></label>`;
   const hs=[2,3,4,6,12,24].map(h=>`<option value="${h}"${r.h===h?' selected':''}>${h} Std.</option>`).join('');
-  box.innerHTML=`<div class="setting-label ay-h">📞 Absagen <span>${e(t)}</span></div>
+  box.innerHTML=`<div class="setting-label ay-h">Absagen <span>${e(t)}</span></div>
     <p class="ay-note">Wann gilt ein „Kann nicht“ aus der Spieler-App als entschuldigt? Ihr könnt es jederzeit selbst ändern.</p>
     ${opt('frist','Rechtzeitig in der App','Bis kurz vor dem Termin reicht die App. Danach – und bei Spielen, sobald er im veröffentlichten Kader steht – nur per Anruf.')}
     ${r.m==='frist'?`<div class="setting-row abs-h"><div><div class="setting-label"><label for="abs-h">Rechtzeitig heißt bis</label></div><div class="setting-sub">Hat ein Termin eine eigene Antwortfrist, gilt diese.</div></div>
@@ -15499,13 +15558,13 @@ function showMessageModal(m,canDelete){
     mo.style.zIndex='865';
     mo.innerHTML=`<div class="mob" style="width:480px;max-width:95vw;">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-        <h3 style="flex:1;margin:0;color:var(--bd);">💬 Nachricht</h3>
+        <h3 style="flex:1;margin:0;color:var(--bd);">Nachricht</h3>
         <button class="btn bs" onclick="closeM('moViewMsg')">✕</button>
       </div>
       <div id="vm-meta" style="font-size:.78rem;color:var(--gm);margin-bottom:12px;"></div>
       <div id="vm-text" style="background:var(--hx-card2,#f7f9fc);border-left:3px solid var(--ac);padding:12px;border-radius:6px;white-space:pre-wrap;font-size:.88rem;color:var(--gd);margin-bottom:12px;"></div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button class="btn bd" id="vm-del" onclick="deleteUserMessage()" style="display:none;">🗑 Löschen</button>
+        <button class="btn bd" id="vm-del" onclick="deleteUserMessage()" style="display:none;">Löschen</button>
         <button class="btn bs" onclick="closeM('moViewMsg')">Schließen</button>
       </div>
     </div>`;
@@ -15913,7 +15972,8 @@ function renderMobileAtt(){
       const si=_maSelectedSi,isM=hs.type==='match',k=_sk(hs);
       const title=isM?(hs.label||'Spiel'):(hs.focus||'Training');
       const meta=[];
-      if(hs.time)meta.push(hs.time+(_hxEnd(hs.time,hs.duration)?' – '+_hxEnd(hs.time,hs.duration):''));
+      if(hs.time)meta.push(isM?'Anstoß '+hs.time:hs.time+(_hxEnd(hs.time,hs.duration)?' – '+_hxEnd(hs.time,hs.duration):''));
+      if(_isTest(hs))meta.push('Testspiel');
       if(isM&&hs.homeAway)meta.push(hs.homeAway==='home'?'Heimspiel':'Auswärts');
       if((hs.location||'').trim())meta.push(hs.location.trim());
       const roll=(typeof _isSessRollCallTime==='function')&&_isSessRollCallTime(si);
@@ -18079,7 +18139,7 @@ function sbBanAt(p,ti,D,season){
   M.forEach((x,idx)=>{
     if(x.k>=tk)return;
     const c=p.cards[x.i];if(!c)return;
-    const later=M.slice(idx+1).filter(y=>y.k>x.k),nth=later.findIndex(y=>y.i===ti);
+    const later=M.slice(idx+1).filter(y=>y.k>x.k),off=later.filter(y=>_mkOf(y.i,null,season)!=='test'),nth=off.findIndex(y=>y.i===ti);
     if(c==='r'){
       // Automatic: R.r days, but no more matches of the team than weeks
       // (WDFV youth: 2 weeks, at most 2 Pflichtspiele — JSpO §§ 25 (4), 27 (1)).
@@ -18092,7 +18152,7 @@ function sbBanAt(p,ti,D,season){
       else if(ri.minEnd&&ri.minEnd>_skAdd(x.k,R.r)){if(tk<=ri.minEnd)res={c,si:x.i,until:ri.minEnd,min:true};}
       else{
         const until=_skAdd(x.k,R.r),cap=Math.max(1,Math.round(R.r/7));
-        const inside=later.filter(y=>y.k<=until).slice(0,cap);
+        let nOff=0;const inside=later.filter(y=>{if(y.k>until||nOff>=cap)return false;if(_mkOf(y.i,null,season)!=='test')nOff++;return true;});
         if(inside.some(y=>y.i===ti))res={c,si:x.i,until:inside.length?inside[inside.length-1].k:until};
       }
     }else if(c==='gr'){
@@ -18175,7 +18235,7 @@ function renderSessReport(si){
   if(!res&&!edit){box.style.display='none';return;}
   box.style.display='block';
   box.innerHTML=`<button type="button" class="rpe-card sb-card${res?' sb-card-'+res.k:' rpe-none'}"${edit?` onclick="sbOpen(${si})"`:' disabled'}>
-    <span class="rpe-card-ic">📋</span>
+    <span class="rpe-card-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span>
     <span class="rpe-card-txt"><b>Spielbericht${res?': <span class="sb-card-res">'+e(res.txt)+'</span> '+res.word:''}</b>
       <span>${res?(bits.join(' · ')||'Startelf und Wechsel noch offen')+(cardTxt?' · '+cardTxt:''):'Ergebnis, Startelf, Wechsel, Tore und Karten eintragen'}</span></span>
     ${edit?'<span class="rpe-card-chev">›</span>':''}
@@ -18222,7 +18282,7 @@ function renderSessOpp(si){
   if(last)bits.push(last.res?'zuletzt '+last.res.txt+' '+last.res.word+' ('+_oppDay(last)+')':'zuletzt am '+_oppDay(last));
   box.style.display='block';
   box.innerHTML=`<button type="button" class="rpe-card sb-card opp-card${f.length||last?'':' rpe-none'}" onclick="oppOpen(${si})">
-    <span class="rpe-card-ic">⚔️</span>
+    <span class="rpe-card-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 2.6v5.6c0 4.7-3.2 8-7.5 9.8-4.3-1.8-7.5-5.1-7.5-9.8V5.6z"/></svg></span>
     <span class="rpe-card-txt"><b>Notizen zum Gegner</b>
       <span>${escapeHtml(bits.join(' · ')||'Wie spielen sie, worauf achten? Für das nächste Spiel festhalten.')}</span></span>
     <span class="rpe-card-chev">›</span>
@@ -18346,14 +18406,14 @@ function renderSessRv(si){
       :'Wie lief’s? In einer Minute festhalten, was bleibt.';
     box.style.display='block';
     box.innerHTML=`<button type="button" class="rpe-card sb-card rv-card${r?'':' rpe-none'}" onclick="rvOpen(${si})">
-      <span class="rpe-card-ic">📝</span><span class="rpe-card-txt"><b>Rückblick</b><span>${e(sub)}</span></span><span class="rpe-card-chev">›</span></button>`;
+      <span class="rpe-card-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15.5h4"/></svg></span><span class="rpe-card-txt"><b>Rückblick</b><span>${e(sub)}</span></span><span class="rpe-card-chev">›</span></button>`;
     return;
   }
   const L=_rvLast(D,si,season);
   if(!L)return hide();
   box.style.display='block';
   box.innerHTML=`<button type="button" class="rpe-card sb-card rv-card rv-prev" onclick="rvOpen(${L.si})">
-    <span class="rpe-card-ic">↩️</span><span class="rpe-card-txt"><b>Vom letzten Mal (${e(L.s.date)})</b><span>${e(L.r.anders)}</span></span><span class="rpe-card-chev">›</span></button>`;
+    <span class="rpe-card-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><span class="rpe-card-txt"><b>Vom letzten Mal (${e(L.s.date)})</b><span>${e(L.r.anders)}</span></span><span class="rpe-card-chev">›</span></button>`;
 }
 // After "Anwesenheit erfassen" of a training that is (nearly) over and has no review yet
 function _rvMaybeAsk(si){
@@ -18617,7 +18677,7 @@ function sbOpen(si){
   _sbSi=si;_sbOpenPl=null;_sbMore=false;_sbSubDraft=null;
   const ov=document.getElementById('sbOverlay');if(!ov)return;
   document.getElementById('sb-date').textContent=s.date+(s.label?' · '+s.label:'');
-  document.getElementById('sb-sub').textContent=[s.time||'',s.homeAway==='home'?'Heimspiel':'Auswärtsspiel'].filter(Boolean).join(' · ');
+  document.getElementById('sb-sub').textContent=[s.time||'',_isTest(s)?'Testspiel':s.homeAway==='home'?'Heimspiel':'Auswärtsspiel'].filter(Boolean).join(' · ');
   ov.classList.add('open');
   if(typeof setPresenceContext==='function')setPresenceContext('\u{1F4DD} Spielbericht '+s.date);
   sbRender();
@@ -18672,9 +18732,12 @@ function sbStartersFromLineup(){
   _sbEdit(r=>{r.st=[...st].map(pi=>D.players[pi]&&D.players[pi].name).filter(Boolean);},'Startelf aus der Aufstellung',st.size+' Spieler');
 }
 let _sbSubCtx=null;
+// Several come on at once (1.2.188): the minute entered last, else the 60th
+let _sbSubLast=null;
+function _sbSubM(s){return Math.min(_sbDur(s),_sbSubLast&&_sbSubLast.si===_sbSi?_sbSubLast.m:60);}
 function sbSubStart(){
   const s=cd().sessions[_sbSi];
-  _sbSubDraft={m:Math.min(_sbDur(s),60),i:'',o:''};
+  _sbSubDraft={m:_sbSubM(s),i:'',o:''};
   sbRender();
   // No focus on the minute: on a phone the keyboard would cover the lists
   const f=document.querySelector('#sb-body .sb-subf');if(f)try{f.scrollIntoView({block:'nearest'});}catch(e){}
@@ -18710,18 +18773,20 @@ function sbSubSet(k,v){
   if(k==='m')[['sb-sub-i',L.inHtml],['sb-sub-o',L.outHtml]].forEach(([id,html])=>{
     const el=document.getElementById(id);if(el&&el._h!==html){el.innerHTML=html;el._h=html;}
   });
-  const ok=document.getElementById('sb-sub-ok');if(ok)ok.disabled=!_sbSubDraft.i;
+  ['sb-sub-ok','sb-sub-nx'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=!_sbSubDraft.i;});
   const nh=document.getElementById('sb-sub-none');if(nh)nh.hidden=!L.empty;
 }
-function sbSubAdd(){
+function sbSubAdd(next){
   const x=_sbSubDraft;if(!x||!x.i)return;
+  _sbSubLast={si:_sbSi,m:x.m};
   _sbEdit(r=>{
     const a=Array.isArray(r.sub)?r.sub.slice():[];
     a.push({m:x.m,i:x.i,o:x.o||''});
     a.sort((p,q)=>(+p.m||0)-(+q.m||0));
     r.sub=a;
   },'Wechsel erfasst',x.m+'. Min.: '+x.i+(x.o?' für '+x.o:''));
-  _sbSubDraft=null;sbRender();
+  _sbSubDraft=null;
+  if(next)sbSubStart();else sbRender();
 }
 function sbSubDel(idx){
   _sbEdit((r,s)=>{const a=Array.isArray(r.sub)?r.sub.slice():[];a.splice(idx,1);if(a.length)r.sub=a;else{delete r.sub;delete s.subIn;}},'Wechsel entfernt',null);
@@ -18841,7 +18906,7 @@ function sbRender(){
       <label class="sb-f-p"><span><span class="sb-arr">▲</span> Rein</span><select id="sb-sub-i" onchange="sbSubSet('i',this.value)">${L.inHtml}</select></label>
       <label class="sb-f-p"><span><span class="sb-arr sb-arr-o">▼</span> Raus</span><select id="sb-sub-o" onchange="sbSubSet('o',this.value)">${L.outHtml}</select></label>
       <div class="sb-hint" id="sb-sub-none" style="grid-column:1/-1"${L.empty?'':' hidden'}>Niemand auf der Bank: erst die Anwesenheit erfassen \u2013 oder unter Startelf \u201eWeitere Spieler\u201c \u00f6ffnen.</div>
-      <div class="sb-f-b"><button type="button" class="sb-btn sb-btn-p" id="sb-sub-ok" onclick="sbSubAdd()"${x.i?'':' disabled'}>Wechsel speichern</button><button type="button" class="sb-btn" onclick="_sbSubDraft=null;sbRender()">Abbrechen</button></div>
+      <div class="sb-f-b"><button type="button" class="sb-btn sb-btn-p" id="sb-sub-ok" onclick="sbSubAdd()"${x.i?'':' disabled'}>Wechsel speichern</button><button type="button" class="sb-btn" id="sb-sub-nx" onclick="sbSubAdd(true)"${x.i?'':' disabled'}>… und nächster</button><button type="button" class="sb-btn sb-btn-q" onclick="_sbSubDraft=null;sbRender()">Abbrechen</button></div>
     </div>`;
   }else sh+=`<button type="button" class="sb-add" onclick="sbSubStart()">+ Wechsel</button>`;
   h+=`<section class="sb-sec"><div class="sb-h">Wechsel <b>${subs.length}</b><span>Minute, wer kam, wer ging</span></div>${sh}</section>`;
@@ -18946,7 +19011,7 @@ function cardRulesRender(){
   if(!CU||!(typeof canEdit==='function'&&canEdit())){box.innerHTML='';return;}
   const t=UI.currentTeam||'',R=cardRules(t),e=escapeHtml;
   const sel=(k,opts)=>`<select id="cr-${k}" onchange="cardRuleSet('${k}',this.value)">${opts.map(([v,l])=>`<option value="${v}"${R[k]===v?' selected':''}>${l}</option>`).join('')}</select>`;
-  box.innerHTML=`<div class="setting-label ay-h">🟥 Karten und Sperren <span>${e(t)}</span></div>
+  box.innerHTML=`<div class="setting-label ay-h">Karten und Sperren <span>${e(t)}</span></div>
     <p class="ay-note">Danach richten sich die Hinweise im Kader, in der Aufstellung und unter „Im Blick“. Voreinstellung: Regeln für Junioren im WDFV (seit 2025/26).${_jspoCol(t)?'':' Bei Herren und Frauen gelten andere – bitte hier einstellen. Mindestsperren je nach Grund kennt Flutlicht nur für Junioren.'}</p>
     <div class="setting-row"><div><div class="setting-label"><label for="cr-y">Gelbsperre</label></div><div class="setting-sub">nach jeder wievielten Gelben Karte ein Spiel</div></div>
       <div class="setting-control">${sel('y',[[0,'keine'],[3,'3.'],[4,'4.'],[5,'5.'],[10,'10.']])}</div></div>
@@ -18954,7 +19019,7 @@ function cardRulesRender(){
       <div class="setting-control">${sel('gr',[[0,'keine'],[1,'1 Spiel'],[2,'2 Spiele']])}</div></div>
     <div class="setting-row"><div><div class="setting-label"><label for="cr-r">Rot</label></div><div class="setting-sub">automatisch, h\u00f6chstens ein Spiel je Woche – bis Staffelleiter oder Sportgericht entscheiden</div></div>
       <div class="setting-control">${sel('r',[[7,'1 Woche'],[14,'2 Wochen'],[21,'3 Wochen'],[28,'4 Wochen']])}</div></div>
-    <div class="setting-label ay-h ast-h">⚽ Spielbericht</div>
+    <div class="setting-label ay-h ast-h">Spielbericht</div>
     <div class="setting-row"><div><div class="setting-label"><label for="ast-on">Vorlagen erfassen</label></div><div class="setting-sub">${astOn(t)?'Vorlagen stehen im Spielbericht, in der Statistik und bei den Spielern.':'Aus: keine Vorlagen im Spielbericht, in der Statistik und bei den Spielern. Schon eingetragene bleiben gespeichert.'}</div></div>
       <div class="setting-control"><label class="setting-switch"><input type="checkbox" id="ast-on" ${astOn(t)?'checked':''} onchange="astSet(this.checked)"><span class="setting-slider"></span></label></div></div>
     <div class="setting-label ay-h ast-h">\u2b50 Training</div>
@@ -18996,7 +19061,7 @@ function akRender(){
   const sub=!k?'noch nicht gewählt':(own?'':'am Namen der Mannschaft erkannt');
   const num=(id,label,sub,v,lo,hi,step,unit,fn)=>`<div class="setting-row"><div><div class="setting-label"><label for="${id}">${label}</label></div>${sub?`<div class="setting-sub">${sub}</div>`:''}</div>
     <div class="setting-control meet-min"><input type="number" id="${id}" min="${lo}" max="${hi}" step="${step}" inputmode="numeric" value="${v}" onchange="${fn}"><span>${unit}</span></div></div>`;
-  box.innerHTML=`<div class="setting-label ay-h">🏆 Altersklasse und Spiele <span>${e(t)}</span></div>
+  box.innerHTML=`<div class="setting-label ay-h">Altersklasse und Spiele <span>${e(t)}</span></div>
     <p class="ay-note">Nach der Altersklasse richten sich die Spieldauer neuer Spiele und bei Junioren die Mindestsperren nach Rot.</p>
     <div class="setting-row"><div><div class="setting-label"><label for="ak-sel">Altersklasse</label></div>${sub?`<div class="setting-sub">${sub}</div>`:''}</div>
       <div class="setting-control"><select id="ak-sel" onchange="akSet(this.value)">${k?'':'<option value="">bitte wählen</option>'}${Object.keys(AGE_CLASSES).map(x=>`<option value="${x}"${x===k?' selected':''}>${AGE_CLASSES[x][0]}</option>`).join('')}</select></div></div>
@@ -19071,7 +19136,7 @@ function fdbRender(){
   const box=document.getElementById('fdbBox');if(!box)return;
   if(!CU||!(typeof canEdit==='function'&&canEdit())){box.innerHTML='';return;}
   const t=UI.currentTeam||'',u=fdbUrl(t),e=escapeHtml;
-  box.innerHTML=`<div class="setting-label ay-h">🔗 fussball.de <span>${e(t)}</span></div>
+  box.innerHTML=`<div class="setting-label ay-h">fussball.de <span>${e(t)}</span></div>
     <p class="ay-note">Die Seite der Mannschaft auf fussball.de (Tabelle, Spielplan, Ergebnisse). Dann steht im Kalender unter „⋯“ ein Link dorthin. Auf fussball.de die Mannschaft öffnen und die Adresse hier einfügen.</p>
     <div class="setting-row meet-where"><input type="url" id="fdb-url" value="${e(u)}" placeholder="https://www.fussball.de/mannschaft/…" onchange="fdbSet(this.value)" aria-label="Adresse der Mannschaft auf fussball.de"></div>
     ${u?`<p class="ay-note"><a href="${e(u)}" target="_blank" rel="noopener">Seite öffnen</a></p>`:''}`;
@@ -19117,7 +19182,7 @@ function meetRender(){
   const t=UI.currentTeam||'',e=escapeHtml,aw=((G.db[t+'__rules']||{}).meet||{}).aw||'';
   const row=(k,label)=>`<div class="setting-row"><div><div class="setting-label"><label for="meet-${k}">${label}</label></div></div>
     <div class="setting-control meet-min"><input type="number" id="meet-${k}" min="0" max="240" step="5" inputmode="numeric" value="${_meetMin(k)}" onchange="meetSet('${k}',this.value)"><span>Min. vor Anpfiff</span></div></div>`;
-  box.innerHTML=`<div class="setting-label ay-h">⏱ Treffpunkt bei Spielen <span>${e(t)}</span></div>
+  box.innerHTML=`<div class="setting-label ay-h">Treffpunkt bei Spielen <span>${e(t)}</span></div>
     <p class="ay-note">Das schlägt „Kader und Treffpunkt“ vor. Für ein einzelnes Spiel lässt es sich dort ändern.</p>
     ${row('h','Heimspiele')}${row('a','Auswärtsspiele')}
     <div class="setting-row meet-where"><div><div class="setting-label"><label for="meet-aw">Treffpunkt auswärts</label></div><div class="setting-sub">Heimspiele: am Spielort</div></div>
@@ -19729,7 +19794,7 @@ function squadOpen(si,addLu){
   const places=new Set([...(typeof getLocations==='function'?getLocations():[]),((G.db[UI.currentTeam+'__rules']||{}).meet||{}).aw].filter(Boolean));
   document.getElementById('sqWhereList').innerHTML=[...places].map(x=>`<option value="${escapeHtml(x)}">`).join('');
   document.getElementById('sqTitle').textContent='Kader '+_sqFor(s,season);
-  document.getElementById('sqSub').textContent=[s.date+(s.label?' gegen '+s.label:''),s.time?'Anstoß '+s.time:'',s.homeAway==='home'?'Heimspiel':s.homeAway==='away'?'Auswärtsspiel':''].filter(Boolean).join(' · ');
+  document.getElementById('sqSub').textContent=[s.date+(s.label?' gegen '+s.label:''),s.time?'Anstoß '+s.time:'',_isTest(s)?'Testspiel':'',s.homeAway==='home'?(_isTest(s)?'Heim':'Heimspiel'):s.homeAway==='away'?(_isTest(s)?'auswärts':'Auswärtsspiel'):''].filter(Boolean).join(' · ');
   _sqRenderList();
   openM('moKader');
 }
@@ -20707,7 +20772,7 @@ function renderSessRpe(si){
   // On the card this is one summary tile; who rated what, who said he was not
   // there and who is still open are a level down.
   box.innerHTML=`<button class="rpe-card ${avg==null?'rpe-none':_rpeBand(Math.round(avg))}" onclick="rpeAllOpen(${si})">
-    <span class="rpe-card-ic">💪</span>
+    <span class="rpe-card-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
     <span class="rpe-card-txt">
       <b>Belastung</b>
       <span>${bits.join(' · ')}</span>
@@ -20751,7 +20816,7 @@ function renderSessMvp(si){
   }
   box.style.display='block';
   box.innerHTML=`<div class="rpe-card rpe-none mvp-card">
-    <span class="rpe-card-ic">\ud83c\udfc6</span>
+    <span class="rpe-card-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.6c0 2.4 1.4 4 3.7 4.2M16 5.5h3.4c0 2.4-1.4 4-3.7 4.2M12 13v4M9 20.5h6M10.2 17h3.6"/></svg></span>
     <span class="rpe-card-txt"><b>Spieler des Spiels${open?'':': '+main}</b><span>${open?main+' \u00b7 ':''}${sub}</span></span>
   </div>`;
 }
@@ -21914,7 +21979,7 @@ function _hubThanksPush(kind,nd,onHub){
   if(ps!=='off'&&ps!=='ios')return '';
   return '<button id="hubThanksPush" style="display:block;margin:12px auto 0;padding:10px 18px;border-radius:12px;'
     +'border:1px solid #22335f;background:none;color:#eef2fb;font-family:\'Barlow\',sans-serif;font-size:.86rem;'
-    +'font-weight:600;cursor:pointer;">🔔 Beim nächsten Mal erinnern</button>';
+    +'font-weight:600;cursor:pointer;">Beim nächsten Mal erinnern</button>';
 }
 // ── Erinnerungen einrichten (1.2.110) ────────────────────────
 // Of 25 players 20 open the app every week, but on 11.11. only 2 had
@@ -22200,7 +22265,7 @@ async function tpushCheck(){
 function tpushRender(){
   const box=document.getElementById('tpushBox');if(!box)return;
   if(!CU||!canEdit()){
-    box.innerHTML='<div class="setting-row"><div><div class="setting-label">📲 Aufs Handy</div><div class="setting-sub">Gibt es für die Trainer der Mannschaft.</div></div></div>';
+    box.innerHTML='<div class="setting-row"><div><div class="setting-label">Aufs Handy</div><div class="setting-sub">Gibt es für die Trainer der Mannschaft.</div></div></div>';
     return;
   }
   const st=tpushState(),p=tpushPrefs(),pc=_isComputer();
@@ -22211,7 +22276,7 @@ function tpushRender(){
     ios:'Auf dem iPhone nur in der installierten App: in Safari „Teilen“ → „Zum Home-Bildschirm“, dann dort einschalten.',
     none:'In diesem Browser nicht möglich.'}[st];
   box.innerHTML=`<div class="setting-row">
-      <div><div class="setting-label">${pc?'🖥 Auf diesem Computer':'📲 Aufs Handy'}</div><div class="setting-sub">${sub}</div></div>
+      <div><div class="setting-label">${pc?'Auf diesem Computer':'Aufs Handy'}</div><div class="setting-sub">${sub}</div></div>
       <div class="setting-control"><label class="setting-switch"><input type="checkbox" id="tpushOn" ${st==='on'?'checked':''} ${st==='on'||st==='off'?'':'disabled'} onchange="this.checked?tpushEnable():tpushDisable()"><span class="setting-slider"></span></label></div>
     </div>
     <div class="tp-kinds">${TPUSH_KINDS.map(([k,ic,t,d])=>`<label class="tp-kind"><input type="checkbox" ${p[k]?'checked':''} onchange="tpushSetKind('${k}',this.checked)"><span><b>${ic} ${t}</b><small>${d}</small></span></label>`).join('')}</div>
@@ -24802,11 +24867,11 @@ function _dbCopyText(txt,onDone){
   }
 }
 // ── Wochenbericht modal (standalone — uses UI.currentTeam/currentSeason) ──
-function openWeekReport(){
+function openWeekReport(o){
   if(!UI.currentTeam||!UI.currentSeason){alert('Bitte zuerst eine Mannschaft und Saison ausw\u00e4hlen.');return;}
   // Open on the same week the reminder and the WhatsApp text talk about,
   // otherwise the card announces one week and the modal shows another.
-  if(typeof _dbCompletedWeekOffset==='function')_dbState.weekReportOffset=_dbCompletedWeekOffset();
+  _dbState.weekReportOffset=typeof o==='number'?o:_dbCompletedWeekOffset();   // o: from the card on the overview
   renderWeekReportModal();
   if(typeof openM==='function')openM('moWeekReport');
 }
@@ -24916,7 +24981,7 @@ function dbRenderWeekReportSection(data){
   let html='<div class="wr2">';
   // ── Top row: player view + headline ──
   html+=`<div class="wr2-top">
-    <button class="btn bs wr2-pv" onclick="dbOpenPlayerReport()" title="Genau das, was die Spieler in ihrem Menü sehen">👁 Spieleransicht</button>
+    <button class="btn bs wr2-pv" onclick="dbOpenPlayerReport()" title="Genau das, was die Spieler in ihrem Menü sehen">Spieleransicht</button>
   </div>`;
   if(!wk.length){
     html+='<div class="db-wr-empty">In dieser Woche gibt es keine Termine.</div></div>';
@@ -24951,7 +25016,7 @@ function dbRenderWeekReportSection(data){
   };
   const tile=(v,l,sub)=>`<div class="ps-tile"><div class="ps-tile-v">${v==null?'–':v}</div><div class="ps-tile-l">${l}</div>${sub?`<div class="ps-tile-s">${sub}</div>`:''}</div>`;
   try{const w0=wk.length?wtOf(wk[0].s,data.block||{sessions},data.team||UI.currentTeam,season):'';if(w0)html+=`<div class="wr2-wt">Thema der Woche: <b>${esc(w0)}</b></div>`;}catch(e){}
-  html+='<div class="wr2-sec wr2s-team"><div class="db-h">👥 Mannschaft</div><div class="wr2-tiles" data-bal="110">';
+  html+='<div class="wr2-sec wr2s-team"><div class="db-h">Mannschaft</div><div class="wr2-tiles" data-bal="110">';
   html+=tile(allNow==null?null:allNow+'%','Woche',delta(allNow,allPrev)+(allPrev!=null?' <span class="wr2-muted">Vorwoche '+allPrev+'%</span>':''));
   html+=tile(tNow==null?null:tNow+'%','Training',delta(tNow,tPrev));
   if(held.some(x=>x.s.type==='match'))html+=tile(mNow==null?null:mNow+'%','Spiel','');
@@ -24974,7 +25039,7 @@ function dbRenderWeekReportSection(data){
     const phy=own.filter(x=>Array.isArray(p.physio)&&p.physio[x.si]===true);
     if(phy.length)flags.push({pi,p,cls:'info',ic:'🧑‍⚕️',t:'Physio: '+phy.map(x=>x.s.date).join(', ')});
   });
-  html+='<div class="wr2-sec wr2s-flags"><div class="db-h">⚠ Auffällig diese Woche</div>';
+  html+='<div class="wr2-sec wr2s-flags"><div class="db-h">Auffällig diese Woche</div>';
   if(!flags.length)html+='<div class="wr2-ok">✓ Nichts Auffälliges in dieser Woche.</div>';
   else{
     const order={bad:0,warn:1,info:2};
@@ -24989,7 +25054,7 @@ function dbRenderWeekReportSection(data){
     const now=pctOf(x.p,held),pr=pctOf(x.p,prevHeld);
     return Object.assign(x,{now,pr});
   }).sort((a,b)=>((b.now==null?-1:b.now)-(a.now==null?-1:a.now))||nm(a.p).localeCompare(nm(b.p)));
-  html+='<div class="wr2-sec wr2s-att"><div class="db-h">📅 Anwesenheit der Woche</div><div class="wr2-grid-wrap"><table class="wr2-grid"><thead><tr><th class="wr2-nm">Spieler</th>';
+  html+='<div class="wr2-sec wr2s-att"><div class="db-h">Anwesenheit der Woche</div><div class="wr2-grid-wrap"><table class="wr2-grid"><thead><tr><th class="wr2-nm">Spieler</th>';
   wk.forEach(({s,held:h})=>{
     html+=`<th class="${h?'':'wr2-fut'}" title="${h?'':'noch nicht stattgefunden'}">${s.type==='match'?'⚽':''}${esc(String(s.date).replace(/\.\d{4}$/,''))}</th>`;
   });
@@ -25017,7 +25082,7 @@ function dbRenderWeekReportSection(data){
     });
     sc.sort((x,y)=>(y.g-x.g)||(y.a-x.a));
     const graded=perf[1]+perf[2]+perf[3];
-    html+=`<div class="wr2-sec wr2s-match"><div class="db-h">⚽ Spiel ${s.label?'gegen '+esc(s.label):''} <span class="db-h-sub">${esc(s.date)}</span></div>`;
+    html+=`<div class="wr2-sec wr2s-match"><div class="db-h">Spiel ${s.label?'gegen '+esc(s.label):''} <span class="db-h-sub">${esc(s.date)}</span></div>`;
     {const tp=evtOf(s,data.block||{sessions},data.team||UI.currentTeam,season);if(tp)html+=`<div class="wr2-muted" style="margin-bottom:6px;">Thema: <b>${esc(tp)}</b></div>`;}
     html+='<div class="wr2-match">';
     html+='<div class="wr2-scorers">'+(sc.length?sc.map(x=>
@@ -25039,7 +25104,7 @@ function dbRenderWeekReportSection(data){
   if(loads.length){
     const missing=loads.filter(x=>x.rated<x.present);
     const max=Math.max(1,...loads.map(x=>x.now));
-    html+='<div class="wr2-sec wr2s-load"><div class="db-h">💪 Belastung <span class="db-h-sub">(sRPE · Minuten × Anstrengung)</span></div>';
+    html+='<div class="wr2-sec wr2s-load"><div class="db-h">Belastung <span class="db-h-sub">(sRPE · Minuten × Anstrengung)</span></div>';
     html+='<div class="wr2-load">'+loads.filter(x=>x.now>0).sort((a,b)=>b.now-a.now).map(x=>{
       const ch=(LOAD_HINTS_ON&&x.pr>0&&!x.gap)?Math.round((x.now/x.pr-1)*100):null;
       const hot=ch!=null&&ch>LOAD_SPIKE_PCT;
@@ -25311,9 +25376,11 @@ function _statSumHtml(data,m,sb){
   h+=r('Ø im Training',m.groupSize.training,'von '+m.counts.avail+' Spielern');
   if(m.counts.matchesDone)h+=r('Ø im Spiel',m.groupSize.match,'von '+m.counts.avail+' Spielern');
   {
-    let w=0,dr=0,l=0,gf=0,ga=0;
-    (data.sessions||[]).forEach(x=>{const q=sbResult(x);if(!q)return;gf+=q.f;ga+=q.a;if(q.k==='w')w++;else if(q.k==='l')l++;else dr++;});
-    if(w+dr+l)h+=r('Bilanz',w+'–'+dr+'–'+l,'S–U–N · Tore '+gf+':'+ga);
+    // Friendlies apart (1.2.188): 2 wins in January say nothing about the league
+    const B={m:[0,0,0,0,0],t:[0,0,0,0,0]};
+    (data.sessions||[]).forEach(x=>{const q=sbResult(x);if(!q)return;const i=(D.sessions||[]).indexOf(x),a=B[i>=0&&_mkOf(i,data.team,season)==='test'?'t':'m'];a[q.k==='w'?0:q.k==='l'?2:1]++;a[3]+=q.f;a[4]+=q.a;});
+    const row=(l,a)=>a[0]+a[1]+a[2]?r(l,a.slice(0,3).join('–'),'S–U–N · Tore '+a[3]+':'+a[4]):'';
+    h+=row(B.t[0]+B.t[1]+B.t[2]?'Meisterschaft':'Bilanz',B.m)+row('Testspiele',B.t);
   }
   h+='</div>';
   if(sb.total){
@@ -25455,11 +25522,12 @@ function renderDashboard(){
   html+=`<div class="db-meta">Datenstand: ${new Date().toLocaleDateString('de-DE')} · ${data.team} · ${data.season}</div>`;
   // Export button at the end of content — scrolls naturally with everything else
   html+=`<div class="db-export-row"><div class="db-export-menu">
-    <button class="btn bs db-export-btn" onclick="toggleDbExportMenu()">📥 Exportieren</button>
+    <button class="btn bs db-export-btn" onclick="toggleDbExportMenu()">Exportieren</button>
     <div id="db-export-dd" class="db-export-dd" style="display:none;">
-      <div onclick="dbExportPdf()">📄 PDF (drucken)</div>
-      <div onclick="dbExportCsv()">📊 CSV / Excel</div>
-      <div onclick="dbExportPng()">🖼️ Als Bild</div>
+      <div onclick="dbExportPdf()">PDF (drucken)</div>
+      <div onclick="dbExportCsv()">CSV / Excel</div>
+      <div onclick="dbExportPng()">Als Bild</div>
+      ${canEdit()&&data.team===UI.currentTeam&&data.season===UI.currentSeason?'<div onclick="dbCloseExportMenu();gbPrint()">Gesprächsbögen (alle)</div>':''}
     </div>
   </div></div>`;
   el.innerHTML=html;
@@ -25599,6 +25667,105 @@ function _dbSheet(){
   pick('.db-compare-table','Saisonvergleich');
   const f=document.createElement('footer');f.innerHTML='<span>'+E(_dotJoin(_clubName(),data.team))+'</span><span>Erstellt mit Flutlicht</span>';box.appendChild(f);
   return box;
+}
+// ── Gesprächsbogen (1.2.188, Artem 30.12.: „согласен с тобой“) ──
+// One page per player for the talk in the winter break: what the app knows of the half season
+// (training, matches, load, goals), and lines to write on. Trainers only – it has minutes and cards
+// on it, which a player never sees in his app, and says so at the foot. The trainers' notes and the
+// Einsatz marks stay out: the sheet lies on the table between the two.
+// Until the end of February the talk is about the Hinrunde, later about the season so far.
+function _gbSpan(season){
+  const y=_zlY(season),t=todaySK(),hin=t<=(y+1)*10000+229;
+  return {from:y*10000+701,to:Math.min(t,hin?y*10000+1231:(y+1)*10000+630),txt:(hin?'Hinrunde ':'Saison ')+season,hin};
+}
+function _gbCtx(D,season,team){
+  const sp=_gbSpan(season),B=Object.assign({},D,{sessions:(D.sessions||[]).map(s=>{
+    if(!s||!s.date)return null;const k=_dbSortKey(s.date,season);return k>=sp.from&&k<=sp.to&&sessTookPlace(s,season)?s:null;})});
+  const tr=B.sessions.map((s,si)=>({s,si})).filter(x=>x.s&&x.s.type==='training');
+  const act=(D.players||[]).filter(p=>p&&!p.trial&&!_pGone(p));
+  const rate=(p,L)=>{let a=0,e=0,f=0;L.forEach(({s,si})=>{if(!_sessCounts(p,s,season))return;const v=p.s&&p.s[si];if(v===1)a++;else if(v===2)e++;else if(v===0)f++;});const n=a+e+f;return {a,e,f,n,pct:n?Math.round(a/n*100):null};};
+  const all=act.map(p=>rate(p,tr)).filter(r=>r.n>=5);
+  // load: the team's mean per training, from those who gave a number
+  const rpe=(p,si)=>(Array.isArray(p.rpe)&&typeof p.rpe[si]==='number')?p.rpe[si]:null;
+  const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const load=new Map(tr.map(({si})=>[si,mean(act.map(p=>rpe(p,si)).filter(v=>v!=null))]));
+  let pt=[];try{pt=computePlayTime(B,season,team).rows;}catch(e){}
+  return {D,B,season,team,sp,tr,rate,rpe,mean,load,avg:all.length?Math.round(mean(all.map(r=>r.pct))):null,pt};
+}
+function _gbPage(X,pi){
+  const {D,B,sp,tr}=X,p=D.players[pi],e=escapeHtml,de=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.'),c1=n=>n.toFixed(1).replace('.',',');
+  const R=X.rate(p,tr),pt=X.pt.find(r=>r.pi===pi),row=(l,v,s)=>`<div class="r"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  // training by month
+  const mon=[];for(let y=Math.floor(sp.from/10000),m=7;y*100+m<=Math.floor(sp.to/100);m===12?(y++,m=1):m++){
+    const L=tr.filter(x=>{const k=_dbSortKey(x.s.date,X.season);return Math.floor(k/100)===y*100+m;});if(!L.length&&!mon.length)continue;
+    mon.push({l:CAL_MON3[m-1],r:X.rate(p,L),t:L.length});
+  }
+  while(mon.length&&!mon[mon.length-1].t)mon.pop();
+  // matches
+  const M=B.sessions.map((s,si)=>({s,si})).filter(x=>x.s&&x.s.type==='match'),sum=f=>M.reduce((a,x)=>a+((Array.isArray(p[f])&&+p[f][x.si])||0),0);
+  const g=sum('goals'),a=astOn()?sum('assists'):0,cc=sbCardCounts(p,B,X.season),mv=M.filter(x=>{try{const r=mvpResult(x.s);return r&&r.winners.includes(p.name);}catch(q){return false;}}).length;
+  const cards=['y','gr','r'].filter(k=>cc[k]).map(k=>cc[k]+'× '+CARD_NAMES[k]).join(', ');
+  // load
+  const mine=tr.filter(x=>p.s&&p.s[x.si]===1),rated=mine.filter(x=>X.rpe(p,x.si)!=null),own=X.mean(rated.map(x=>X.rpe(p,x.si))),tm=X.mean(rated.map(x=>X.load.get(x.si)).filter(v=>v!=null));
+  const goals=_zlAll(p).filter(z=>!sp.hin||(+z.bis||1)===1||(+z.t||0)<Date.now()),by=String(p.birthdate||'').slice(0,4);
+  const sub=[p.nr?'Nr. '+e(p.nr):'',[p.pos,p.pos2].filter(Boolean).map(e).join(' / '),+by>1900?'Jahrgang '+by:''].filter(Boolean);
+  const box=t=>`<section class="w"><h2>${t}</h2><div class="ln">${'<i></i>'.repeat(5)}</div></section>`;
+  return `<main class="gb"><header><div><div class="club">${e(_dotJoin(_clubName(),X.team))}</div><h1>${e(p.name||'')}</h1><div class="sub">${sub.join('<i></i>')}</div></div>
+    <div class="hr"><b>${e(sp.txt)}</b><span>Stand ${new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})}</span></div></header>
+  <p class="talk"><span>Gespräch am</span><u></u><span>mit</span><u class="l"></u></p>
+  <section><h2>Training</h2>${R.n?`<div class="two"><div class="big"><b>${R.pct} %</b><span>${R.a} von ${R.n} Trainings${X.avg!=null?`<br>Mannschaft im Schnitt ${X.avg} %`:''}${R.e||R.f?`<br>${[R.e?R.e+'× entschuldigt':'',R.f?R.f+'× gefehlt':''].filter(Boolean).join(', ')}`:''}</span></div>
+    <div class="mon">${mon.map(x=>`<div><span>${x.r.n?x.r.pct+' %':'–'}</span><i><em style="height:${x.r.n?Math.max(3,x.r.pct):0}%"></em></i><b>${x.l}</b><small>${x.r.n?x.r.a+'/'+x.r.n:''}</small></div>`).join('')}</div></div>`:'<p class="no">Keine erfassten Trainings.</p>'}</section>
+  <section><h2>Spiele</h2><div class="grid">${pt?row('Spielzeit',de(pt.mins)+' Min.',pt.share+' % von '+de(pt.poss)):row('Spielzeit','–','kein Spielbericht')}${row('Startelf',pt?pt.starts+'×':'–')}${row('Eingewechselt',pt?pt.subs+'×':'–')}
+    ${row('Tore',g)}${astOn()?row('Vorlagen',a):''}${row('Karten',cards||'keine')}${pt&&pt.bench?row('Ohne Einsatz',pt.bench+'×'):''}${pt&&pt.nk?row('Nicht im Kader',pt.nk+'×'):''}${mv?row('Spieler des Spiels',mv+'×'):''}</div></section>
+  ${rated.length>=3?`<section><h2>Belastung im Training, von ihm selbst bewertet</h2><p class="ld"><b>${c1(own)}</b> im Schnitt (1 leicht – 10 maximal)${tm!=null?` · Mannschaft in denselben Trainings <b>${c1(tm)}</b>`:''} · ${rated.length} von ${mine.length} bewertet</p></section>`:''}
+  <section><h2>Ziele</h2>${goals.length?`<ul class="zl">${goals.slice(0,4).map(z=>{const l=_zlLast(z),v=l?l.v:-1;return `<li><span class="ar">${e(_zlAreaName(z.area)||'Ziel')}</span><span class="tx">${e(z.txt)}${l&&l.c?`<small>„${e(l.c)}“ (${e(_zlBy(l.by))}, ${_isoDE(l.d)})</small>`:''}</span><span class="st">${[0,1,2].map(i=>`<i class="${i<=v?'on':''}"></i>`).join('')}${v<0?'noch keine Rückmeldung':ZL_V[v]}</span></li>`;}).join('')}</ul>`:'<p class="no">Für diese Zeit ist kein Ziel eingetragen.</p>'}</section>
+  <div class="wr">${box('Das lief gut')}${box('Daran arbeiten wir')}${box('Was ihm wichtig ist')}${box('Vereinbart'+(sp.hin?' bis zum Sommer':''))}</div>
+  <footer><span>Nur für das Trainerteam</span><span>Erstellt mit Flutlicht</span></footer></main>`;
+}
+const _GB_CSS=`main.gb{display:flex;flex-direction:column;min-height:297mm;font-size:12.5px;line-height:1.4}
+.gb header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid #0B2550;padding-bottom:8px}
+.gb .club{font-size:12px;font-weight:600;color:#3A4A6B}
+.gb h1{margin:0;font-family:'Bebas Neue','Barlow',Arial,sans-serif;font-weight:400;font-size:34px;letter-spacing:1px;line-height:1.05}
+.gb .sub{display:flex;align-items:center;font-size:13px;color:#3A4A6B}.gb .sub i{width:3px;height:3px;border-radius:50%;background:#8796B8;margin:0 8px}
+.gb .hr{text-align:right;color:#3A4A6B;white-space:nowrap}.gb .hr b{display:block;font-size:15px;color:#0E2350}.gb .hr span{font-size:12px}
+.gb .talk{display:flex;align-items:flex-end;gap:8px;margin:12px 0 0;color:#3A4A6B}.gb .talk u{flex:0 0 34mm;height:18px;border-bottom:1px solid #8796B8;text-decoration:none}.gb .talk u.l{flex:1}
+.gb section{margin-top:14px;break-inside:avoid;page-break-inside:avoid}
+.gb h2{margin:0 0 5px;font-size:14px;font-weight:700}
+.gb .two{display:grid;grid-template-columns:62mm 1fr;gap:16px;align-items:end}
+.gb .big b{display:block;font-size:34px;line-height:1.1}.gb .big span{color:#3A4A6B}
+.gb .mon{display:flex;gap:10px;justify-content:flex-end}
+.gb .mon div{width:15mm;text-align:center;font-size:11px;color:#3A4A6B}
+.gb .mon i{display:flex;align-items:flex-end;height:52px;margin:2px 0;background:#EEF2F8;border-radius:4px;overflow:hidden}.gb .mon em{display:block;width:100%;background:#1659B8}
+.gb .mon b{display:block;font-size:12px;color:#0E2350}.gb .mon small{font-size:10.5px}
+.gb .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}
+.gb .r{display:flex;align-items:baseline;gap:8px;border-bottom:1px solid #E1E6EF;padding:4px 0}.gb .r span{color:#3A4A6B}.gb .r b{margin-left:auto;font-size:13.5px}.gb .r small{font-size:11px;color:#6B7890}
+.gb .ld{margin:0;color:#3A4A6B}.gb .ld b{font-size:15px;color:#0E2350}
+.gb .zl{list-style:none;margin:0;padding:0}.gb .zl li{display:grid;grid-template-columns:24mm 1fr auto;gap:10px;align-items:baseline;border-bottom:1px solid #E1E6EF;padding:5px 0}
+.gb .zl .ar{color:#3A4A6B}.gb .zl .tx{font-weight:600}.gb .zl small{display:block;font-weight:400;font-size:11.5px;color:#3A4A6B}
+.gb .zl .st{white-space:nowrap;font-size:11.5px;color:#3A4A6B}.gb .zl .st i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #8796B8;margin-right:3px;vertical-align:-1px}.gb .zl .st i.on{background:#E8C840;border-color:#B8941A}.gb .zl .st i:last-of-type{margin-right:7px}
+.gb .no{margin:0;color:#6B7890}
+.gb .wr{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:2px 24px;margin-top:6px}
+.gb .w{display:flex;flex-direction:column}.gb .w h2{margin:0}
+.gb .ln{flex:1;display:flex;flex-direction:column}.gb .ln i{flex:1;min-height:7mm;max-height:11mm;border-bottom:1px solid #B9C4D6}
+.gb footer{display:flex;justify-content:space-between;margin-top:10px;font-size:10px;color:#6B7890}
+@media print{main.gb{height:266mm;min-height:0;overflow:hidden;break-after:page;page-break-after:always}main.gb:last-of-type{break-after:auto;page-break-after:auto}}
+@media (max-width:600px){.gb header,.gb .hr{text-align:left}.gb header{flex-direction:column;align-items:flex-start}.gb .two,.gb .wr{grid-template-columns:1fr}.gb .grid{grid-template-columns:1fr 1fr}.gb .mon{justify-content:flex-start}.gb .zl li{grid-template-columns:1fr}}`;
+// pi: one player; without: everybody, from the goal to the front
+function gbPrint(pi){
+  if(!canEdit())return;
+  const D=cd(),season=UI.currentSeason,team=UI.currentTeam,pos=x=>{const i=POS.indexOf(x);return i<0?99:i;};
+  const L=typeof pi==='number'?[pi]:(D&&D.players||[]).map((p,i)=>i).filter(i=>D.players[i]&&!D.players[i].trial&&!_pGone(D.players[i]))
+    .sort((a,b)=>pos(D.players[a].pos)-pos(D.players[b].pos)||String(D.players[a].name||'').localeCompare(String(D.players[b].name||'')));
+  if(!L.length)return alert('Keine Spieler.');
+  const X=_gbCtx(D,season,team),w=window.open('','_blank');
+  if(!w)return alert('Pop-up blockiert. Bitte erlauben.');
+  const title=[_clubSlug(),'Gespräch',L.length===1?D.players[L[0]].name:team,season.replace('/','-')].join('-').replace(/\s+/g,'-');
+  w.document.open();
+  w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title>
+<link href="${escapeHtml(new URL('fonts/fonts.css',location.href).href)}" rel="stylesheet">
+<style>${_PRINT_CSS}
+${_GB_CSS}</style></head><body>${_PRINT_BAR}${L.map(i=>_gbPage(X,i)).join('')}${_PRINT_GO}</body></html>`);
+  w.document.close();
 }
 function _dbSheetFile(ext){const d=dbGetData();return `${_clubSlug()}-Statistik-${d.team}-${d.season.replace('/','-')}.${ext}`;}
 function dbExportPdf(){
@@ -26005,7 +26172,7 @@ function openPlayerStatsExt(){
   const occurrences=findPlayerOccurrences(p.name,p.birthdate||'');
   if(!occurrences.length){alert('Keine historischen Daten für diesen Spieler.');return;}
   const nm=getDisplayName?getDisplayName(p):p.name;
-  document.getElementById('pse-title').textContent='📊 '+nm+' · Detailstatistik';
+  document.getElementById('pse-title').textContent=nm+' · Detailstatistik';
   const content=document.getElementById('pse-content');
   let html='';
   
@@ -26047,7 +26214,7 @@ function openPlayerStatsExt(){
   
   // ── 2. STATUS BREAKDOWN ──
   if(stats.marked>0){
-    html+='<div class="pse-section"><div class="pse-h">📊 Status-Verteilung</div>';
+    html+='<div class="pse-section"><div class="pse-h">Status-Verteilung</div>';
     const aP=stats.cA/stats.marked*100, fP=stats.cF/stats.marked*100, eP=stats.cE/stats.marked*100;
     html+='<div class="pse-sbar">';
     if(aP>0)html+=`<div class="pse-sbar-seg sb-a" style="width:${aP}%" title="Anwesend: ${stats.cA}">${aP>=8?`<span>${Math.round(aP)}%</span>`:''}</div>`;
@@ -26091,7 +26258,7 @@ function openPlayerStatsExt(){
   // ── 3. WEEKDAY PATTERN ──
   const wdHasData=wd.some(d=>d.total>0);
   if(wdHasData){
-    html+='<div class="pse-section"><div class="pse-h">📅 Anwesenheit pro Wochentag</div>';
+    html+='<div class="pse-section"><div class="pse-h">Anwesenheit pro Wochentag</div>';
     const wdMax=Math.max(...wd.map(d=>d.pct||0),1);
     html+='<div class="pse-wd-grid">';
     wd.forEach(d=>{
@@ -26105,14 +26272,14 @@ function openPlayerStatsExt(){
   
   // ── 4. MONTHLY TREND ──
   if(months.length){
-    html+='<div class="pse-section"><div class="pse-h">📈 Anwesenheit nach Monaten</div>';
+    html+='<div class="pse-section"><div class="pse-h">Anwesenheit nach Monaten</div>';
     html+=renderMonthlyChart(monthly,months);
     html+='</div>';
   }
   
   // ── 5. TEAM COMPARISON ──
   if(tc.length){
-    html+='<div class="pse-section"><div class="pse-h">📊 Vergleich mit Mannschaft</div>';
+    html+='<div class="pse-section"><div class="pse-h">Vergleich mit Mannschaft</div>';
     html+='<div class="pse-tc-list">';
     tc.forEach(c=>{
       html+='<div class="pse-tc-row">';
@@ -26127,7 +26294,7 @@ function openPlayerStatsExt(){
   
   // ── 6. AUFSTELLUNGS-HEATMAP (only if lineups exist) ──
   if(lineupStats.placed>0){
-    html+='<div class="pse-section"><div class="pse-h">🔥 Heatmap (Aufstellungs-Positionen)</div>';
+    html+='<div class="pse-section"><div class="pse-h">Heatmap (Aufstellungs-Positionen)</div>';
     html+='<div class="pse-hm-meta">'+lineupStats.placed+' Mal aufgestellt'+(lineupStats.subOnly?' · '+lineupStats.subOnly+'× nur Bank':'')+'</div>';
     html+=renderPlayerHeatmap(Object.values(lineupStats.cells),lineupStats.placed);
     // Top played positions
@@ -26144,7 +26311,7 @@ function openPlayerStatsExt(){
   // ── 7. POSITION HISTORY (timeline) ──
   // Show roster pos + actual lineup positions per season — players without roster pos but with lineup data still get info
   if(ph.seasonal.length){
-    html+='<div class="pse-section"><div class="pse-h">⚽ Positionsverlauf</div>';
+    html+='<div class="pse-section"><div class="pse-h">Positionsverlauf</div>';
     html+='<div class="pse-timeline">';
     ph.seasonal.forEach(s=>{
       const seasonKey=s.team+'__'+s.season;
@@ -26166,7 +26333,7 @@ function openPlayerStatsExt(){
   
   // ── 8. TOP PARTNERS ──
   if(partners.length){
-    html+='<div class="pse-section"><div class="pse-h">👥 Top-Partner (Aufstellungen)</div>';
+    html+='<div class="pse-section"><div class="pse-h">Top-Partner (Aufstellungen)</div>';
     html+='<div class="pse-partners">';
     partners.forEach((part,i)=>{
       const medal=['🥇','🥈','🥉','🏅','🏅'][i]||'•';
@@ -26176,7 +26343,7 @@ function openPlayerStatsExt(){
   }
   
   // ── 9. SEASON OVERVIEW (reference, at bottom) ──
-  html+='<div class="pse-section"><div class="pse-h">📋 Übersicht aller Saisons</div>';
+  html+='<div class="pse-section"><div class="pse-h">Übersicht aller Saisons</div>';
   html+='<div class="pse-seasons">';
   occurrences.forEach(o=>{
     html+=`<div class="pse-sea-card"><div class="pse-sea-name">${o.team} · ${o.season}</div><div class="pse-sea-pos">${o.p.pos||'–'}${o.p.pos2?' / '+o.p.pos2:''}</div></div>`;
@@ -26408,10 +26575,10 @@ function renderWartung(){
     const totalOrphans=orphans.calEvents.length+orphans.seasonLineups.length+orphans.slpConf.length+orphans.legacyLineups.length;
     const actionRow=[];
     if(lineupAutoFixable.length){
-      actionRow.push(`<button class="btn bp" style="font-size:.78rem;" onclick="autoFixLineups()">⚡ ${lineupAutoFixable.length} Aufstellungen reparieren</button>`);
+      actionRow.push(`<button class="btn bp" style="font-size:.78rem;" onclick="autoFixLineups()">${lineupAutoFixable.length} Aufstellungen reparieren</button>`);
     }
     if(totalOrphans){
-      actionRow.push(`<button class="btn bd" style="font-size:.78rem;" onclick="cleanupAllOrphans()">🗑 ${totalOrphans} verwaiste Einträge entfernen</button>`);
+      actionRow.push(`<button class="btn bd" style="font-size:.78rem;" onclick="cleanupAllOrphans()">${totalOrphans} verwaiste Einträge entfernen</button>`);
     }
     if(actionRow.length){
       html+='<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">'+actionRow.join('')+'</div>';
@@ -26444,7 +26611,7 @@ function renderWartung(){
         <span style="font-family:monospace;color:var(--gd);font-size:.76rem;">${o.key}</span>
         <span style="color:var(--gm);font-size:.7rem;">${o.count} Eintrag${o.count!==1?'e':''}</span>
         <span style="flex:1;"></span>
-        <button class="btn bd" style="font-size:.7rem;padding:3px 9px;" onclick="wtDeleteOrphan('calEvents','${o.key}')">🗑 Entfernen</button>
+        <button class="btn bd" style="font-size:.7rem;padding:3px 9px;" onclick="wtDeleteOrphan('calEvents','${o.key}')">Entfernen</button>
       </div>`;
     });
   }
@@ -26459,7 +26626,7 @@ function renderWartung(){
         <span style="font-weight:600;color:var(--gd);font-size:.78rem;">${o.slp.name||'(ohne Name)'}</span>
         <span style="color:var(--gm);font-size:.7rem;">${o.slp.teamSeason||'?'} · ${o.slp.formation||''}</span>
         <span style="flex:1;"></span>
-        <button class="btn bd" style="font-size:.7rem;padding:3px 9px;" onclick="wtDeleteOrphanSlp('${o.slp.id||''}')">🗑 Entfernen</button>
+        <button class="btn bd" style="font-size:.7rem;padding:3px 9px;" onclick="wtDeleteOrphanSlp('${o.slp.id||''}')">Entfernen</button>
       </div>`;
     });
   }
@@ -26473,7 +26640,7 @@ function renderWartung(){
       html+=`<div style="background:var(--hx-card,#fff);border:1px solid var(--gl);border-radius:7px;padding:8px 12px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span style="font-family:monospace;color:var(--gd);font-size:.76rem;">${o.key}</span>
         <span style="flex:1;"></span>
-        <button class="btn bd" style="font-size:.7rem;padding:3px 9px;" onclick="wtDeleteOrphan('slpConfirmations','${o.key}')">🗑 Entfernen</button>
+        <button class="btn bd" style="font-size:.7rem;padding:3px 9px;" onclick="wtDeleteOrphan('slpConfirmations','${o.key}')">Entfernen</button>
       </div>`;
     });
   }
@@ -26491,7 +26658,7 @@ function renderWartung(){
         <span style="font-weight:600;color:var(--gd);font-size:.78rem;">${o.lu.name||'(ohne Name)'}</span>
         <span style="color:var(--gm);font-size:.7rem;">${o.lu.formation||'?'} · ${slotsCount} Spieler · ${savedAt}</span>
         <span style="flex:1;"></span>
-        <button class="btn bd" style="font-size:.7rem;padding:3px 9px;" onclick="wtDeleteLegacyLineup('${o.lu.id||''}')">🗑 Entfernen</button>
+        <button class="btn bd" style="font-size:.7rem;padding:3px 9px;" onclick="wtDeleteLegacyLineup('${o.lu.id||''}')">Entfernen</button>
       </div>`;
     });
   }
@@ -26601,7 +26768,7 @@ function renderWartungItem(iss,id){
     ${iss.status!=='ok'?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;">
       <select id="wt-sel-${id}" class="db-sel" style="font-size:.7rem;flex:1;min-width:200px;">${selOpts}</select>
       <button class="btn bs" style="font-size:.7rem;padding:4px 10px;" onclick="wtReassign('${safeKey}','${id}')">↻ Zuweisen</button>
-      <button class="btn bd" style="font-size:.7rem;padding:4px 10px;" onclick="wtDelete('${safeKey}')">🗑 Löschen</button>
+      <button class="btn bd" style="font-size:.7rem;padding:4px 10px;" onclick="wtDelete('${safeKey}')">Löschen</button>
     </div>`:''}
   </div>`;
 }
@@ -26701,6 +26868,7 @@ function openPlayerStats(pi,opts){
   // is a preview — nothing is saved there — and shows the player only what
   // the trainers already see. "Nur ansehen" does not get it: a player without
   // a link would get one created.
+  {const gb=document.getElementById('ps-gb-btn');if(gb)gb.style.display=(canEdit()&&!isPlayerMode()&&!D.players[pi].trial&&!_pGone(D.players[pi]))?'':'none';}
   {const pb=document.getElementById('ps-preview-btn');if(pb)pb.style.display=(typeof canEdit==='function'&&canEdit()&&!(typeof isPlayerMode==='function'&&isPlayerMode()))?'':'none';}
   // Presence: notify others we're viewing this player
   if(typeof setPresenceContext==='function')setPresenceContext('👤 '+(p.name||'Spieler'));
@@ -26754,7 +26922,8 @@ function openPlayerStats(pi,opts){
       const _tk=todaySK(),_past=(Array.isArray(p.pauses)?p.pauses:[]).filter(z=>z&&z.t&&isoToSortKey(z.t)<_tk);
       info.push(_row('Status','Aktiv'+(_st.next?' <span class="tp-note">(Pause ab '+_isoDE(_st.next.f)+')</span>':'')
         +(_past.length?' <span class="tp-note">· '+(_past.length===1?'Pause '+_isoDE(_past[0].f)+'–'+_isoDE(_past[0].t):_past.length+' frühere Pausen')+'</span>':'')
-        +' <button type="button" class="pst-link" onclick="pstOpen('+pi+')">ändern</button>'));}}
+        +' <button type="button" class="pst-link" onclick="pstOpen('+pi+')">ändern</button>'
+        +(abwList(p).length?'':' <button type="button" class="pst-link" onclick="abwNew('+pi+')">länger nicht da …</button>')));}}
     const personSec=document.getElementById('ps-sec-person');
     noteEl.innerHTML=info.join('');
     if(personSec)personSec.style.display=info.length?'':'none';
@@ -27268,7 +27437,7 @@ function _abwWeekHtml(p){
     const started=r.f<=today;
     const st=r.ok&&r.ok.how==='E'?' · entschuldigt':r.ok&&r.ok.how==='P'?' · als Pause eingetragen':'';
     h+=`<div class="abw-card"><div class="abw-card-t">Abgemeldet ${_abwSpan(r)}</div>`
-      +`<div class="abw-card-s">${r.g&&ABW_G[r.g]?e(ABW_G[r.g]):'Ohne Grund'}${st}</div>`
+      +`<div class="abw-card-s">${r.tr?'Von deinen Trainern eingetragen':r.g&&ABW_G[r.g]?e(ABW_G[r.g]):'Ohne Grund'}${st}</div>`
       +`<button type="button" class="abw-btn" onclick="abwBackOpen('${r.key}')">${started?'Doch früher zurück':'Ändern oder zurückziehen'}</button></div>`;
   });
   h+=`<button type="button" class="abw-new" onclick="abwOpen()"><span class="abw-new-ic" aria-hidden="true">${PM_IC.cal||''}</span><span>Länger nicht da? <b>Abwesenheit melden</b></span></button></div>`;
@@ -27420,7 +27589,7 @@ function _abwSettle(D,season){
       const r=W[key];if(!r||typeof r!=='object')return;
       if(r.g&&r.u&&_abwAdd(r.u,ABW_KEEP_G)<today){delete r.g;ch=true;}
       if(r.x||!r.f||!r.u||r.u<today||(r.ok&&r.ok.how==='P'))return;
-      const conf=!!(r.ok&&r.ok.how==='E');
+      const conf=!!(r.ok&&r.ok.how==='E'),noEx=!!(r.ok&&r.ok.how==='F');
       D.sessions.forEach((s,si)=>{
         if(!s||!s.date)return;
         const sk=_dbSortKey(s.date,season);if(!(sk>=r.f&&sk<=r.u))return;
@@ -27428,7 +27597,7 @@ function _abwSettle(D,season){
         if(typeof _sessAfterJoin==='function'&&!_sessAfterJoin(p,s))return;
         const cur=Array.isArray(p.s)?p.s[si]:undefined,auto=cur===4&&Array.isArray(p.ay)&&p.ay[si]===1;
         if(!(cur===3||cur==null||auto))return;
-        const ex=conf||pvAbsOk(s,p,R,r.st);
+        const ex=conf||(!noEx&&pvAbsOk(s,p,R,r.st));
         if(!Array.isArray(p.s))p.s=[];while(p.s.length<=si)p.s.push(3);
         p.s[si]=ex?2:0;
         if(Array.isArray(p.ay)&&p.ay.length>si)p.ay[si]=0;
@@ -27516,8 +27685,110 @@ function abwConfirm(how){
 function _abwProfileHtml(p,pi){
   const L=abwList(p);if(!L.length)return '';
   const e=escapeHtml,ed=canEdit();
-  return L.map(r=>`<div class="pst-line pst-abw"><b>Abgemeldet</b> ${_abwSpan(r)}${r.g&&ABW_G[r.g]?' · '+e(ABW_G[r.g]):''}<small>${r.ok?_abwOkTxt(r):'Vom Spieler gemeldet, noch nicht bestätigt.'}</small></div>`
-    +(ed?`<div class="pst-btns"><button type="button" class="pst-btn${r.ok?' ghost':' pri'}" onclick="abwConfirmOpen(${pi},'${r.key}')">${r.ok?'Ansehen':'Bestätigen'}</button></div>`:'')).join('');
+  return L.map(r=>`<div class="pst-line pst-abw"><b>Abgemeldet</b> ${_abwSpan(r)}${ed&&r.g&&ABW_G[r.g]?' · '+e(ABW_G[r.g]):''}<small>${r.tr?_abwOkTxt(r)+(r.ok&&r.ok.by?', eingetragen von '+e(String(r.ok.by).split(' ')[0]):''):r.ok?_abwOkTxt(r):'Vom Spieler gemeldet, noch nicht bestätigt.'}</small></div>`
+    +(ed?`<div class="pst-btns">${r.tr?'':`<button type="button" class="pst-btn${r.ok?' ghost':' pri'}" onclick="abwConfirmOpen(${pi},'${r.key}')">${r.ok?'Ansehen':'Bestätigen'}</button>`}${r.ok&&r.ok.how!=='P'?`<button type="button" class="pst-btn ghost" onclick="abwNew(${pi},{key:'${r.key}'})">Ändern</button>`:''}</div>`:'')).join('');
+}
+
+// ── a trainer enters it (1.2.188, Artem 30.12.: „согласен с тобой“) ──
+// A player calls: two weeks away. One entry from … to … instead of a mark at every training, and
+// events added later get it, too (_abwSettle). It is the same record as the player's own report
+// (r.tr = entered by a trainer), so he sees it in his app and can come back earlier. No reason is
+// asked for: what somebody says on the phone about an illness has no place here. His own report has
+// the field, and there it is his choice.
+let _abwN=null;
+function _abnP(){
+  const D=cd(),i=_abwN&&D?_idxMap([_abwN.k],D.players.map(_idxKeyP))[0]:-1;
+  return i>=0?{D,pi:i,p:D.players[i]}:null;
+}
+function abwNew(pi,o){
+  if(!canEdit())return;
+  const D=cd(),p=D&&D.players&&D.players[pi];if(!p)return;
+  o=o||{};const r=o.key?_abwRecs(p)[o.key]:null,f=r?r.f:(+o.f||todaySK()),k=_idxKeyP(p);
+  _abwN={k:[k[0],k[1],k[2]],key:r?o.key:null,f,u:r?r.u:_abwAdd(f,6),how:r&&r.ok&&r.ok.how==='F'?'F':'E'};
+  document.getElementById('abn-t').textContent=(r?'Abwesenheit ändern':'Länger nicht da')+' · '+getDisplayName(p);
+  document.getElementById('abn-d').innerHTML=[['f','Von'],['u','Bis einschließlich']].map(([x,l])=>`<label for="abn-${x}">${l}<input type="date" id="abn-${x}" value="${_abwIso(_abwN[x])}" ${_dateOn(`abnDate('${x}',this.value)`)}></label>`).join('');
+  document.getElementById('abn-del').hidden=!r;document.getElementById('abn-ok').textContent=r?'Speichern':'Eintragen';
+  abnUpd();openM('moAbwN');
+}
+function abnDate(x,v){
+  const n=_abwN,k=_abwK(v);if(!n)return;
+  const len=_abwDays({f:n.f,u:n.u});
+  if(k>=20000101){if(x==='f'){n.f=k;n.u=_abwAdd(k,len-1);}else n.u=Math.max(k,n.f);}   // a new beginning keeps the length
+  abnUpd();
+}
+function abnLen(d){if(!_abwN)return;_abwN.u=_abwAdd(_abwN.f,d-1);abnUpd();}
+function abnHow(h){if(!_abwN)return;_abwN.how=h;abnUpd();}
+// What stays as it is: he was there, or not in the squad
+const _abnKeep=v=>v===1||v===5;
+function abnUpd(){
+  const n=_abwN,x=_abnP();if(!n||!x)return;
+  const e=escapeHtml,days=_abwDays(n),L=_abwRows(x.D,x.p,n),T=L.filter(({si})=>!_abnKeep(Array.isArray(x.p.s)?x.p.s[si]:3));
+  ['f','u'].forEach(k=>{const el=document.getElementById('abn-'+k),v=_abwIso(n[k]);if(el&&el.value!==v)el.value=v;});
+  document.getElementById('abn-q').innerHTML=[[7,'1 Woche'],[14,'2 Wochen'],[21,'3 Wochen']].map(([d,t])=>`<button type="button" class="abn-chip${days===d?' on':''}" aria-pressed="${days===d}" onclick="abnLen(${d})">${t}</button>`).join('');
+  document.getElementById('abn-how').innerHTML=[['E','Entschuldigt'],['F','Nicht entschuldigt']].map(([h,t])=>`<button type="button" class="${n.how===h?'on':''}" aria-pressed="${n.how===h}" onclick="abnHow('${h}')">${t}</button>`).join('');
+  document.getElementById('abn-prev').innerHTML=!L.length?'<p class="abw-c-sub">In dieser Zeit gibt es keine Termine. Kommen welche dazu, gilt es auch für sie.</p>'
+    :`<p class="abw-c-sum"><b>${T.length===1?'1 Termin':T.length+' Termine'}</b></p><ul class="abw-c-list">${L.slice(0,8).map(({s,si,sk})=>{const v=Array.isArray(x.p.s)&&x.p.s[si]!=null?x.p.s[si]:3,k=_abnKeep(v);
+      return `<li${k?' class="abn-k"':''}><span class="abw-c-d">${_abwDay(sk,true)}</span><span class="abw-c-w">${s.type==='match'?'Spiel'+(s.label?' gegen '+e(s.label):''):'Training'}</span>${k?`<small>${v===1?'war da':'nicht im Kader'}</small>`:`<span class="abw-c-s st${n.how==='E'?2:0}">${n.how}</span>`}</li>`;}).join('')}${L.length>8?`<li><span class="abw-c-w">und ${L.length-8} weitere</span></li>`:''}</ul>`;
+  document.getElementById('abn-pz').innerHTML=days>=ABW_PAUSE?'Verletzt oder ganz weg? Als <button type="button" class="pst-link" onclick="abnPause()">Pause</button> zählen die Termine gar nicht in seine Statistik.':'';
+}
+function abnPause(){
+  const x=_abnP(),n=_abwN;if(!x||!n)return;
+  closeM('moAbwN');pstOpen(x.pi,'pause',_abwIso(n.f));
+  const t=document.getElementById('pst-pt');if(t)t.value=_abwIso(n.u);
+}
+function _abnPut(p,f,si,v){if(!Array.isArray(p[f])){if(v==null)return;p[f]=[];}while(p[f].length<=si)p[f].push(_sessFieldBlank(f));p[f][si]=v;}
+function _abnSet(p,s,si,how){
+  const v=Array.isArray(p.s)&&p.s[si]!=null?p.s[si]:3;
+  if(_abnKeep(v))return 0;
+  _abnPut(p,'s',si,how==='E'?2:0);_noteExcuse(p,si);_abnPut(p,'ay',si,0);
+  // his place at the physio is free again, as when he says it himself
+  if(Array.isArray(p.physio)&&p.physio[si]===true&&!sessTookPlace(s,UI.currentSeason))p.physio[si]=null;
+  return 1;
+}
+// A day that is no longer in it: open again (the answer rule of the team does the rest)
+function _abnFree(p,si){
+  const v=Array.isArray(p.s)?p.s[si]:3;if(v!==0&&v!==2)return;
+  _abnPut(p,'s',si,3);_abnPut(p,'excOK',si,null);_abnPut(p,'ay',si,null);
+}
+function abnSave(){
+  const n=_abwN,x=_abnP();if(!n||!x||!canEdit())return;
+  // the same first day as a report of his: that one is changed, not written over
+  const {D,p}=x,W=_abwRecs(p),key='b'+n.f,k0=n.key||(W[key]&&!W[key].x?key:null),old=k0?W[k0]:null,now=Date.now(),ok={how:n.how,t:now,by:(CU&&CU.name)||''};
+  snap();
+  if(!_uqObj(p.abw))p.abw={};
+  const rec=(old&&!old.tr)?Object.assign({},old,{f:n.f,u:n.u,t:now,ok}):{f:n.f,u:n.u,t:now,tr:1,ok};   // his own report stays his
+  delete rec.x;
+  if(k0&&k0!==key)delete p.abw[k0];
+  p.abw[key]=rec;
+  if(old&&!old.x)_abwRows(D,p,old).forEach(({s,si,sk})=>{if((sk<n.f||sk>n.u)&&!sessTookPlace(s,UI.currentSeason))_abnFree(p,si);});
+  let c=0;_abwRows(D,p,rec).forEach(({s,si})=>{c+=_abnSet(p,s,si,n.how);});
+  saveG();
+  logAudit(old?'Abwesenheit geändert':'Abwesenheit eingetragen',p.name||'?',_abwSpan(rec)+(c?': '+c+'× '+n.how:''));
+  closeM('moAbwN');
+  if(typeof showSaveFlash==='function')showSaveFlash('✓ '+getDisplayName(p)+': '+(c===1?'1 Termin ':c+' Termine ')+(n.how==='E'?'entschuldigt':'abgesagt'));
+  _abnAfter(x.pi);
+}
+function abnDel(){
+  const n=_abwN,x=_abnP(),old=n&&x&&n.key?_abwRecs(x.p)[n.key]:null;if(!old||!canEdit())return;
+  snap();
+  _abwRows(x.D,x.p,old).forEach(({s,si})=>{if(!sessTookPlace(s,UI.currentSeason))_abnFree(x.p,si);});
+  x.p.abw[n.key]=Object.assign({},old,{x:Date.now(),t:Date.now()});delete x.p.abw[n.key].ok;
+  saveG();logAudit('Abwesenheit gelöscht',x.p.name||'?',_abwSpan(old));
+  closeM('moAbwN');if(typeof showSaveFlash==='function')showSaveFlash('✓ '+getDisplayName(x.p)+' ist wieder eingeplant');
+  _abnAfter(x.pi);
+}
+function _abnAfter(pi){
+  try{render();}catch(e){}
+  try{if(document.getElementById('moSession2').classList.contains('open')&&currentSI>=0)buildSessAtt(currentSI);}catch(e){}
+  try{if(document.getElementById('moPlayer').classList.contains('open')&&currentPI===pi)openPlayerStats(pi);}catch(e){}
+  try{if(typeof renderMobileAtt==='function')renderMobileAtt();}catch(e){}
+}
+// His absence on the day of event s, when it is longer than that day
+function _abwOn(p,s){
+  const W=_abwRecs(p),ks=Object.keys(W);if(!ks.length||!s||!s.date)return null;
+  const sk=_dbSortKey(s.date,UI.currentSeason);
+  for(const k of ks){const r=W[k];if(r&&!r.x&&r.f<r.u&&sk>=r.f&&sk<=r.u)return r;}
+  return null;
 }
 
 // ══ WOCHENTHEMEN (1.2.103) ══════════════════════════════════════
@@ -27688,7 +27959,7 @@ function _evtFormRow(si){
   const D=cd(),s=D&&D.sessions&&D.sessions[si];if(!s)return '';
   const wt=wtOf(s),e=escapeHtml;
   const sel=s.evtOff?'':(s.evalTopic||(wt?'__wk':''));
-  return `<div class="tp-row"><span class="tp-l">\ud83c\udfaf Bewertungsthema</span>
+  return `<div class="tp-row"><span class="tp-l">${perfOn()?'Bewertungsthema':'Thema'}</span>
           <select id="ss-e-evt" class="tp-in" onchange="setEvalTopic(${si},this.value)">
             ${wt?`<option value="__wk"${sel==='__wk'?' selected':''}>Thema der Woche (${e(wt)})</option>`:''}
             <option value=""${sel===''?' selected':''}>\u2013 Kein \u2013</option>
@@ -27705,7 +27976,7 @@ function wtRender(){
   if(!CU||!(typeof canEdit==='function'&&canEdit())){box.innerHTML='';return;}
   const t=UI.currentTeam||'',pool=wtPool(t),e=escapeHtml;
   const cur=pool.length?wtOfK(todaySK()):null;
-  box.innerHTML=`<div class="setting-label ay-h">🗓 Wochenthemen <span>${e(t)}</span></div>
+  box.innerHTML=`<div class="setting-label ay-h">Wochenthemen <span>${e(t)}</span></div>
     <p class="ay-note">Woran die Trainings einer Woche arbeiten, zum Beispiel „Breite“ und „Tiefe“. Die Themen wechseln Woche für Woche in dieser Reihenfolge; Wochen ohne Training werden übersprungen. Eine einzelne Woche änderst du in der Übersicht, im Kalender oder im Training. Das Spiel der Woche bekommt das Thema als Bewertungsthema. Nur Trainer sehen es.</p>
     ${pool.length?`<div class="wt-list">${pool.map((x,i)=>`<div class="fi-row wt-row"><div class="fi-nm">${i+1}. ${e(x)}</div>${i?`<button type="button" class="fi-del wt-b" onclick="wtMove(${i})" title="Nach vorn" aria-label="${e(x)} nach vorn">↑</button>`:''}<button type="button" class="fi-del wt-b" onclick="wtRen(${i})" title="Umbenennen" aria-label="${e(x)} umbenennen">✎</button><button type="button" class="fi-del" onclick="wtDel(${i})" title="Löschen" aria-label="${e(x)} löschen">✕</button></div>`).join('')}</div>`:''}
     <div class="wt-add"><input type="text" id="wt-new" maxlength="40" placeholder="${pool.length?'Weiteres Thema':'z. B. Breite'}" aria-label="Neues Wochenthema" onkeydown="if(event.key==='Enter')wtAdd()"><button type="button" class="btn bp" onclick="wtAdd()" aria-label="Wochenthema hinzufügen">＋</button></div>
@@ -27951,8 +28222,8 @@ function renderEvalTopicRow(si){
   if(!topic){el.style.display='none';return;}
   el.style.display='';
   el.innerHTML=`<div class="evt-row">
-      <span class="evt-label">\ud83c\udfaf Bewertungsthema</span>
-      <span class="evt-chip">${escapeHtml(topic)}</span>${!s.evalTopic?'<span class="evt-auto">Thema der Woche</span>':''}
+      <span class="evt-label">${perfOn()?'Bewertungsthema':s.evalTopic?'Thema':'Thema der Woche'}</span>
+      <span class="evt-chip">${escapeHtml(topic)}</span>${perfOn()&&!s.evalTopic?'<span class="evt-auto">Thema der Woche</span>':''}
     </div>`;
 }
 // Saved topics plus any already in use (the choice in the form „Bearbeiten“)
@@ -28004,6 +28275,7 @@ function _rcHint(p,si,s){
   if(typeof rpeNotThere==='function'&&rpeNotThere(p,s)&&v!==0)return {t:'sagt: war nicht dabei',c:'bad'};
   const why=Array.isArray(p.preconfReason)?String(p.preconfReason[si]||'').trim():'';
   if((v===2||v===0)&&why)return {t:(v===2?'entschuldigt':'abgesagt')+': '+why,c:'warn'};
+  {const w=(v===2||v===0)?_abwOn(p,s):null;if(w)return {t:'nicht da '+_abwSpan(w),c:''};}
   // Having rated the load is proof of presence; a Zusage only a plan
   if(v!==1&&Array.isArray(p.rpe)&&typeof p.rpe[si]==='number')return {t:'hat Belastung bewertet',c:'ok'};
   if(v===5){const w=_nkWhy((cd().players||[]).indexOf(p),si);return {t:'nicht im Kader'+(w?' · '+w:''),c:''};}
@@ -28333,7 +28605,7 @@ function openSessStats(si){
         <div class="tp-row"><span class="tp-l">Datum</span>
           <input type="date" id="ss-e-date" value="${dispToISO(s.date)}" min="${getSeasonBounds().min}" max="${getSeasonBounds().max}" class="tp-in" ${_dateOn(`updSessDate(${si},this.value)`)}/></div>
         <div class="tp-row"><span class="tp-l">Uhrzeit</span>
-          <input type="time" id="ss-e-time" value="${s.time||''}" class="tp-in" onchange="updSessTime(${si},this.value)"/></div>
+          <input type="time" id="ss-e-time" value="${s.time||''}" class="tp-in" ${_dateOn(`updSessTime(${si},this.value)`)}/></div>
         <div class="tp-row"><span class="tp-l">Dauer (Min.)</span>
           <input type="number" id="ss-e-dur" min="15" max="240" step="5" value="${rpeSessionMinutes(s,null,si)}" class="tp-in" onchange="sessSetDuration(${si},this.value)"/></div>
         <div class="tp-row"><span class="tp-l">Ort</span>
@@ -28343,7 +28615,7 @@ function openSessStats(si){
         <div class="tp-row"><span class="tp-l">Anmeldung bis</span>
           <input type="datetime-local" id="ss-e-rsvp" class="tp-in"
             value="${s.rsvpUntil?_amTsToDatetimeLocal(s.rsvpUntil):''}"
-            title="Leer lassen = keine Frist" onchange="updSessRsvp(${si},this.value)"/></div>
+            title="Leer lassen = keine Frist" ${_dateOn(`updSessRsvp(${si},this.value)`)}/></div>
       </div>
       <div class="tp-sec">
         <div class="tp-sec-h">${isMat?'Spiel':'Training'}</div>
@@ -28352,8 +28624,13 @@ function openSessStats(si){
           <input type="text" id="ss-e-lbl" value="${escapeHtml(s.label||'')}" class="tp-in" placeholder="z.B. SV Musterstadt" onchange="updSessLabel(${si},this.value)"/></div>
         <div class="tp-row"><span class="tp-l">Heim / Ausw\u00e4rts</span>
           <select id="ss-e-ha" class="tp-in" onchange="updSessHA(${si},this.value)">
-            <option value="home"${s.homeAway!=='away'?' selected':''}>\ud83c\udfe0 Heim</option>
-            <option value="away"${s.homeAway==='away'?' selected':''}>\ud83d\ude8c Ausw\u00e4rts</option>
+            <option value="home"${s.homeAway!=='away'?' selected':''}>Heim</option>
+            <option value="away"${s.homeAway==='away'?' selected':''}>Ausw\u00e4rts</option>
+          </select></div>
+        <div class="tp-row"><span class="tp-l">Art</span>
+          <select id="ss-e-mk" class="tp-in" onchange="updSessKind(${si},this.value)">
+            <option value="liga"${_mkOf(si)!=='test'?' selected':''}>Meisterschaft</option>
+            <option value="test"${_mkOf(si)==='test'?' selected':''}>Testspiel</option>
           </select></div>
         ${_evtFormRow(si)}`:`
         <div class="tp-row"><span class="tp-l" title="Prim\u00e4rer Schwerpunkt">Schwerpunkt 1</span>
@@ -28444,7 +28721,7 @@ function _ssHxAttRender(si){
     <div class="ssx-sort" role="group" aria-label="Sortieren"><span>Sortieren</span>${sb('pos','Position')}${sb('name','Name')}${sb('nr','Nr.')}</div>`;
   const chip=({p,pi},noPos)=>{
     const nm=e((getDisplayName?getDisplayName(p):p.name)||'');
-    return `<button type="button" class="ssx-chip"${ed?` onclick="_ssxMenu(event,${si},${pi})"`:' disabled'} title="${ed?'Antippen zum Ändern':''}"><b>${e(String(p.nr||'–'))}</b>${nm}${p.pos&&!noPos?`<i>${e(p.pos)}</i>`:''}</button>`;
+    return `<button type="button" class="ssx-chip"${ed?` onclick="_ssxMenu(event,${si},${pi})"`:' disabled'} title="${ed?'Antippen zum Ändern':''}"><b>${e(String(p.nr||'–'))}</b>${nm}${p.pos&&!noPos?`<i>${e(p.pos)}</i>`:''}${(()=>{const v=p.s&&p.s[si],w=(v===2||v===0)?_abwOn(p,s):null;return w?`<span class="ssx-abw">bis ${_abwDay(w.u)}</span>`:'';})()}</button>`;
   };
   groups.forEach(([v,label,cls])=>{
     const list=by[v];if(!list||!list.length)return;
@@ -28515,7 +28792,9 @@ function _ssxMenu(ev,si,pi,inPl){
   m.innerHTML=`<div class="ssx-menu-h">${escapeHtml(inPl?D.sessions[si].date:(getDisplayName?getDisplayName(p):p.name)||'')}</div>`+opts.map(v=>{
     const mt=SS_ATT_META[v]||SS_ATT_META[3];
     return `<button type="button" class="ssx-menu-i${v===cur?' on':''}" onclick="_ssxSet(${si},${pi},${v}${inPl?',1':''})"><span class="ssa-st ${mt.cls}">${mt.i}</span>${L[v]||mt.n}</button>`;
-  }).join('')+`<button type="button" class="ssx-menu-i ssx-menu-pl" onclick="document.getElementById('ssx-menu').classList.remove('open');pstOpen(${pi},'pause','${dispToISO(D.sessions[si].date)}')">Pause ab hier …</button>`
+  }).join('')+(()=>{const w=_abwOn(p,D.sessions[si]),go=`document.getElementById('ssx-menu').classList.remove('open');`;   // from this day on, or the absence it lies in
+      return `<button type="button" class="ssx-menu-i ssx-menu-pl" onclick="${go}${!w?`abwNew(${pi},{f:${_abwK(dispToISO(D.sessions[si].date))}})`:w.ok&&w.ok.how!=='P'?`abwNew(${pi},{key:'b${w.f}'})`:`abwConfirmOpen(${pi},'b${w.f}')`}">${w?'Nicht da '+_abwSpan(w)+' …':'Länger nicht da …'}</button>`;})()
+    +`<button type="button" class="ssx-menu-i ssx-menu-pl" onclick="document.getElementById('ssx-menu').classList.remove('open');pstOpen(${pi},'pause','${dispToISO(D.sessions[si].date)}')">Pause ab hier …</button>`
     +(inPl?'':`<button type="button" class="ssx-menu-i ssx-menu-pl" onclick="document.getElementById('ssx-menu').classList.remove('open');openPlayerFromSession(${si},${pi})">Spielerprofil</button>`);
   m.classList.add('open');
   const r=ev.currentTarget.getBoundingClientRect();
@@ -28857,6 +29136,7 @@ function _ssMeta(si){
   const dur=(typeof rpeSessionMinutes==='function')?rpeSessionMinutes(s,null,si):null;
   // "18:30 – 20:00" instead of "18:30 · 90 Min." — one fact, once
   if(s.time)bits.push(s.type==='match'?'Ansto\u00df '+escapeHtml(s.time):escapeHtml(s.time)+(dur?' \u2013 '+_hxEnd(s.time,dur):''));
+  if(_isTest(s))bits.push('Testspiel');
   if(s.type==='match')bits.push(s.homeAway==='home'?'Heim':'Ausw\u00e4rts');
   else{
     const wt=wtOf(s);if(wt)bits.push('Woche: '+escapeHtml(wt));
@@ -29075,7 +29355,7 @@ async function delCurrSess(){
     title:`Sitzung „${sLabel}" löschen?`,
     subtitle:'Diese Aktion kann mit Strg+Z (Undo) rückgängig gemacht werden.',
     itemsHtml:(imp.attendanceMarked||imp.notes||imp.lineup)?`<div class="mcd-list-title">Folgende Daten gehen verloren:</div>${itemsHtml}`:'<div class="mcd-row" style="color:var(--gm);">Keine markierte Anwesenheit, keine Notizen, keine Aufstellung.</div>',
-    confirmLabel:'🗑 Sitzung löschen'
+    confirmLabel:'Sitzung löschen'
   });
   if(!ok)return;
   // Save to recycle bin BEFORE removing
@@ -29317,7 +29597,7 @@ function openCalEvent(eventId,defaultDateK){
   // Show editor for new (eventId=null) or existing event
   document.getElementById('ceId').value=eventId||'';
   document.getElementById('ceDelBtn').style.display=eventId?'':'none';
-  document.getElementById('ceEditTitle').textContent=eventId?'📌 Termin bearbeiten':'📌 Neuer Termin';
+  document.getElementById('ceEditTitle').textContent=eventId?'Termin bearbeiten':'Neuer Termin';
   let date='',name='',note='',time='',players=[];
   if(eventId){
     const ev=getCalEvents().find(e=>e.id===eventId);
@@ -29391,7 +29671,7 @@ function viewCalEvent(eventId){
   const ev=getCalEvents().find(e=>e.id===eventId);
   if(!ev)return;
   _cevCurrent=eventId;
-  document.getElementById('cevTitle').textContent='📌 '+(ev.name||'Termin');
+  document.getElementById('cevTitle').textContent=ev.name||'Termin';
   const dateEl=document.getElementById('cevDate');
   if(dateEl){
     const dateStr=ev.date||'';
@@ -29771,7 +30051,7 @@ function openEventTypeChooser(dateK){
   const dt=new Date(y,m-1,d);
   const dowNames=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
   const monNames=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-  document.getElementById('etc-date').textContent=`📅 ${dowNames[dt.getDay()]}, ${d}. ${monNames[m-1]} ${y}`;
+  document.getElementById('etc-date').textContent=`${dowNames[dt.getDay()]}, ${d}. ${monNames[m-1]} ${y}`;
   openM('moEventTypeChooser');
 }
 function chooseEventType(type){
@@ -29937,6 +30217,17 @@ const HX_IC={
   right:'<path d="m9 6 6 6-6 6"/>',
   down:'<path d="m6 9 6 6 6-6"/>',
   check:'<path d="m5 12 5 5 9-10"/>',
+  user:'<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.8-4 3.7-6 7.2-6s6.4 2 7.2 6"/>',
+  look:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/>',
+  shield:'<path d="M12 3l7.5 2.6v5.6c0 4.7-3.2 8-7.5 9.8-4.3-1.8-7.5-5.1-7.5-9.8V5.6z"/>',
+  clip:'<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15.5h4"/>',
+  sliders:'<path d="M4 7h8M17 7h3M4 17h3M12 17h8"/><circle cx="14.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/>',
+  data:'<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8V6M4.5 12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  send:'<path d="M4 5h16v11H9l-5 4z"/>',
+  print:'<path d="M7 8V3.5h10V8M7 17H4V8h16v9h-3"/><path d="M7 13.5h10V21H7z"/>',
+  key:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/>',
+  exp:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
   more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
 };
 function hxIcon(k,size){
@@ -30882,7 +31173,8 @@ function hxRender(){
     // A match has a break: "13:00 – 14:30" was never true. Kick-off, and the meeting point once it is out
     if(isM){const q=_sqOf(s);if(q&&q.meet)meta.push('Treffpunkt '+q.meet);}
     if(s.time)meta.push(isM?'Anstoß '+s.time:s.time+(_hxEnd(s.time,s.duration)?' – '+_hxEnd(s.time,s.duration):''));
-    if(isM&&s.homeAway)meta.push(s.homeAway==='home'?'Heimspiel':'Auswärts');
+    if(isM&&_isTest(s))meta.push('Testspiel');
+    if(isM&&s.homeAway)meta.push(s.homeAway==='home'?(_isTest(s)?'Heim':'Heimspiel'):'Auswärts');
     if(s.location)meta.push(s.location);
     // The time range already says how long it is
     if(s.duration&&!s.time)meta.push(s.duration+' Minuten');
@@ -30920,7 +31212,7 @@ function hxRender(){
     // Navy means "match": the training that follows (weekend, when the match
     // is already the hero) gets a light card with quiet buttons
     html+=`<section class="hx-card${isM?' hx-dark':' hx-next'} hx-a-match" aria-label="${isM?'Nächstes Spiel':'Danach'}">
-      <span class="hx-meta"><span class="hx-mpre">${isM?'Nächstes Spiel':'Danach'} · </span>${esc(w.charAt(0).toUpperCase()+w.slice(1))}${s.time?', '+esc(s.time):''}${isM&&s.homeAway?' · '+(s.homeAway==='home'?'Heimspiel':'auswärts'):''}</span>
+      <span class="hx-meta"><span class="hx-mpre">${isM?'Nächstes Spiel':'Danach'} · </span>${esc(w.charAt(0).toUpperCase()+w.slice(1))}${s.time?', '+esc(s.time):''}${isM&&_isTest(s)?' · Testspiel':isM&&s.homeAway?' · '+(s.homeAway==='home'?'Heimspiel':'auswärts'):''}</span>
       <h3 class="hx-h2 hx-match-t">${esc(isM?(s.label||'Spiel'):(s.focus||s.focus2||'Training'))}${_f2Html(s,esc)}</h3>
       ${_hxAttHtml(c,_isSessRollCallTime(si2),si2,isM?'dark':'')}
       ${isM?(()=>{let has=false;try{const k=_mlKey(UI.currentTeam,season,si2);const lu=G.matchLineups&&G.matchLineups[k];has=!!(lu&&lu.slots&&Object.values(lu.slots).some(v=>v!=null&&v!==''));}catch(e){}
@@ -30930,18 +31222,20 @@ function hxRender(){
   }
   try{
     const data={team:UI.currentTeam,season,block:D,sessions:S,players:D.players};
-    const off=_dbCompletedWeekOffset();
-    const weeks=[];
-    for(let o=off-5;o<=off;o++){const r=dbComputeWeekReport(data,o);weeks.push({kw:r.kw,p:r.teamAgg.overallPct,cur:o===off});}
-    const now=weeks[weeks.length-1],prev=weeks[weeks.length-2];
-    const d=(now.p!=null&&prev&&prev.p!=null)?now.p-prev.p:null;
+    // The last six weeks that had something (1.2.188): after the winter break it said "KW 53 –", with
+    // three empty bars beside it
+    const off=_dbCompletedWeekOffset(),wb=_dbWeekBounds(0),weeks=[];
+    for(let o=off;o>off-14&&weeks.length<6;o--){const r=dbComputeWeekReport(data,o);if(r.teamAgg.overallPct!=null||(o===0&&S.some(x=>x&&x.date&&sk(x)>=wb.mondayYSK&&sk(x)<=wb.sundayYSK)))weeks.unshift({o,kw:r.kw,p:r.teamAgg.overallPct});}
+    if(!weeks.length)weeks.push({o:off,kw:dbComputeWeekReport(data,off).kw,p:null});
+    const now=weeks[weeks.length-1],prev=weeks[weeks.length-2];now.cur=true;
+    const d=(now.p!=null&&prev&&prev.p!=null&&prev.o===now.o-1)?now.p-prev.p:null;
     const vals=weeks.map(w=>w.p).filter(v=>v!=null);
     const lo=vals.length?Math.min(...vals):0,hi=vals.length?Math.max(...vals):100;
-    html+=`<section class="hx-card hx-a-last" aria-label="${off===0?'Laufende Woche':'Letzte Woche'}">
-      <span class="hx-meta">${off===0?'KW '+esc(String(now.kw))+' bisher':'Letzte Woche · KW '+esc(String(now.kw))}</span>
-      <div class="hx-big"><b>${now.p==null?'–':now.p+'%'}</b>${d==null?'':`<span class="hx-delta ${off===0?'flat':d>0?'up':d<0?'down':'flat'}">${d>0?'+':''}${d} zur Vorwoche</span>`}</div>
+    html+=`<section class="hx-card hx-a-last" aria-label="${now.o===0?'Laufende Woche':'Letzte Woche'}">
+      <span class="hx-meta">${now.o===0?'KW '+esc(String(now.kw))+' bisher':(now.o===-1?'Letzte Woche · KW ':'Zuletzt · KW ')+esc(String(now.kw))}</span>
+      <div class="hx-big"><b>${now.p==null?'–':now.p+'%'}</b>${d==null?'':`<span class="hx-delta ${now.o===0?'flat':d>0?'up':d<0?'down':'flat'}">${d>0?'+':''}${d} zur Vorwoche</span>`}</div>
       <div class="hx-bars" role="img" aria-label="Anwesenheit der letzten Wochen">${weeks.map(w=>`<div class="hx-bar${w.cur?' cur':''}" title="KW ${w.kw}: ${w.p==null?'–':w.p+' %'}"><s style="flex:${w.p==null?100:100-w.p}"></s><em>${w.p==null?'–':w.p}</em><i style="flex:${w.p==null?0:w.p}"></i><span>${w.kw}</span></div>`).join('')}</div>
-      <button type="button" class="hx-link" onclick="openWeekReport()">Wochenbericht öffnen</button>
+      <button type="button" class="hx-link" onclick="openWeekReport(${now.o})">Wochenbericht öffnen</button>
     </section>`;
   }catch(e){console.error('[hx week]',e);}
   // ── This week, Mon–Sun – or the next one (wo, b: above) ──
@@ -32599,7 +32893,7 @@ function renderFocList(){
       const bar=pct!==null?`<div style="flex:1;background:var(--gl);border-radius:3px;height:5px;margin:0 8px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${bc};border-radius:3px;"></div></div><span style="font-size:.68rem;font-weight:700;color:${pct>=80?'var(--hx-ok,#1E6B46)':pct>=60?'var(--hx-warn,#8A5212)':'var(--hx-bad,#A52F35)'};min-width:32px;">${pct}%</span>`:'<div style="flex:1;"></div>';
       const cnt=`<span style="font-size:.66rem;color:var(--gm);font-weight:600;min-width:78px;text-align:right;" title="Trainings mit diesem Schwerpunkt: stattgefunden / geplant${sc.t2?' · als Schwerpunkt 2: '+sc.p2+' / '+sc.t2:''}">${sc.past}/${sc.total} Tr.${sc.t2?`<br><span style="font-weight:500;">+ ${sc.p2}/${sc.t2} als 2.</span>`:''}</span>`;
       return `<div class="fi-row" style="align-items:center;">
-        <div class="fi-nm" style="flex:none;min-width:90px;">🎯 ${escapeHtml(f)}</div>
+        <div class="fi-nm" style="flex:none;min-width:90px;">${escapeHtml(f)}</div>
         ${bar}
         ${cnt}
         ${canEdit()?`<button class="fi-del" style="background:var(--ow);color:var(--bd);border:1px solid var(--gl);margin-right:4px;" onclick="editFoc(${i})" title="Umbenennen">✎</button>`:''}
@@ -32748,7 +33042,7 @@ function _statsPlayerTable(D,opts){
   const th=(c,l)=>`<th onclick="sortStats('${c}')">${l} ${sa(c)}</th>`;
   const wrap=opts.wrap||'max-height:240px;overflow-y:auto;border:1px solid var(--gl);border-radius:8px;';
   const open=opts.open||(pi=>`openPlayerStats(${pi});`);
-  return `${opts.noHead?'':`    <div class="sec" style="margin-top:12px;margin-bottom:8px;">🏆 Alle Spieler</div>
+  return `${opts.noHead?'':`    <div class="sec" style="margin-top:12px;margin-bottom:8px;">Alle Spieler</div>
 `}    <div style="${wrap}">
     <table class="full-table"><thead><tr>
       ${th('nr','#')}${th('name','Spieler')}${th('pos','Pos.')}${th('tPct','Training')}${mS?th('mPct','Spiele'):''}${hasL?th('stSort','Startelf'):''}${hasS?th('subN','Eingew.'):''}${hasMin?th('minT','Min.'):''}${hasG?th('gSort',astOn()?'Tore · Vorl.':'Tore'):''}${hasC?th('cSort','Karten'):''}${hasM?`<th onclick="sortStats('mvp')" title="Spieler des Spiels">🏅 ${sa('mvp')}</th>`:''}${perfOn()?th('perfAvgSort','⭐ Einsatz'):''}
@@ -33387,7 +33681,7 @@ async function deleteSeason(target){
     title:`Saison „${s}" endgültig löschen?`,
     subtitle:'Diese Aktion ist nicht rückgängig zu machen. Vor dem Löschen wird automatisch ein Backup erstellt.',
     itemsHtml:`<div class="mcd-list-title">Folgende Daten gehen verloren:</div>${itemsHtml}`,
-    confirmLabel:'🗑 Saison löschen'
+    confirmLabel:'Saison löschen'
   });
   if(!ok)return;
   // Safety: snapshot current state before destructive op
@@ -33462,7 +33756,7 @@ async function delTeam(t){
     title:`Mannschaft „${t}" endgültig löschen?`,
     subtitle:'Diese Aktion ist nicht rückgängig zu machen. Vor dem Löschen wird automatisch ein Backup erstellt.',
     itemsHtml:`<div class="mcd-list-title">Folgende Daten gehen verloren:</div>${itemsHtml}`,
-    confirmLabel:'🗑 Mannschaft löschen'
+    confirmLabel:'Mannschaft löschen'
   });
   if(!ok)return;
   // Safety backup
@@ -33788,10 +34082,11 @@ function addMatch(){
   snap();
   if(mLoc&&mLoc!=='__new__')rememberLocation(mLoc);
   insertSorted(ensureCd(),{date:disp,month:moFromDisp(disp),type:'match',homeAway:newMatchHA,label,time:time||'15:00',
-    duration:mDur,location:(mLoc&&mLoc!=='__new__')?mLoc:undefined});
+    duration:mDur,location:(mLoc&&mLoc!=='__new__')?mLoc:undefined,mk:newMatchMK});
+  const mkT=newMatchMK==='test';setMK('liga');
   saveG();render();closeM('moMatch');document.getElementById('newMatchDate').value='';document.getElementById('newMatchLabel').value='';
   if(document.getElementById('moCalendar')?.classList.contains('open'))renderCalendar();
-  logAudit('Spiel erstellt',disp,(time||'15:00')+(label?' · '+label:'')+(newMatchHA==='home'?' · Heim':' · Auswärts'));
+  logAudit('Spiel erstellt',disp,(time||'15:00')+(label?' · '+label:'')+(newMatchHA==='home'?' · Heim':' · Auswärts')+(mkT?' · Testspiel':''));
 }
 async function delSess(si){
   if(!canEdit())return;
@@ -33809,7 +34104,7 @@ async function delSess(si){
     title:`Sitzung „${sLabel}" löschen?`,
     subtitle:'Diese Aktion kann mit Strg+Z (Undo) rückgängig gemacht werden.',
     itemsHtml:(imp.attendanceMarked||imp.notes||imp.lineup)?`<div class="mcd-list-title">Folgende Daten gehen verloren:</div>${itemsHtml}`:'<div class="mcd-row" style="color:var(--gm);">Keine markierte Anwesenheit, keine Notizen, keine Aufstellung.</div>',
-    confirmLabel:'🗑 Sitzung löschen'
+    confirmLabel:'Sitzung löschen'
   });
   if(!ok)return;
   // POST-CONFIRM RE-RESOLVE: index may have shifted during the async dialog
@@ -34696,7 +34991,7 @@ async function bulkDeletePlayers(){
       {label:'Anwesend-Markierungen',value:totalAtt,icon:'✅'},
       {label:'Fehlend/Entschuldigt',value:totalAbs,icon:'❌'}
     ]),
-    confirmLabel:'🗑 Alle löschen'
+    confirmLabel:'Alle löschen'
   });
   if(!ok)return;
   // POST-CONFIRM RE-RESOLVE: indices may have shifted during the async dialog.
@@ -34852,7 +35147,7 @@ async function delPlayer(pi){
     title:`Spieler „${p.name||'?'}" löschen?`,
     subtitle:`Aus „${UI.currentTeam} · ${UI.currentSeason}" — andere Saisons bleiben erhalten.`,
     itemsHtml:totalSess+imp.lineupAppearances+imp.slpAppearances>0?`<div class="mcd-list-title">Folgende Daten gehen verloren:</div>${itemsHtml}`:'<div class="mcd-row" style="color:var(--gm);">Keine Anwesenheits- oder Aufstellungs-Daten.</div>',
-    confirmLabel:'🗑 Spieler löschen'
+    confirmLabel:'Spieler löschen'
   });
   if(!ok)return;
   // POST-CONFIRM RE-RESOLVE: indices may have shifted during the async confirm
@@ -37262,10 +37557,34 @@ function _lpBanTxt(pi,si){const b=_lpBanAt(pi,si);return b?sbBanText(b,cd()):'';
 // — unavailable like a suspension. In a Testspiel the club decides: there he
 // is available (the ⚠ stays). The kind of match is the planner's switch, for
 // another match the one saved with its lineup (default Meisterschaft).
-function _mKindOf(si,team,season){
-  if(lpState&&lpState.sessIdx===si&&lpState.matchKind)return lpState.matchKind;
-  const ml=G&&G.matchLineups&&G.matchLineups[_mlKey(team||UI.currentTeam,season||UI.currentSeason,si)];
+// 1.2.188: it is a property of the match (s.mk 'test' | 'liga'), set when the match is entered,
+// under "Bearbeiten" or with the planner's switch. Until then it was only in the saved line-up:
+// a friendly without one counted as a league match. Trainers only, it is in no player's slice.
+function _mkOf(si,team,season){
+  const t=team||UI.currentTeam,y=season||UI.currentSeason,B=G&&G.db&&G.db[t+'__'+y],s=B&&B.sessions&&B.sessions[si];
+  if(s&&(s.mk==='test'||s.mk==='liga'))return s.mk==='test'?'test':'meisterschaft';
+  const ml=G&&G.matchLineups&&G.matchLineups[_mlKey(t,y,si)];
   return (ml&&ml.matchKind)||'meisterschaft';
+}
+function _mKindOf(si,team,season){
+  if(lpState&&lpState.sessIdx===si&&lpState.matchKind&&(!team||team===UI.currentTeam)&&(!season||season===UI.currentSeason))return lpState.matchKind;
+  return _mkOf(si,team,season);
+}
+function _isTest(s){
+  if(!s||s.type!=='match')return false;
+  if(s.mk)return s.mk==='test';
+  const D=cd(),i=D&&D.sessions?D.sessions.indexOf(s):-1;return i>=0&&_mkOf(i)==='test';
+}
+function _mkSet(si,kind){
+  if(!canEdit())return false;
+  const s=cd().sessions[si],to=kind==='test'?'test':'liga';if(!s||s.type!=='match'||(_mkOf(si)==='test')===(to==='test'))return false;
+  snap();s.mk=to;saveG();logAudit('Spiel geändert',s.date+(s.label?' · '+s.label:''),to==='test'?'Testspiel':'Meisterschaft');
+  return true;
+}
+function updSessKind(si,v){
+  if(!_mkSet(si,v))return;
+  if(lpState&&lpState.sessIdx===si){lpState.matchKind=v==='test'?'test':'meisterschaft';try{lpSyncKindBtns();}catch(e){}}
+  try{_ssMeta(si);render();}catch(e){}
 }
 function _lpNoSb(pi,si){
   if(typeof pi!=='number')return false;
@@ -37317,6 +37636,7 @@ function lpSetMatchKind(kind){
   if(_lvView||_lpViewerMode){_lvRO();return;}
   if(kind!=='test'&&kind!=='meisterschaft')return;
   if(lpState.matchKind===kind)return;
+  if(lpState.sessIdx!=null)_mkSet(lpState.sessIdx,kind);
   lpState.matchKind=kind;
   // Fewer places (10 → 7): release overflow bench players back to the roster
   // instead of hiding them invisibly (they'd still count as "used").
@@ -37817,8 +38137,8 @@ function _tplSyncSessBtn(si){
   if(pw&&s.pid&&(!e||e.n>0)&&typeof todaySK==='function'&&_dbSortKey(s.date,UI.currentSeason)===todaySK())pw.style.display='block';
   const btn=w.querySelector('button');
   if(btn)btn.innerHTML=(s.pid&&(!e||e.n>0))
-    ?'📝 Trainingsplan öffnen'+(e&&e.n?` <span style="font-weight:500;opacity:.75">· ${e.n} ${e.n===1?'Block':'Blöcke'} · ${e.m}′</span>`:'')
-    :'📝 Trainingsplan erstellen';
+    ?'Trainingsplan öffnen'+(e&&e.n?` <span style="font-weight:500;opacity:.75">· ${e.n} ${e.n===1?'Block':'Blöcke'} · ${e.m}′</span>`:'')
+    :'Trainingsplan erstellen';
   // The summaries are tiny; load them once so the button can say what is planned.
   if(s.pid&&!idx&&typeof fbDb!=='undefined'&&fbDb&&_fbReady()&&!TPL.idxCache['__'+team]){
     TPL.idxCache['__'+team]=1; // one request per team and page load
@@ -40562,11 +40882,11 @@ function openLineupPlanner(sessIdx){
       lpState.subs=[...(saved.subs||[])];
       lpState.guests=[...(saved.guests||[])];
       lpState.customSlots=saved.customSlots?{...saved.customSlots}:null;
-      lpState.matchKind=saved.matchKind||'meisterschaft';
+      lpState.matchKind=_mkOf(lpState.sessIdx);
       lpState.currentLineupId=key;
     } else {
       lpState.slots={};lpState.subs=[];lpState.guests=[];lpState.customSlots=null;lpState.currentLineupId=null;
-      lpState.matchKind='meisterschaft';
+      lpState.matchKind=_mkOf(lpState.sessIdx);
     }
     lpSyncKindBtns();
   }
@@ -40614,7 +40934,7 @@ function _lpViewerApply(){
     else _lpWait=!(_sqOf(s)||_sqStarted(s,UI.currentSeason));
     // the lineup that counts — never one of the trainers' own draft variants
     if(!_lpWait){const ml=G.matchLineups&&G.matchLineups[_mlKey(UI.currentTeam,UI.currentSeason,lpState.sessIdx)];
-      if(ml){lpState.formation=ml.formation||lpState.formation;lpState.slots={...(ml.slots||{})};lpState.subs=[...(ml.subs||[])];lpState.guests=[...(ml.guests||[])];lpState.customSlots=ml.customSlots?{...ml.customSlots}:null;lpState.matchKind=ml.matchKind||'meisterschaft';}}
+      if(ml){lpState.formation=ml.formation||lpState.formation;lpState.slots={...(ml.slots||{})};lpState.subs=[...(ml.subs||[])];lpState.guests=[...(ml.guests||[])];lpState.customSlots=ml.customSlots?{...ml.customSlots}:null;lpState.matchKind=_mkOf(lpState.sessIdx);}}
     if(_lpWait){lpState.slots={};lpState.subs=[];lpState.guests=[];lpState.customSlots=null;}
   }
   if(el){el.classList.toggle('lp-viewer',_lpViewerMode);el.classList.toggle('lp-wait',_lpViewerMode&&_lpWait);}
@@ -40705,6 +41025,7 @@ function _lvOf(o){
 }
 function _lvLoad(o){
   Object.assign(lpState,_lvOf(o));
+  if(lpState.sessIdx!=null)lpState.matchKind=_mkOf(lpState.sessIdx);
   lpSyncKindBtns();
   renderFmtBtns('lp-fmt-btns',lpState.formation,'lpSetFormation');
 }
@@ -40807,7 +41128,7 @@ function _lpGameCard(){
   if(!s){if(t)t.textContent='Aufstellung';if(m)m.textContent=UI.currentTeam+' · Saison '+season;if(lg)lg.innerHTML='';if(dd)dd.innerHTML='';return;}
   const d=_hxDate(_dbSortKey(s.date,season));
   if(t)t.textContent=s.label?'Spiel gegen '+s.label:'Spiel';
-  if(m)m.textContent=[KB_WD[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.',s.time||'',s.homeAway==='home'?'Heim':(s.homeAway==='away'?'Auswärts':''),s.location||''].filter(Boolean).join(' · ');
+  if(m)m.textContent=[KB_WD[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.',s.time||'',_isTest(s)?'Testspiel':'',s.homeAway==='home'?'Heim':(s.homeAway==='away'?'Auswärts':''),s.location||''].filter(Boolean).join(' · ');
   if(lg){const c=_hxCounts(D,si,season);const parts=[['ok',c.yes,_ywFor(s)],['warn',c.exc,'entschuldigt'],['bad',c.no,'abgesagt'],['open',c.open,'offen']];
     lg.innerHTML=parts.filter(p=>p[1]).map(p=>`<span><i class="${p[0]}"></i><b>${p[1]}</b> ${p[2]}</span>`).join('');}
   // 1.2.148: per line at a glance (phone: the list is below the pitch)
@@ -42115,7 +42436,7 @@ function slpRenderStatusList(){
   const noteEl=document.getElementById('slp-status-note');
   if(titleEl){
     if(seasonStarted)titleEl.textContent='Status verwalten (Saison läuft bereits)';
-    else titleEl.textContent='📋 Bestätigt und spielberechtigt';
+    else titleEl.textContent='Bestätigt und spielberechtigt';
   }
   if(noteEl){
     if(seasonStarted){
@@ -42380,8 +42701,8 @@ function _showSaveDraftDialog(resolve,itemsHtml){
       <div style="margin-bottom:14px;">${itemsHtml||''}</div>
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
         <button class="btn bs" data-act="cancel" style="font-size:.78rem;">Abbrechen</button>
-        <button class="btn bd" data-act="discard" style="font-size:.78rem;">🗑 Verwerfen</button>
-        <button class="btn bp" data-act="save" style="font-size:.78rem;">💾 Speichern</button>
+        <button class="btn bd" data-act="discard" style="font-size:.78rem;">Verwerfen</button>
+        <button class="btn bp" data-act="save" style="font-size:.78rem;">Speichern</button>
       </div>
     </div>`;
   document.body.appendChild(backdrop);
@@ -42486,6 +42807,69 @@ function slpPlanOf(pi){
   out.sort((a,b)=>'skl'.indexOf(a.l)-'skl'.indexOf(b.l));
   return out.map(o=>escapeHtml(o.lbl)+' <span class="tp-note">'+(o.l==='s'?'Stamm':o.l==='k'?'kann auch':'lernt')+'</span>').join(' \u00b7 ');
 }
+
+// ── Kadertiefe (1.2.188, Artem 30.12.: „согласен с тобой“) ──
+// Who we have on every position, from the Saisonkader: Stamm, kann auch, lernt – and who stays in
+// summer. Until now the plan said only "Jede Position mindestens doppelt besetzt". For the winter
+// transfers the question is another one: where does one injury leave us without anybody, and which
+// positions are empty in July, when the older year goes to the seniors.
+// Trainers only: levels, presence and plans are in no player's slice.
+//   too old next season: the older of the two years of the class (A-Junioren: 18 in the year the season begins)
+const AGE_OUT={a:18,b:16,c:14,d:12,e:10,f:8,g:6};
+let _dpNext=false;
+function _ageOut(p,season,team){
+  const m=AGE_OUT[ageClass(team)],y=+String((p&&p.birthdate)||'').slice(0,4),y1=_zlY(season);
+  return !!(m&&y>1900&&y1&&y<=y1-m);
+}
+function depthData(next){
+  const D=cd(),P=(D&&D.players)||[],season=UI.currentSeason,out=[],inPlan=new Set();
+  const open=document.getElementById('moSeasonLineup').classList.contains('open'),plan=open?slpState:_slpLatestPlan();
+  if(!plan)return null;
+  const held=(D.sessions||[]).map((s,si)=>({s,si})).filter(x=>x.s&&x.s.date&&x.s.type==='training'&&sessTookPlace(x.s,season));
+  fmtSlots(plan.formation,plan.customSlots).forEach(sl=>{
+    let r=out.find(x=>x.lbl===sl.lbl);if(!r)out.push(r={lbl:sl.lbl,n:0,L:[]});
+    r.n++;
+    ((plan.slots||{})[sl.id]||[]).forEach(pi=>{
+      const p=P[pi];if(!p||_pGone(p))return;
+      inPlan.add(pi);
+      if((next&&_ageOut(p,season))||r.L.some(x=>x.pi===pi))return;
+      r.L.push({pi,p,lv:_slpLv(p,sl),tr:_mxRate(p,held)});
+    });
+  });
+  // from the back to the front, like the team sheet
+  const pos=l=>{const i=POS.indexOf(l);return i<0?99:i;};
+  out.sort((a,b)=>pos(a.lbl)-pos(b.lbl));
+  out.forEach(r=>{
+    r.L.sort((a,b)=>'skl'.indexOf(a.lv)-'skl'.indexOf(b.lv)||(b.tr||0)-(a.tr||0));
+    r.ok=r.L.filter(x=>x.lv!=='l').length;r.st=r.L.filter(x=>x.lv==='s').length;
+    r.lv=r.ok<r.n?3:r.ok===r.n?2:(r.ok<2*r.n||r.st<r.n)?1:0;
+  });
+  const act=P.map((p,pi)=>({p,pi})).filter(x=>x.p&&!_pGone(x.p));
+  // one player, several positions: he fills only one of them
+  const multi=act.map(({p,pi})=>({p,L:out.filter(r=>r.L.some(x=>x.pi===pi&&x.lv==='k')).map(r=>r.lbl)})).filter(x=>x.L.length>1);
+  const noDate=act.filter(x=>!(+String(x.p.birthdate||'').slice(0,4)>1900));
+  return {multi,noDate,rows:out,free:act.filter(x=>!inPlan.has(x.pi)&&!(next&&_ageOut(x.p,season))),old:act.filter(x=>_ageOut(x.p,season)),n:act.length,plan:Object.values(plan.slots||{}).some(a=>a&&a.length)};
+}
+const DP_ST=['doppelt besetzt','knapp','kein Ersatz','fehlt'];
+function depthOpen(){if(typeof isPlayerMode==='function'&&isPlayerMode())return;_dpNext=false;depthRender();openM('moDepth');}
+function depthNext(on){_dpNext=on;depthRender();}
+function depthRender(){
+  const X=depthData(_dpNext)||{plan:false,old:[]},e=escapeHtml,el=document.getElementById('dp-b');if(!el)return;
+  const nm=p=>e(getDisplayName(p)),y=_zlY(UI.currentSeason)+1,has=X.old.length>0;
+  document.getElementById('dp-seg').innerHTML=has?[[false,'Jetzt'],[true,'Ab Sommer '+y]].map(([v,t])=>`<button type="button" class="${_dpNext===v?'on':''}" aria-pressed="${_dpNext===v}" onclick="depthNext(${v})">${t}</button>`).join(''):'';
+  document.getElementById('dp-seg').hidden=!has;
+  if(!X.plan){el.innerHTML='<p class="dp-no">Noch niemand im Saisonkader eingeteilt. Zieh die Spieler dort auf ihre Positionen – dann steht hier, wo es eng wird.</p>';return;}
+  const sum=[[3,'r','Fehlt'],[2,'r','Kein Ersatz'],[1,'a','Knapp']].map(([lv,c,t])=>{const L=X.rows.filter(r=>r.lv===lv);return L.length?`<b class="${c}">${t}: ${e(L.map(r=>r.lbl).join(', '))}</b>`:'';}).filter(Boolean);
+  el.innerHTML=`<p class="dp-sum">${sum.join(' · ')||'<b class="g">Jede Position doppelt besetzt</b>'}</p>`
+    +(_dpNext&&has?`<p class="dp-old">Im Sommer zu alt für die Mannschaft: ${X.old.map(x=>nm(x.p)).join(', ')} <span>(${X.old.length} von ${X.n})</span>${X.noDate.length?`<br>Ohne Geburtsdatum, daher offen: ${X.noDate.map(x=>nm(x.p)).join(', ')}`:''}</p>`:'')
+    +X.rows.map(r=>`<div class="dp-r l${r.lv}"><span class="dp-p"><span class="pb pb-${e(r.lbl)} pb-primary">${e(r.lbl)}</span>${r.n>1?`<small>×${r.n}</small>`:''}</span>
+      <span class="dp-n">${r.L.length?r.L.map(x=>`<button type="button" class="dp-c ${x.lv}" onclick="depthGo(${x.pi})" title="${e((SLP_LV[x.lv]||'')+(x.tr==null?'':' · '+x.tr+' % im Training'))}"><b>${nm(x.p)}</b><small>${x.lv==='s'?'Stamm':x.lv==='k'?'kann auch':'lernt'}${x.tr==null?'':` · <i class="${x.tr<60?'w':''}">${x.tr}\u00a0%</i>`}${!_dpNext&&_ageOut(x.p,UI.currentSeason)?' · <i class="o">bis Sommer</i>':''}</small></button>`).join(''):'<span class="dp-e">niemand</span>'}</span>
+      <span class="dp-s">${r.lv===3?'fehlt '+(r.n-r.ok):DP_ST[r.lv]}</span></div>`).join('')
+    +(X.multi.length?`<p class="dp-free">Ersatz auf mehreren Positionen: ${X.multi.map(x=>`${nm(x.p)} <span>(${e(x.L.join(', '))})</span>`).join(', ')}</p>`:'')
+    +(X.free.length?`<p class="dp-free">Nicht eingeteilt: ${X.free.map(x=>nm(x.p)+(x.p.pos?' <span>('+e(x.p.pos)+')</span>':'')).join(', ')}</p>`:'')
+    +'<p class="dp-leg">Gezählt wird, wer dort Stamm ist oder auch spielen kann. Die Prozente: wie oft er in dieser Saison im Training war.</p>';
+}
+function depthGo(pi){closeM('moDepth');openPlayerFromMain(pi);}
 
 function slpSetFormation(f){
   const old=slpState.slots,on=id=>Array.isArray(old[id])&&old[id].length>0,to=_fmtCarry(slpState.formation,f,on);
@@ -42645,9 +43029,12 @@ function slpRender(){
     const lbl=x=>{const m={};x.forEach(l=>{m[l]=(m[l]||0)+1;});return Object.keys(m).map(l=>m[l]>1?l+' ×'+m[l]:l).join(', ');};
     const empty=slots.filter(sl=>!_slpCover(sl)).map(sl=>sl.lbl);
     const one=slots.filter(sl=>_slpCover(sl)===1).map(sl=>sl.lbl);
-    gapsEl.innerHTML=!assigned_total?'<span>Noch niemand eingeteilt – Spieler auf die Positionen ziehen</span>':(empty.length||one.length)
-      ?(empty.length?`<span><i class="bad"></i>Leer: <b>${escapeHtml(lbl(empty))}</b></span>`:'')+(one.length?`<span><i class="warn"></i>Nur 1 Spieler: <b>${escapeHtml(lbl(one))}</b></span>`:'')
+    const thin=[...new Set(slots.map(sl=>sl.lbl))].map(l=>{const a=slots.filter(sl=>sl.lbl===l),w=new Set();a.forEach(sl=>(slpState.slots[sl.id]||[]).forEach(pi=>{if(players[pi]&&_slpLv(players[pi],sl)!=='l')w.add(pi);}));
+      return a.length>1&&a.every(sl=>_slpCover(sl)>1)&&w.size<2*a.length?`${l} (${w.size} Spieler für ${a.length} Plätze)`:'';}).filter(Boolean);
+    gapsEl.innerHTML=!assigned_total?'<span>Noch niemand eingeteilt – Spieler auf die Positionen ziehen</span>':(empty.length||one.length||thin.length)
+      ?(empty.length?`<span><i class="bad"></i>Leer: <b>${escapeHtml(lbl(empty))}</b></span>`:'')+(one.length?`<span><i class="warn"></i>Nur 1 Spieler: <b>${escapeHtml(lbl(one))}</b></span>`:'')+(thin.length?`<span><i class="warn"></i>Knapp: <b>${escapeHtml(thin.join(', '))}</b></span>`:'')
       :'<span><i class="ok"></i>Jede Position mindestens doppelt besetzt</span>';
+    if(assigned_total)gapsEl.insertAdjacentHTML('beforeend','<button type="button" class="slp-depth" onclick="depthOpen()">Kadertiefe ansehen</button>');
   }
   // Render draggable roster
   if(typeof slpRenderRoster==='function')slpRenderRoster();
@@ -43695,36 +44082,36 @@ _pubCleanupSchedule();
 <div class="mo set-mo hx-page" id="moSettings"><div class="mob set-mob">
   <div class="set-hd">
     <button type="button" class="set-back" onclick="settingsBack()" aria-label="Zurück">‹</button>
-    <h3 class="set-title" id="set-title">⚙️ Einstellungen</h3>
+    <h3 class="set-title" id="set-title">Einstellungen</h3>
   </div>
   <div class="set-body">
     <nav class="set-nav" id="set-nav">
-      <button type="button" class="set-nav-it" data-sec="konto" onclick="settingsShow('konto')"><span class="set-nav-ic">👤</span><span class="set-nav-tx"><b>Konto</b><small>Anmeldung, Sitzung</small></span></button>
-      <button type="button" class="set-nav-it" data-sec="darstellung" onclick="settingsShow('darstellung')"><span class="set-nav-ic">🎨</span><span class="set-nav-tx"><b>Darstellung</b><small>Aussehen, Schrift</small></span></button>
-      <button type="button" class="set-nav-it" data-sec="benach" onclick="settingsShow('benach')"><span class="set-nav-ic">🔔</span><span class="set-nav-tx"><b>Benachrichtigungen</b><small>Push, Erinnerungen</small></span></button>
-      <button type="button" class="set-nav-it" data-sec="verein" onclick="settingsShow('verein')"><span class="set-nav-ic">🛡</span><span class="set-nav-tx"><b>Verein</b><small>Name, Logo, Datenschutz</small></span></button>
-      <button type="button" class="set-nav-it" data-sec="team" onclick="settingsShow('team')"><span class="set-nav-ic">👥</span><span class="set-nav-tx"><b>Mannschaft</b><small>Titelbild, Regeln, Anzeige der Spieler</small></span></button>
-      <button type="button" class="set-nav-it" data-sec="trainer" onclick="settingsShow('trainer')"><span class="set-nav-ic">🎽</span><span class="set-nav-tx"><b>Trainerteam</b><small>Trainer, Zugang, Rechte</small></span></button>
-      <button type="button" class="set-nav-it" data-sec="verwaltung" onclick="settingsShow('verwaltung')"><span class="set-nav-ic">🛠</span><span class="set-nav-tx"><b>Verwaltung</b><small>Mannschaften, Wartung, Online-Sync</small></span></button>
-      <button type="button" class="set-nav-it" data-sec="daten" onclick="settingsShow('daten')"><span class="set-nav-ic">💾</span><span class="set-nav-tx"><b>Daten</b><small>Backups, Papierkorb, Verlauf</small></span></button>
+      <button type="button" class="set-nav-it" data-sec="konto" onclick="settingsShow('konto')"><span class="set-nav-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.8-4 3.7-6 7.2-6s6.4 2 7.2 6"/></svg></span><span class="set-nav-tx"><b>Konto</b><small>Anmeldung, Sitzung</small></span></button>
+      <button type="button" class="set-nav-it" data-sec="darstellung" onclick="settingsShow('darstellung')"><span class="set-nav-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/></svg></span><span class="set-nav-tx"><b>Darstellung</b><small>Aussehen, Schrift</small></span></button>
+      <button type="button" class="set-nav-it" data-sec="benach" onclick="settingsShow('benach')"><span class="set-nav-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span class="set-nav-tx"><b>Benachrichtigungen</b><small>Push, Erinnerungen</small></span></button>
+      <button type="button" class="set-nav-it" data-sec="verein" onclick="settingsShow('verein')"><span class="set-nav-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 2.6v5.6c0 4.7-3.2 8-7.5 9.8-4.3-1.8-7.5-5.1-7.5-9.8V5.6z"/></svg></span><span class="set-nav-tx"><b>Verein</b><small>Name, Logo, Datenschutz</small></span></button>
+      <button type="button" class="set-nav-it" data-sec="team" onclick="settingsShow('team')"><span class="set-nav-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg></span><span class="set-nav-tx"><b>Mannschaft</b><small>Titelbild, Regeln, Anzeige der Spieler</small></span></button>
+      <button type="button" class="set-nav-it" data-sec="trainer" onclick="settingsShow('trainer')"><span class="set-nav-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15.5h4"/></svg></span><span class="set-nav-tx"><b>Trainerteam</b><small>Trainer, Zugang, Rechte</small></span></button>
+      <button type="button" class="set-nav-it" data-sec="verwaltung" onclick="settingsShow('verwaltung')"><span class="set-nav-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h8M17 7h3M4 17h3M12 17h8"/><circle cx="14.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg></span><span class="set-nav-tx"><b>Verwaltung</b><small>Mannschaften, Wartung, Online-Sync</small></span></button>
+      <button type="button" class="set-nav-it" data-sec="daten" onclick="settingsShow('daten')"><span class="set-nav-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8V6M4.5 12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8"/></svg></span><span class="set-nav-tx"><b>Daten</b><small>Backups, Papierkorb, Verlauf</small></span></button>
     </nav>
     <div class="set-pane" id="set-pane">
 
     <section class="set-sec" data-sec="konto">
-      <h4 class="set-sec-h">👤 Konto</h4>
+      <h4 class="set-sec-h">Konto</h4>
       <p class="set-sec-sub">Dein Konto und wie lange du auf diesem Gerät angemeldet bleibst.</p>
   <!-- ─ Anmeldung: das eigene Konto ─ -->
   <div class="acc-box" id="konto-acct-box"></div>
   <!-- ─ Vorname (nur Admin-Konto: es hat keinen Personennamen) ─ -->
   <div id="konto-name-box" style="display:none;border:1px solid var(--gl);border-radius:8px;padding:11px 13px;margin-bottom:10px;">
-    <div style="font-weight:700;color:var(--bd);margin-bottom:8px;font-size:.86rem;">👋 Vorname</div>
+    <div style="font-weight:700;color:var(--bd);margin-bottom:8px;font-size:.86rem;">Vorname</div>
     <p style="font-size:.74rem;color:var(--gm);margin:0 0 10px;">Für die Begrüßung auf der Übersicht („Guten Morgen, …“). Das Admin-Konto hat sonst keinen Namen.</p>
     <input type="text" id="konto-firstname" maxlength="30" autocomplete="given-name" placeholder="z. B. Max" style="width:100%;padding:6px 9px;border:1px solid var(--gl);border-radius:6px;font-family:'Barlow',sans-serif;font-size:.86rem;margin-bottom:8px;">
     <button class="btn bp" style="font-size:.74rem;padding:5px 11px;" onclick="saveAdminFirstName()">Speichern</button>
   </div>
   <!-- ─ Sitzungsdauer ─ -->
   <div style="border:1px solid var(--gl);border-radius:8px;padding:11px 13px;margin-bottom:10px;">
-    <div style="font-weight:700;color:var(--bd);margin-bottom:6px;font-size:.86rem;">⏱ Sitzungsdauer</div>
+    <div style="font-weight:700;color:var(--bd);margin-bottom:6px;font-size:.86rem;">Sitzungsdauer</div>
     <p style="font-size:.74rem;color:var(--gm);margin:0 0 10px;line-height:1.4;">Nach wie vielen Tagen ohne Aktivität muss man sich neu anmelden (gilt nur für dich auf diesem Gerät).</p>
     <select id="moSessionExpiry" onchange="setUserSessionExpiry(this.value)" style="width:100%;padding:7px 9px;border:1px solid var(--gl);border-radius:6px;font-family:'Barlow',sans-serif;font-size:.82rem;outline:none;">
       <option value="7">7 Tage</option>
@@ -43738,18 +44125,18 @@ _pubCleanupSchedule();
     </section>
 
     <section class="set-sec" data-sec="darstellung">
-      <h4 class="set-sec-h">🎨 Darstellung</h4>
+      <h4 class="set-sec-h">Darstellung</h4>
       <p class="set-sec-sub">Wird lokal in diesem Browser gespeichert.</p>
 <div class="setting-row hxv-block">
     <div>
-      <div class="setting-label">🎨 Aussehen</div>
+      <div class="setting-label">Aussehen</div>
       <div class="setting-sub">„Automatisch“ ist hell und wechselt zu „Nacht“, wenn das Gerät auf dunkel steht.</div>
     </div>
   </div>
   <div class="hxp-grid hxv-grid" id="hxPresetGrid"></div>
   <div class="setting-row">
     <div>
-      <div class="setting-label">🔠 Schriftgröße</div>
+      <div class="setting-label">Schriftgröße</div>
       <div class="setting-sub">Allgemein für die Oberfläche</div>
     </div>
     <div class="setting-control">
@@ -43761,7 +44148,7 @@ _pubCleanupSchedule();
 
   <div class="setting-row">
     <div>
-      <div class="setting-label">✨ Animationen</div>
+      <div class="setting-label">Animationen</div>
       <div class="setting-sub">Übergänge und Hover-Effekte</div>
     </div>
     <div class="setting-control">
@@ -43776,7 +44163,7 @@ _pubCleanupSchedule();
     </section>
 
     <section class="set-sec" data-sec="benach">
-      <h4 class="set-sec-h">🔔 Benachrichtigungen</h4>
+      <h4 class="set-sec-h">Benachrichtigungen</h4>
       <p class="set-sec-sub">Gilt nur für dich.</p>
   <div id="tpushBox" class="tp-box"></div>
 
@@ -43784,12 +44171,12 @@ _pubCleanupSchedule();
     </section>
 
     <section class="set-sec" data-sec="verein">
-      <h4 class="set-sec-h">🛡 Verein</h4>
+      <h4 class="set-sec-h">Verein</h4>
       <p class="set-sec-sub">Gilt für alle Mannschaften des Vereins.</p>
       <div class="setting-row set-img-row">
         <img id="setLogoPrev" class="set-logo-prev" alt=""/>
         <div style="flex:1;min-width:0;">
-          <div class="setting-label">🛡 Vereinslogo</div>
+          <div class="setting-label">Vereinslogo</div>
           <div class="setting-sub">In der Navigation, auf dem Handy oben auf der Übersicht</div>
         </div>
         <div class="setting-control" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
@@ -43801,13 +44188,13 @@ _pubCleanupSchedule();
     </section>
 
     <section class="set-sec" data-sec="team">
-      <h4 class="set-sec-h">👥 Mannschaft</h4>
+      <h4 class="set-sec-h">Mannschaft</h4>
       <p class="set-sec-sub">Gilt für die ganze Mannschaft.</p>
       <p class="set-ro-note" id="setTeamRo" hidden>Nur ansehen: Ändern können der Admin und Trainer, die die Mannschaft verwalten.</p>
       <div class="setting-row set-img-row">
         <span id="setHeroPrev" class="set-hero-prev" aria-hidden="true"></span>
         <div style="flex:1;min-width:0;">
-          <div class="setting-label">🖼 Titelbild</div>
+          <div class="setting-label">Titelbild</div>
           <div class="setting-sub">Mannschaftsfoto oben auf der Übersicht</div>
         </div>
         <div class="setting-control" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
@@ -43825,7 +44212,7 @@ _pubCleanupSchedule();
       <div id="fdbBox" class="ay-box"></div>
       <div id="wtBox" class="ay-box"></div>
 
-      <div id="set-foc-host" style="margin:16px 0 4px;"><div class="setting-label" style="margin-bottom:6px;">🎯 Schwerpunkte</div>
+      <div id="set-foc-host" style="margin:16px 0 4px;"><div class="setting-label" style="margin-bottom:6px;">Schwerpunkte</div>
         <p class="note">Schwerpunkte für <strong id="foc-team-lbl">–</strong></p>
         <div id="foc-list" style="margin-bottom:10px;"></div>
         <div id="foc-add-row" style="display:flex;gap:7px;">
@@ -43836,7 +44223,7 @@ _pubCleanupSchedule();
     </section>
 
     <section class="set-sec" data-sec="trainer">
-      <h4 class="set-sec-h">🎽 Trainerteam</h4>
+      <h4 class="set-sec-h">Trainerteam</h4>
       <p class="set-sec-sub" id="trt-sub">Die Trainer der Mannschaft.</p>
       <div id="mgr-tr-list" class="trt-list"></div>
       <div id="mgr-tr-add" class="trt-add" hidden>
@@ -43853,15 +44240,15 @@ _pubCleanupSchedule();
     </section>
 
     <section class="set-sec" data-sec="daten">
-      <h4 class="set-sec-h">💾 Daten</h4>
+      <h4 class="set-sec-h">Daten</h4>
       <p class="set-sec-sub">Sicherung und Wiederherstellung. Nur für Administratoren.</p>
-      <button type="button" class="set-link" onclick="openBackupModal()"><span class="set-nav-ic">💾</span><span class="set-nav-tx"><b>Backups</b><small>Sicherung erstellen, laden oder wiederherstellen</small></span><span class="set-link-go">›</span></button>
-      <button type="button" class="set-link" onclick="openTrash()"><span class="set-nav-ic">🗑</span><span class="set-nav-tx"><b>Papierkorb <span id="set-trash-count"></span></b><small>Gelöschte Spieler und Termine zurückholen</small></span><span class="set-link-go">›</span></button>
-      <button type="button" class="set-link" onclick="openAuditLog()"><span class="set-nav-ic">📜</span><span class="set-nav-tx"><b>Verlauf</b><small>Wer hat wann was geändert</small></span><span class="set-link-go">›</span></button>
+      <button type="button" class="set-link" onclick="openBackupModal()"><span class="set-nav-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8V6M4.5 12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8"/></svg></span><span class="set-nav-tx"><b>Backups</b><small>Sicherung erstellen, laden oder wiederherstellen</small></span><span class="set-link-go">›</span></button>
+      <button type="button" class="set-link" onclick="openTrash()"><span class="set-nav-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/></svg></span><span class="set-nav-tx"><b>Papierkorb <span id="set-trash-count"></span></b><small>Gelöschte Spieler und Termine zurückholen</small></span><span class="set-link-go">›</span></button>
+      <button type="button" class="set-link" onclick="openAuditLog()"><span class="set-nav-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="set-nav-tx"><b>Verlauf</b><small>Wer hat wann was geändert</small></span><span class="set-link-go">›</span></button>
     </section>
 
     <section class="set-sec" data-sec="verwaltung">
-      <h4 class="set-sec-h">🛠 Verwaltung</h4>
+      <h4 class="set-sec-h">Verwaltung</h4>
       <p class="set-sec-sub">Nur für Administratoren. Trainer verwaltest du unter Trainerteam, Backups unter Daten.</p>
       <div class="vw-blk" id="vw-teams"><h5 class="vw-h">Mannschaften</h5><div id="vw-host-teams">
         <p class="note" style="margin-bottom:8px;">Neue Mannschaft:</p>
@@ -43896,7 +44283,7 @@ _pubCleanupSchedule();
         <label>App ID (optional)</label>
         <input type="text" id="fb-appId" placeholder="1:123:web:abc..."/>
         <div class="mob-btns" style="margin-top:4px;">
-          <button class="btn bp" onclick="saveFbConfig()">🌐 Verbinden</button>
+          <button class="btn bp" onclick="saveFbConfig()">Verbinden</button>
           <button class="btn bd" onclick="disconnectFb()">✕ Trennen</button>
         </div>
       </div></div>
@@ -43908,11 +44295,11 @@ _pubCleanupSchedule();
     <!-- Backups / Papierkorb / Verlauf: sub-pages of Daten -->
     <section class="set-sec set-sub" data-sec="backup" data-parent="daten">
       <button type="button" class="set-sub-back" onclick="settingsShow('daten')">‹ Daten</button>
-      <h4 class="set-sec-h">💾 Backups</h4>
+      <h4 class="set-sec-h">Backups</h4>
       <div class="set-sub-host" id="set-host-backup">
         <div style="display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap;">
-          <button class="btn" onclick="createNamedBackup()" style="background:var(--bm);color:#fff;font-size:.78rem;">💾 Backup erstellen</button>
-          <button class="btn" onclick="document.getElementById('bk-import-input').click()" style="font-size:.78rem;background:rgba(120,120,120,.1);color:var(--bd);border:1px solid var(--gl);">📂 Aus Datei laden</button>
+          <button class="btn" onclick="createNamedBackup()" style="background:var(--bm);color:#fff;font-size:.78rem;">Backup erstellen</button>
+          <button class="btn" onclick="document.getElementById('bk-import-input').click()" style="font-size:.78rem;background:rgba(120,120,120,.1);color:var(--bd);border:1px solid var(--gl);">Aus Datei laden</button>
           <input type="file" id="bk-import-input" accept=".json,application/json" style="display:none;" onchange="importBackupFromFile(event)"/>
         </div>
         <p class="note" style="margin:0 0 10px;font-size:.7rem;">Backups werden im Browser & in der Cloud gespeichert. Maximal 15 Stück: die ältesten fallen weg, die letzten fünf Tageskopien bleiben.</p>
@@ -43922,25 +44309,25 @@ _pubCleanupSchedule();
     </section>
     <section class="set-sec set-sub" data-sec="trash" data-parent="daten">
       <button type="button" class="set-sub-back" onclick="settingsShow('daten')">‹ Daten</button>
-      <h4 class="set-sec-h">🗑 Papierkorb</h4>
+      <h4 class="set-sec-h">Papierkorb</h4>
       <div class="set-sub-host" id="set-host-trash">
         <p style="font-size:.76rem;color:var(--gm);margin:0 0 12px;line-height:1.5;">Gelöschte Spieler und Sitzungen können hier wiederhergestellt werden. Einträge werden nach 30 Tagen automatisch entfernt. Maximal 50 Einträge.</p>
         <div id="trash-list" style="overflow-y:auto;flex:1;"></div>
         <div style="display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--gl);">
-          <button class="btn bd" onclick="emptyTrash()" style="font-size:.74rem;padding:5px 10px;">🗑 Alles leeren</button>
+          <button class="btn bd" onclick="emptyTrash()" style="font-size:.74rem;padding:5px 10px;">Alles leeren</button>
         </div>
       </div>
     </section>
     <section class="set-sec set-sub" data-sec="audit" data-parent="daten">
       <button type="button" class="set-sub-back" onclick="settingsShow('daten')">‹ Daten</button>
-      <h4 class="set-sec-h">📜 Verlauf</h4>
+      <h4 class="set-sec-h">Verlauf</h4>
       <div class="set-sub-host" id="set-host-audit">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-shrink:0;flex-wrap:wrap;padding-right:32px;">
           <select id="au-type-sel" onchange="renderAuditLog()" class="db-sel" style="font-size:.74rem;">
             <option value="">Alle Aktionen</option>
           </select>
           <select id="au-user-sel" onchange="renderAuditLog()" class="db-sel" style="font-size:.74rem;"></select>
-          <button id="au-clear" class="btn bd" onclick="clearAuditLog()" style="font-size:.7rem;padding:5px 10px;display:none;">🗑 Löschen</button>
+          <button id="au-clear" class="btn bd" onclick="clearAuditLog()" style="font-size:.7rem;padding:5px 10px;display:none;">Löschen</button>
         </div>
         <div id="au-content" class="au-list" style="overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;"></div>
       </div>
@@ -43955,7 +44342,7 @@ _pubCleanupSchedule();
 <!-- Send Message Modal -->
 <div class="mo" id="moSendMsg" style="z-index:870;"><div class="mob" style="width:480px;max-width:95vw;">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-    <h3 style="flex:1;margin:0;color:var(--bd);">✉️ Nachricht senden</h3>
+    <h3 style="flex:1;margin:0;color:var(--bd);">Nachricht senden</h3>
     <button class="btn bs" onclick="closeM('moSendMsg')">✕</button>
   </div>
   <label style="font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gm);">Empfänger</label>
@@ -43964,7 +44351,7 @@ _pubCleanupSchedule();
   <textarea id="msg-text" class="inp" rows="4" placeholder="Schreibe deine Nachricht..." style="margin:4px 0 12px;resize:vertical;" maxlength="500"></textarea>
   <div style="display:flex;justify-content:flex-end;gap:8px;">
     <button class="btn bs" onclick="closeM('moSendMsg')">Abbrechen</button>
-    <button class="btn bp" onclick="sendUserMessage()">📨 Senden</button>
+    <button class="btn bp" onclick="sendUserMessage()">Senden</button>
   </div>
 </div></div>
 
@@ -44068,7 +44455,7 @@ _pubCleanupSchedule();
 
 <div class="mo hx-panel" id="moTrainerProfile"><div class="mob" style="width:440px;max-width:96vw;">
   <div class="tp-title-row">
-    <h3 style="margin:0;flex:1;">👤 Trainerprofil</h3>
+    <h3 style="margin:0;flex:1;">Trainerprofil</h3>
     <span class="pnav" id="pnav-t"></span>
     <button class="btn bs" onclick="tpCloseGuard()" aria-label="Schließen">✕</button>
   </div>
@@ -44085,7 +44472,7 @@ _pubCleanupSchedule();
 
 <div class="mo hx-panel" id="moRpeAll" style="z-index:875;"><div class="mob" style="width:420px;max-width:94vw;">
   <div class="ps-title-row">
-    <h3 class="ps-title">💪 Belastung</h3>
+    <h3 class="ps-title">Belastung</h3>
     <button class="btn bs" onclick="closeM('moRpeAll')" aria-label="Schließen">✕</button>
   </div>
   <div id="rpe-all-sub" class="rpe-all-sub"></div>
@@ -44102,7 +44489,7 @@ _pubCleanupSchedule();
 
 <div class="mo" id="moRpeEdit" style="z-index:880;"><div class="mob" style="width:340px;max-width:94vw;">
   <div class="ps-title-row">
-    <h3 class="ps-title">💪 <span id="rpe-edit-title">–</span></h3>
+    <h3 class="ps-title"><span id="rpe-edit-title">–</span></h3>
     <button class="btn bs" onclick="rpeEditClose()" aria-label="Schließen">✕</button>
   </div>
   <div id="rpe-edit-body"></div>
@@ -44110,7 +44497,7 @@ _pubCleanupSchedule();
 
 <div class="mo" id="moRpeOverview"><div class="mob" style="width:560px;max-width:96vw;">
   <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
-    <h3 style="margin:0;flex:1;">💪 Alle Belastungs-Bewertungen</h3>
+    <h3 style="margin:0;flex:1;">Alle Belastungs-Bewertungen</h3>
     <button class="btn bs" onclick="closeM('moRpeOverview')" aria-label="Schließen">✕</button>
   </div>
   <div id="rpe-ov-content" style="max-height:60vh;overflow-y:auto;"></div>
@@ -44276,7 +44663,7 @@ _pubCleanupSchedule();
 <!-- Keyboard Shortcuts Help -->
 <div class="mo" id="moShortcuts" style="z-index:610;"><div class="mob" style="width:540px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column;position:relative;">
   <button class="mob-close-x" onclick="closeM('moShortcuts')" aria-label="Schließen">✕</button>
-  <h3 style="margin:0 0 6px;color:var(--bd);padding-right:32px;">⌨️ Tastatur-Kürzel</h3>
+  <h3 style="margin:0 0 6px;color:var(--bd);padding-right:32px;">Tastatur-Kürzel</h3>
   <p class="note" style="margin:0 0 14px;font-size:.74rem;">Funktionieren am Desktop. Eingaben in Textfeldern werden ignoriert.</p>
   <div id="shortcuts-list" style="overflow-y:auto;flex:1;"></div>
 </div></div>
@@ -44343,12 +44730,12 @@ _pubCleanupSchedule();
 <div class="mo" id="moSearch" style="z-index:900;align-items:flex-start;padding-top:7vh;"><div class="mob" style="width:560px;max-width:96vw;max-height:80vh;display:flex;flex-direction:column;position:relative;padding:0;overflow:hidden;">
   <button class="mob-close-x" onclick="closeSearch()" aria-label="Schließen" style="z-index:2;">✕</button>
   <div style="display:flex;align-items:center;gap:10px;padding:14px 50px 14px 18px;border-bottom:1px solid var(--gl);">
-    <span style="font-size:1.1rem;color:var(--gm);">🔎</span>
+    <span class="sr-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>
     <input id="search-input" type="text" placeholder="Suchen oder Aktion ausführen…" autocomplete="off" spellcheck="false" style="flex:1;border:none;outline:none;font-size:.95rem;font-family:'Barlow',sans-serif;color:var(--bd);background:transparent;" oninput="renderSearchResults()" onkeydown="searchKeydown(event)"/>
     <span id="search-count" style="font-size:.7rem;color:var(--gm);"></span>
   </div>
   <div id="search-results" style="overflow-y:auto;flex:1;padding:8px 0;"></div>
-  <div style="border-top:1px solid var(--gl);padding:8px 14px;font-size:.66rem;color:var(--gm);display:flex;gap:14px;flex-wrap:wrap;">
+  <div class="sr-keys" style="border-top:1px solid var(--gl);padding:8px 14px;font-size:.66rem;color:var(--gm);display:flex;gap:14px;flex-wrap:wrap;">
     <span>↑↓ Navigation</span><span>↵ Auswählen</span><span>Esc Schließen</span>
   </div>
 </div></div>
@@ -44381,7 +44768,7 @@ _pubCleanupSchedule();
 <div class="mo hx-panel" id="moPlayerStatsExt" style="z-index:540;"><div class="mob" style="width:680px;max-width:96vw;max-height:92vh;display:flex;flex-direction:column;position:relative;">
   <button class="mob-close-x" onclick="closeM('moPlayerStatsExt')" aria-label="Schließen">✕</button>
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-shrink:0;padding-right:32px;">
-    <h3 id="pse-title" style="flex:1;margin:0;color:var(--bd);">📊 Detailstatistik</h3>
+    <h3 id="pse-title" style="flex:1;margin:0;color:var(--bd);">Detailstatistik</h3>
   </div>
   <div id="pse-content" style="overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;"></div>
 </div></div>
@@ -44389,7 +44776,7 @@ _pubCleanupSchedule();
 <!-- ICS Export Options --><div class="mo" id="moExportIcs" style="z-index:855;"><div class="mob" style="width:440px;max-width:95vw;position:relative;">
   <button class="mob-close-x" onclick="closeM('moExportIcs')" aria-label="Schließen">✕</button>
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-right:32px;">
-    <h3 style="flex:1;margin:0;color:var(--bd);">📅 Kalender</h3>
+    <h3 style="flex:1;margin:0;color:var(--bd);">Kalender</h3>
   </div>
   <div class="ics-sub" id="icsSub" hidden></div>
   <div class="ics-once-h">Einmal herunterladen</div>
@@ -44399,23 +44786,23 @@ _pubCleanupSchedule();
   <div style="background:var(--hx-card2,#f7f9fc);border-radius:8px;padding:10px 12px;margin-bottom:14px;">
     <label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;font-size:.85rem;color:var(--gd);">
       <input type="checkbox" id="ics-trainings" checked style="width:18px;height:18px;cursor:pointer;"/>
-      🏃 Trainings
+      Trainings
     </label>
     <label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;font-size:.85rem;color:var(--gd);">
       <input type="checkbox" id="ics-matches" checked style="width:18px;height:18px;cursor:pointer;"/>
-      ⚽ Spiele
+      Spiele
     </label>
     <label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;font-size:.85rem;color:var(--gd);">
       <input type="checkbox" id="ics-termine" checked style="width:18px;height:18px;cursor:pointer;"/>
-      📌 Sonstige Termine
+      Sonstige Termine
     </label>
     <label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;font-size:.85rem;color:var(--gd);">
       <input type="checkbox" id="ics-birthdays" style="width:18px;height:18px;cursor:pointer;"/>
-      🎂 Geburtstage <span style="color:var(--gm);font-size:.72rem;">(jährlich wiederkehrend)</span>
+      Geburtstage <span style="color:var(--gm);font-size:.72rem;">(jährlich wiederkehrend)</span>
     </label>
   </div>
   <details style="margin-bottom:14px;font-size:.78rem;color:var(--gd);">
-    <summary style="cursor:pointer;color:var(--bm);font-weight:600;">💡 Wie importieren?</summary>
+    <summary style="cursor:pointer;color:var(--bm);font-weight:600;">Wie importieren?</summary>
     <div style="padding:8px 0 0 8px;line-height:1.5;color:var(--gm);">
       <b>Google Calendar:</b> Einstellungen → Kalender importieren → Datei auswählen<br>
       <b>Apple Kalender (Mac):</b> Doppelklick auf die Datei<br>
@@ -44425,7 +44812,7 @@ _pubCleanupSchedule();
   </details>
   <div style="display:flex;justify-content:flex-end;gap:8px;">
     <button class="btn bs" onclick="closeM('moExportIcs')">Abbrechen</button>
-    <button class="btn bp" onclick="downloadICS()">📥 Herunterladen</button>
+    <button class="btn bp" onclick="downloadICS()">Herunterladen</button>
   </div>
 </div></div>
 
@@ -44438,17 +44825,17 @@ _pubCleanupSchedule();
   <div id="etc-date" style="font-size:.78rem;color:var(--gm);margin-bottom:12px;text-align:center;"></div>
   <div style="display:flex;flex-direction:column;gap:8px;">
     <button onclick="chooseEventType('training')" style="display:flex;align-items:center;gap:12px;padding:14px;background:rgba(0,102,204,.08);border:2px solid rgba(0,102,204,.3);border-radius:10px;cursor:pointer;font-family:'Barlow',sans-serif;text-align:left;transition:all .15s;" onmouseenter="this.style.background='rgba(0,102,204,.16)';" onmouseleave="this.style.background='rgba(0,102,204,.08)';">
-      <span style="font-size:1.5rem;">🏃</span>
+      <span class="etc-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15.5h4"/></svg></span>
       <div><div style="font-weight:700;color:#003d80;font-size:.95rem;">Training</div>
       <div style="font-size:.7rem;color:var(--gm);">Trainingseinheit eintragen</div></div>
     </button>
     <button onclick="chooseEventType('match')" style="display:flex;align-items:center;gap:12px;padding:14px;background:rgba(217,122,0,.08);border:2px solid rgba(217,122,0,.3);border-radius:10px;cursor:pointer;font-family:'Barlow',sans-serif;text-align:left;transition:all .15s;" onmouseenter="this.style.background='rgba(217,122,0,.16)';" onmouseleave="this.style.background='rgba(217,122,0,.08)';">
-      <span style="font-size:1.5rem;">⚽</span>
+      <span class="etc-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18"/><circle cx="12" cy="12" r="3"/></svg></span>
       <div><div style="font-weight:700;color:#7a3a00;font-size:.95rem;">Spiel</div>
-      <div style="font-size:.7rem;color:var(--gm);">Pflichtspiel oder Freundschaftsspiel</div></div>
+      <div style="font-size:.7rem;color:var(--gm);">Meisterschaft oder Testspiel</div></div>
     </button>
     <button onclick="chooseEventType('termin')" style="display:flex;align-items:center;gap:12px;padding:14px;background:rgba(26,140,74,.08);border:2px solid rgba(26,140,74,.3);border-radius:10px;cursor:pointer;font-family:'Barlow',sans-serif;text-align:left;transition:all .15s;" onmouseenter="this.style.background='rgba(26,140,74,.16)';" onmouseleave="this.style.background='rgba(26,140,74,.08)';">
-      <span style="font-size:1.5rem;">📌</span>
+      <span class="etc-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
       <div><div style="font-weight:700;color:#0a4d2c;font-size:.95rem;">Termin</div>
       <div style="font-size:.7rem;color:var(--gm);">Sonstiges (Mannschaftsabend, Turnier ...)</div></div>
     </button>
@@ -44458,7 +44845,7 @@ _pubCleanupSchedule();
 <!-- Calendar Event Editor -->
 <div class="mo hx-full" id="moCalEvent" style="z-index:860;"><div class="mob" style="width:520px;max-width:95vw;">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-    <h3 id="ceEditTitle" style="flex:1;margin:0;color:var(--bd);">📌 Neuer Termin</h3>
+    <h3 id="ceEditTitle" style="flex:1;margin:0;color:var(--bd);">Neuer Termin</h3>
     <button class="btn bs" onclick="closeM('moCalEvent')">✕</button>
   </div>
   <input type="hidden" id="ceId"/>
@@ -44485,7 +44872,7 @@ _pubCleanupSchedule();
   </div>
   <div id="ceTeilnList" style="margin:0 0 12px;max-height:220px;overflow-y:auto;border:1px solid var(--gl);border-radius:0 0 8px 8px;padding:4px;"></div>
   <div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;">
-    <button class="btn bd" id="ceDelBtn" onclick="deleteCalEvent()" style="display:none;">🗑 Löschen</button>
+    <button class="btn bd" id="ceDelBtn" onclick="deleteCalEvent()" style="display:none;">Löschen</button>
     <span style="flex:1;"></span>
     <button class="btn bs" onclick="closeM('moCalEvent')">Abbrechen</button>
     <button class="btn bp" onclick="saveCalEvent()">Speichern</button>
@@ -44495,7 +44882,7 @@ _pubCleanupSchedule();
 <!-- Calendar Event Profile -->
 <div class="mo" id="moCalEventView" style="z-index:855;"><div class="mob" style="width:520px;max-width:95vw;">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-    <h3 id="cevTitle" style="flex:1;margin:0;color:var(--bd);">📌 Termin</h3>
+    <h3 id="cevTitle" style="flex:1;margin:0;color:var(--bd);">Termin</h3>
     <button class="btn bs" id="cevEditBtn" onclick="editCurrentCalEvent()">✎ Bearbeiten</button>
     <button class="btn bs" onclick="closeM('moCalEventView')">✕</button>
   </div>
@@ -44513,7 +44900,7 @@ _pubCleanupSchedule();
 <!-- Photo Cropper -->
 <div class="mo" id="moPhotoCrop" style="z-index:870;"><div class="mob" style="width:440px;max-width:95vw;">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-    <h3 style="flex:1;margin:0;color:var(--bd);">📷 Foto zuschneiden</h3>
+    <h3 style="flex:1;margin:0;color:var(--bd);">Foto zuschneiden</h3>
     <button class="btn bs" onclick="closeCropper()">✕</button>
   </div>
   <p class="note" style="margin:0 0 8px;font-size:.74rem;color:var(--gm);">Bild verschieben (ziehen) · Größe ändern (Slider oder Mausrad)</p>
@@ -44543,6 +44930,24 @@ _pubCleanupSchedule();
 <div class="mo" id="moFlags"><div class="mob flg-mob" style="width:540px;max-width:96vw;">
   <div class="pv-head"><h3>Im Blick behalten <span id="flg-n" class="flg-n"></span></h3><button class="btn bs" onclick="closeM('moFlags')" aria-label="Schließen">✕</button></div>
   <div id="flg-list" class="flg-list" data-pnl="Im Blick" data-pnsrc="flags"></div>
+</div></div>
+<div class="mo" id="moDepth"><div class="mob dp-mob" style="width:680px;max-width:96vw;">
+  <div class="pv-head"><h3>Kadertiefe</h3><button class="btn bs" onclick="closeM('moDepth')" aria-label="Schließen">✕</button></div>
+  <div class="abn-how dp-seg" id="dp-seg" role="group" aria-label="Zeitpunkt"></div>
+  <div id="dp-b"></div>
+</div></div>
+<div class="mo" id="moAbwN"><div class="mob abw-mob" style="width:460px;max-width:96vw;">
+  <div class="pv-head"><h3 id="abn-t">Länger nicht da</h3><button class="btn bs" onclick="closeM('moAbwN')" aria-label="Schließen">✕</button></div>
+  <div class="abn-d" id="abn-d"></div>
+  <div class="abn-q" id="abn-q" role="group" aria-label="Dauer"></div>
+  <div class="abn-how" id="abn-how" role="group" aria-label="Zählt als"></div>
+  <div id="abn-prev"></div>
+  <p class="abw-c-sub" id="abn-pz"></p>
+  <div class="mob-btns">
+    <button type="button" class="btn bp" id="abn-ok" onclick="abnSave()">Eintragen</button>
+    <button type="button" class="btn bs" onclick="closeM('moAbwN')">Abbrechen</button>
+    <button type="button" class="btn bd" id="abn-del" onclick="abnDel()" hidden>Löschen</button>
+  </div>
 </div></div>
 <div class="mo" id="moAbw"><div class="mob abw-mob" style="width:460px;max-width:96vw;">
   <div class="pv-head"><h3 id="abw-c-t">Abwesenheit</h3><button class="btn bs" onclick="closeM('moAbw')" aria-label="Schließen">✕</button></div>

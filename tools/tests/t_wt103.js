@@ -64,7 +64,7 @@ const txt=(d,sel)=>d.evaluate(s=>{const e=document.querySelector(s);return e?e.i
  ok(await d.evaluate(si=>evtOf(cd().sessions[si]),si8)==='Breite','match 08.11: Bewertungsthema Breite from its week');
  await d.evaluate(si=>openSessStats(si),si8);await d.waitForTimeout(200);
  const evr=await txt(d,'#ss-evaltopic');
- ok(/Breite/.test(evr)&&/Thema der Woche/.test(evr),'match window: shows Breite (Thema der Woche): '+evr);
+ ok(/Breite/.test(evr)&&/Thema der Woche/i.test(evr),'match window: shows Breite (Thema der Woche): '+evr);
  await d.evaluate(()=>toggleSessEdit());
  const opt=await d.evaluate(()=>{const s=document.getElementById('ss-e-evt');return s?[...s.options].map(o=>(o.selected?'*':'')+o.value+'='+o.text).join('|'):'';});
  ok(/^\*__wk=Thema der Woche \(Breite\)/.test(opt)&&/Tiefe/.test(opt),'match form: week theme selected by default: '+opt);

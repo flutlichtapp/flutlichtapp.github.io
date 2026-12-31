@@ -71,7 +71,7 @@ srv.listen(0,async()=>{const B='http://localhost:'+srv.address().port;
   await p.evaluate(()=>{try{closeLineupPlanner();}catch(e){}});await p.waitForTimeout(300);
   await p.evaluate(()=>openSeasonLineup());await p.waitForTimeout(800);
   r=await p.evaluate(()=>({g:(document.getElementById('slp-gaps')||{}).textContent||'',h:(document.getElementById('moSeasonLineup')||{}).textContent.replace(/\s+/g,' ')}));
-  ok(/Jede Position mindestens doppelt besetzt/.test(r.g)&&/15 von 16 Spielern eingeteilt/.test(r.h),tag+'Saisonkader: „15 von 16 Spielern eingeteilt“, „Jede Position mindestens doppelt besetzt“');
+  ok(/^Knapp: IV \(3 Spieler für 2 Plätze\)/.test(r.g)&&/15 von 16 Spielern eingeteilt/.test(r.h),tag+'Saisonkader: „15 von 16 Spielern eingeteilt“, „Knapp: IV (3 Spieler für 2 Plätze)“ (1.2.188: gezählt werden Personen)');
   r=await p.evaluate(()=>{const s=[...document.querySelectorAll('#slp-slots [data-slot-id="cb2"] text')].map(t=>({t:t.textContent,i:getComputedStyle(t).fontStyle}));return s;});
   ok(r.some(x=>/Elias/.test(x.t)&&x.i==='italic'),tag+'Saisonkader-Feld: Elias auf IV kursiv („lernt“)');
   // levels stay with the trainers
