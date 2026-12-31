@@ -3207,6 +3207,15 @@ body.player-mode .mp-foot{text-align:center;margin-top:10px;}
 .sqd-meet b{font-family:var(--hx-num,'Barlow');font-weight:800;font-size:1.08rem;}
 .sqd-out{margin-top:6px;font-size:.78rem;line-height:1.4;color:var(--hx-muted,var(--gm));}
 .sqd-lu{margin-top:8px;padding:7px 10px;border-radius:9px;background:#FFF4E0;border-left:3px solid #E0912F;font-size:.78rem;line-height:1.4;color:#5A3A00;}
+/* Somebody from the squad has said no since (1.2.195). In the big card only where „Im Blick behalten“ is not on the same screen */
+.sqd-lu.no{background:var(--hx-bad-bg,#F8DEDF);border-left-color:var(--hx-bad,#A52F35);font-size:.86rem;color:var(--hx-ink,#0E2350);}
+#sqList .sqd-lu.no{margin:10px 12px 4px;}
+@media(max-width:767px){#moKader .mob-btns #sqGo{flex:1.7 1 0;padding:0 8px;white-space:nowrap;}} /* „Änderungen veröffentlichen“ stuck out on 360 px */
+.hx-sqno{display:none;}
+@media(max-width:1023px){
+  .hx-sqno{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:8px 10px 8px 12px;box-sizing:border-box;border:none;border-left:3px solid var(--hx-bad,#A52F35);border-radius:10px;background:var(--hx-bad-bg,#F8DEDF);color:var(--hx-ink,#0E2350);font:500 .92rem/1.35 'Barlow',sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .hx-sqno span{flex:1;min-width:0;}.hx-sqno b{font-weight:700;}.hx-sqno svg{flex:none;color:var(--hx-bad,#A52F35);}
+}
 .lp-sq-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 12px;flex-shrink:0;font-size:.76rem;line-height:1.35;color:#fff;
   background:rgba(22,89,184,.28);border-bottom:1px solid rgba(255,255,255,.14);}
 .lp-sq-bar.warn{background:rgba(232,200,64,.18);border-bottom-color:rgba(232,200,64,.4);}
@@ -4842,6 +4851,7 @@ body.design-heute .hx-wrap.hx-tight .hx-att{gap:6px;}
   body.design-heute .hx-dtile b{font-size:2rem;}
   body.design-heute .hx-legend{gap:2px 12px;}
   body.design-heute .hx-grid .hx-btn,body.design-heute .hx-grid .hx-btn.primary{height:48px;font-size:.98rem;}
+  @media(max-width:380px){body.design-heute .hx-a-hero .hx-btns:has(> :nth-child(3)){gap:6px;}body.design-heute .hx-a-hero .hx-btns:has(> :nth-child(3)) .hx-btn.hx-btn{padding:0 6px;font-size:.9rem;}}
   body.design-heute .hx-a-last .hx-bars{min-height:100px;margin-bottom:4px;}
 }
 /* ── Anwesenheit (table page) in "Heute" ──
@@ -6188,11 +6198,11 @@ body.design-heute .user-dropdown .ud-meta:hover{color:var(--hx-ink);}
 body.design-heute .notif-panel{overflow:hidden;width:392px;}
 body.design-heute .notif-hdr h4{min-width:0;white-space:nowrap;}
 body.design-heute :is(.notif-compose,.notif-mark-all){white-space:nowrap;flex-shrink:0;}
-@media(max-width:767px){body.design-heute .notif-hdr h4{font-size:1.05rem;}body.design-heute :is(.notif-compose,.notif-mark-all){padding:0 10px;}}
 body.design-heute .notif-hdr{background:none;border-bottom:1px solid var(--hx-line);padding:12px 12px 10px 16px;gap:8px;}
 body.design-heute .notif-hdr h4{color:var(--hx-ink);font-family:var(--hx-num);font-weight:800;font-size:1.2rem;letter-spacing:0;}
 body.design-heute :is(.notif-compose,.notif-mark-all){height:32px;padding:0 12px;margin:0;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font:700 .8rem 'Barlow',sans-serif;cursor:pointer;}
 body.design-heute .notif-compose{background:var(--hx-yellow);border:1px solid var(--hx-yellow);color:var(--hx-on-acc,var(--hx-ink));}
+@media(max-width:767px){body.design-heute .notif-hdr{padding-left:14px;gap:6px;}body.design-heute .notif-hdr h4{font-size:1.05rem;}body.design-heute :is(.notif-compose,.notif-mark-all){padding:0 10px;}body.design-heute .notif-compose svg{display:none;}}
 body.design-heute .notif-compose:hover{filter:brightness(.96);background:var(--hx-yellow);}
 body.design-heute .notif-mark-all{background:var(--hx-field);border:1px solid var(--hx-line);color:var(--hx-ink);}
 body.design-heute .notif-mark-all:hover{background:var(--hx-ground);}
@@ -8070,12 +8080,12 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.194'; // v1.2.194: Turnier: Wechselpaare – wer für wen reinkommt, für jedes Format (bis dahin zwei Stunden lang: ganze Blöcke).
-const APP_VERSION_LABEL='1.2.194';
+const APP_VERSION='1.2.195'; // v1.2.195: Generalprobe für das Turnier: Absage aus dem Kader, Wechselpaare von zwei Trainern, die Anwesenheit am Handy springt an einem neuen Tag zum nächsten Termin.
+const APP_VERSION_LABEL='1.2.195';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
-const APP_RELEASE_TS=1798749876391; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
+const APP_RELEASE_TS=1798756053604; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
 // ── Neu in Flutlicht (1.2.63) ──────────────────────────────────
 // News for the trainers, newest first. Rules (Artem 27./28.10.):
 // - only what changes their routine or a new tool they will use — not small
@@ -8097,6 +8107,7 @@ const _dotJoin=(...a)=>a.map(x=>String(x||'').trim()).filter(Boolean).join(' \u0
 function _clubSlug(){return (_clubName()||'Flutlicht').replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g,'-').replace(/^-|-$/g,'')||'Flutlicht';}
 function _clubInfo(){const c=(G&&G.club&&typeof G.club==='object')?G.club:{};return {name:_clubName(),resp:String(c.resp||''),addr:String(c.addr||''),mail:String(c.mail||''),dsb:String(c.dsb||'')};}
 const APP_NEWS=[
+  {id:'20261231-7',d:'31.12.',t:'Nachrücker',x:'Sagt jemand ab, der schon im Kader steht, siehst du es jetzt gleich in der Übersicht und beim Kader. Ein Tipp darauf, und du wählst, wer nachrückt.',go:['Zum Kalender',"hxGo('cal')"]},
   {id:'20261231-6',d:'31.12.',t:'Wechselpaare',x:'Wer kommt in der Halle für wen rein? Im Fenster des Turniers legst du es fest: links, wer auf dem Feld steht, rechts sein Partner. Das Format stellst du ein, zum Beispiel 4 + 1 oder 5 + 1. Mit ⇄ wechselt ein Paar, so siehst du immer, wer gerade spielt. Das seht nur ihr Trainer.',go:['Zum Kalender',"hxGo('cal')"]},
   {id:'20261231-4',d:'31.12.',t:'Turnier',x:'Ein Hallenturnier trägst du jetzt als ein Spiel mit der Art „Turnier“ ein: Kader, Treffpunkt und Turnierplan gehen an die Spieler wie sonst auch, danach kommen die einzelnen Ergebnisse und der Platz dazu.',go:['Zum Kalender',"hxGo('cal')"]},
   {id:'20261231-3',d:'31.12.',t:'Ohne Empfang eintragen',x:'Was du in der Kabine ohne Netz einträgst, bleibt auf dem Handy und geht von selbst raus, sobald wieder Empfang da ist – auch wenn du die App zwischendurch schließt. Auch den Trainingsplan siehst du auf dem Platz ohne Netz.'},
@@ -10338,7 +10349,8 @@ function _uqBoth(o,n,c){
   if(!gone.every(x=>has(c,x)))return null;
   return c.filter(x=>!has(gone,x)).concat(neu.filter(x=>!has(c,x)));
 }
-const _uqMix=(e,cur)=>(e.ty==='x'||/^(comments|prb)$/.test(e.path&&e.path[0])||(e.path||[]).join('|')==='tur|g')?_uqBoth(e.o,e.n,cur):null;
+const _uqWp=e=>e.ty==='q'&&(e.path||[]).join('|')==='tur|wp';
+const _uqMix=(e,cur)=>_uqWp(e)?_wpMix(e.o,e.n,cur):(e.ty==='x'||/^(comments|prb)$/.test(e.path&&e.path[0])||(e.path||[]).join('|')==='tur|g')?_uqBoth(e.o,e.n,cur):null;
 // Nobody has decided about him yet: open, said yes, or set to „nicht im Kader“ by the app after kick-off
 function _uqUndecided(e,c,v){
   if(e.f!=='s')return false;
@@ -10512,6 +10524,7 @@ function _uqVal(e,v,mine){
     if(e.f==='physio')return v?'ja':'nein';
     return v==null?'–':String(v);
   }
+  if(_uqWp(e))return _wpSay(v,mine?e.c:e.n);
   if(typeof v==='number'||(typeof v==='string'&&v.length<40))return String(v);
   const w=typeof v==='string'?v:_uqObj(v)?[v.n,v.title,v.name,v.t].find(z=>typeof z==='string'&&z):'';if(w)return w.length<60?w:w.slice(0,58)+'…';
   return v==null||(Array.isArray(v)&&!v.length)?'leer':(mine?'dein Eintrag':'anderer Eintrag');
@@ -14225,7 +14238,19 @@ function autoConvertPast(){
   }catch(e){console.warn('[Abwesenheit] settle',e);}
 }
 
+// Another day since the pages were drawn – left open overnight, or the phone comes out of the pocket without a
+// network: once more (1.2.195). Not while somebody types; a player only on his start screen
+let _dayK=0;
+function _dayCheck(){
+  if(document.hidden||!_dayK||_dayK===todaySK()||(!CU&&!(typeof isPlayerMode==='function'&&isPlayerMode())))return;
+  const ae=document.activeElement;if(ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable))return;
+  if(typeof isPlayerMode==='function'&&isPlayerMode()&&(!window._hubMode||window._hubAction||document.getElementById('hubThanks')||document.querySelector('.mo.open')))return;
+  render();
+}
+setInterval(_dayCheck,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)_dayCheck();});
 function render(){
+  _dayK=todaySK();
   // Player mode has no table: the roster is reduced to the link-holder and the
   // rest are nulls, so anything iterating it would fail. The player screens
   // repaint through renderPlayerMode instead.
@@ -16234,7 +16259,7 @@ function setUserSessionExpiry(val){
 }
 
 // ── MOBILE ATTENDANCE VIEW ──────────────────────────────────
-let _maSelectedSi=null; // currently displayed session index in mobile view
+let _maSelectedSi=null,_maDay=0; // currently displayed session index in mobile view, and the day it was chosen
 function renderMobileAtt(){
   const wrap=document.getElementById('mobileAttView');
   if(!wrap)return;
@@ -16254,10 +16279,12 @@ function renderMobileAtt(){
   }
   // Matrix: the players' view instead of the session list
   if(_mxpShow()){mxpRender();return;}
-  // Determine session list & default selection (next upcoming)
+  // Determine session list & default selection (next upcoming). On another day the next one again (1.2.195): an app left
+  // open since Tuesday still had Tuesday's list on Friday, and the ticks went to the wrong training
   const sessions=D.sessions;
+  if(_maDay!==todaySK()){_maDay=todaySK();_maSelectedSi=null;}
   if(_maSelectedSi===null||_maSelectedSi<0||_maSelectedSi>=sessions.length){
-    _maSelectedSi=(typeof nextIdx==='number'&&nextIdx>=0)?nextIdx:0;
+    const nx=findNext();_maSelectedSi=nx>=0?nx:Math.max(0,sessions.length-1);   // nothing ahead: the last one, not the first of the season
   }
   // Build session bar
   const bar=document.getElementById('maSessBar');
@@ -16274,7 +16301,7 @@ function renderMobileAtt(){
     if(mo!==lastMo){barHtml+=`<span class="hxl-mo">${mo}</span>`;lastMo=mo;}
     const wd=d.toLocaleDateString('de-DE',{weekday:'short'}).replace('.','');
     const isM=s.type==='match',on=si===_maSelectedSi;
-    barHtml+=`<button type="button" class="hxl-sess${isM?' match':''}${on?' on':''}${today&&k<today?' past':''}${k===today?' today':''}" aria-pressed="${on}" aria-label="${escapeHtml(s.date)} ${_evW(s)}" onclick="${on?`openSessStats(${si})`:`maSelectSession(${si})`}"><small>${wd}</small><b>${d.getDate()}</b><span>${isM?'Spiel':escapeHtml(s.time||'Training')}</span></button>`;
+    barHtml+=`<button type="button" class="hxl-sess${isM?' match':''}${on?' on':''}${today&&k<today?' past':''}${k===today?' today':''}" aria-pressed="${on}" aria-label="${escapeHtml(s.date)} ${_evW(s)}" onclick="${on?`openSessStats(${si})`:`maSelectSession(${si})`}"><small>${wd}</small><b>${d.getDate()}</b><span>${isM?_evW(s):escapeHtml(s.time||'Training')}</span></button>`;
   });
   if(!barHtml)barHtml='<div class="ma-empty">Keine Sessions</div>';
   bar.innerHTML=barHtml;
@@ -16388,7 +16415,7 @@ function renderMobileAtt(){
   list.innerHTML=lhtml;
 }
 function maSelectSession(si){
-  _maSelectedSi=si;
+  _maSelectedSi=si;_maDay=todaySK();
   renderMobileAtt();
 }
 function maSetStatus(pi,si,val){
@@ -18697,6 +18724,27 @@ function _wpData(D,s,si,season){
   return {n,rows,vis,all,who,free:who.filter(x=>!used.has(x.p.name)),fmt:n+'\u00a0+\u00a01'};
 }
 const _wpNm=p=>escapeHtml((getDisplayName?getDisplayName(p):p.name)||'');
+// Two trainers have changed the pairs at the same time (1.2.195): row by row, whoever has touched one. Both the same
+// row with the same men – who is on just now –: the state the others see. Other men in it: null, he is asked
+function _wpMix(o,n,c){
+  if(!_uqObj(n)||!_uqObj(c))return null;
+  o=_uqObj(o)?o:{};const r={},men=l=>(l||[]).filter(Boolean).sort().join('|');
+  for(const k of WP_K.concat('n')){
+    const a=o[k],b=n[k],d=c[k];let v;
+    if(_fbEq(b,d)||_fbEq(a,b))v=d;else if(_fbEq(a,d))v=b;else if(k!=='n'&&men(b)===men(d))v=d;else return null;
+    if(v!=null)r[k]=v;
+  }
+  const all=[].concat(...WP_K.map(k=>r[k]||[])).filter(Boolean);
+  return new Set(all).size===all.length?r:null;   // nobody twice
+}
+// … and asked: the rows that differ, in words
+function _wpSay(v,w){
+  if(!_uqObj(v))return 'leer';
+  const nm=n=>{for(const k of Object.keys(G.db)){const p=((G.db[k]||{}).players||[]).find(x=>x&&x.name===n);if(p)return getDisplayName?getDisplayName(p):p.name;}return n;},W=_uqObj(w)?w:{};
+  const L=WP_K.filter(k=>!_fbEq(v[k],W[k])).map(k=>{const r=(v[k]||[]).map(n=>n?nm(n):''),b=r.slice(1).filter(Boolean).join(', ');return (k==='tw'?'Tor: ':'')+(r[0]||(b?'frei':'–'))+(b?' \u21c4 '+b:'');});
+  if(v.n!==W.n)L.unshift(_wpClamp(v.n)+' + 1');
+  return L.slice(0,4).join(' \u00b7 ')+(L.length>4?' …':'')||'dein Eintrag';
+}
 // The table as text, for the card in the window of the tournament
 function _wpRows(d){
   const one=n=>{const x=d.all.find(y=>y.p.name===n);return !x?'':d.who.includes(x)?_wpNm(x.p):`<s title="nicht dabei">${_wpNm(x.p)}</s>`;};
@@ -19919,12 +19967,13 @@ function _sqPanelHtml(si){
   const outNow=outPl.map(p=>(getDisplayName?getDisplayName(p):p.name));
   const outW=_sqAvail()?'Verfügbar':'Zugesagt';
   // In the lineup but not in the squad: he would not know when to come
-  const df=ed?_sqLuDiff(D,si):null,ni=df?df.notIn:[];
+  const df=ed?_sqLuDiff(D,si):null,ni=df?df.notIn:[],no=ed?_sqNo(D,si):[],fix=ni.length>0||no.length>0;
   return `<div class="sqd-card on"><div class="sqd-h"><b>Kader · ${q.p.length} Spieler</b><span>${e(when)}</span></div>
     <div class="sqd-meet">Treffpunkt <b>${e(q.meet)}</b>${q.where?' · '+e(q.where):''}</div>
+    ${no.length?`<div class="sqd-lu no"><b>${e(_sqNames(D,no))}</b> ${no.length===1?'hat':'haben'} abgesagt, ${no.length===1?'steht':'stehen'} aber noch im Kader.</div>`:''}
     ${outNow.length?`<div class="sqd-out">${outW}, nicht im Kader: ${e(outNow.join(', '))}</div>`:''}
     ${ni.length?`<div class="sqd-lu">In der Aufstellung, aber nicht im Kader: <b>${e(_sqNames(D,ni))}</b> – ${ni.length===1?'bekommt':'bekommen'} keinen Treffpunkt.</div>`:''}
-    ${ed?`<div class="sqd-acts"><button type="button" class="sqd-go alt" onclick="squadOpen(${si}${ni.length?',true':''})">${ni.length?'Kader anpassen':'Ändern'}</button><button type="button" class="sqd-link" onclick="squadShare(${si})">WhatsApp-Text</button><button type="button" class="sqd-link" onclick="squadWithdraw(${si})">Zurücknehmen</button></div>`:''}</div>`;
+    ${ed?`<div class="sqd-acts"><button type="button" class="sqd-go${no.length?'':' alt'}" onclick="squadOpen(${si}${fix?',true':''})">${fix?'Kader anpassen':'Ändern'}</button><button type="button" class="sqd-link" onclick="squadShare(${si})">WhatsApp-Text</button><button type="button" class="sqd-link" onclick="squadWithdraw(${si})">Zurücknehmen</button></div>`:''}</div>`;
 }
 // ══ Matchplan und Videos für die Spieler (1.2.91) ══════════════════
 // Artem 07.11.: first the match plan – a YouTube link or a picture – and videos
@@ -20405,14 +20454,15 @@ function squadOpen(si,addLu){
   if(!s||s.type!=='match')return;
   if(_sqStarted(s,season)){alert('Das '+_evW(s)+' hat schon begonnen.');return;}
   _sqEnsure();
-  const q=_sqOf(s),sel=new Set();
+  const q=_sqOf(s),sel=new Set(),drop=[];
   const join=p=>typeof _sessAfterJoin!=='function'||_sessAfterJoin(p,s,season);
   // 1.2.148: Aufstellung open for this match → the pitch and bench as they are now
   const cur=(typeof _lpOpenOn==='function'&&_lpOpenOn(si))?[...Object.values(lpState.slots),...lpState.subs].filter(v=>typeof v==='number'&&D.players[v]):[];
   const lu=cur.length?cur:_sqLineup(D,si);
   if(q){
     (D.players||[]).forEach((p,pi)=>{if(p&&q.p.includes(p.name))sel.add(pi);});
-    if(addLu)(lu||[]).forEach(pi=>sel.add(pi));   // "Kader anpassen": add, never drop
+    // "Kader anpassen": who is in the lineup comes in, who has said no since is out (1.2.195) – nobody else is touched
+    if(addLu){(lu||[]).forEach(pi=>{if(![0,2].includes(_sqSt(D.players[pi],si)))sel.add(pi);});_sqNo(D,si).forEach(pi=>{sel.delete(pi);drop.push(pi);});}
   }
   // without a lineup: everyone who said yes — but nobody who may not play (1.2.163)
   else (lu||(D.players||[]).map((p,pi)=>(p&&join(p)&&_sqSt(p,si)===4&&!_sqBlocked(pi,si))?pi:-1).filter(pi=>pi>=0)).forEach(pi=>sel.add(pi));
@@ -20420,7 +20470,7 @@ function squadOpen(si,addLu){
   // nicht dabei" on the phone only when ticked — off by default, every time.
   // The list goes to the WhatsApp group anyway; a second "not in" to the same
   // boy only hurts (Artem 07.11.). Editing a squad keeps its choice.
-  _SQ={si,sel,date:s.date,was:!!q,prevIn:new Set(q?q.p:[]),outPush:!!(q&&q.outPush===true)};
+  _SQ={si,sel,drop,date:s.date,was:!!q,prevIn:new Set(q?q.p:[]),outPush:!!(q&&q.outPush===true)};
   document.getElementById('sqKeep').checked=false;
   const def=_sqMeetDefault(s);
   document.getElementById('sqMeet').value=q?q.meet:def.meet;
@@ -20456,6 +20506,8 @@ function _sqRenderList(){
   const noSel=no.filter(x=>_SQ.sel.has(x.pi));
   let h=(_sqAvail()?grp('Verfügbar',yes,'haben nicht abgesagt'):grp('Zugesagt',yes))+grp('Ohne Antwort',open,'nur wenn sicher')+grp('Dürfen nicht spielen',blk,'gesperrt oder nicht spielberechtigt')+grp('Abgesagt, aber im Kader',noSel,'abwählen?');
   const rest=no.filter(x=>!_SQ.sel.has(x.pi));
+  const dr=(_SQ.drop||[]).filter(pi=>D.players[pi]&&!_SQ.sel.has(pi)).map(pi=>nm(D.players[pi]));
+  if(dr.length)h=`<div class="sqd-lu no"><b>${e(dr.join(', '))}</b> ${dr.length===1?'hat abgesagt und ist':'haben abgesagt und sind'} nicht mehr im Kader. Wer rückt nach?</div>`+h;
   if(rest.length)h+=`<div class="sqd-no">Abgesagt oder entschuldigt: ${e(rest.map(x=>nm(x.p)).join(', '))}</div>`;
   document.getElementById('sqList').innerHTML=h||'<div class="rs-empty">Noch keine Spieler.</div>';
   _sqRenderSum();
@@ -20660,12 +20712,27 @@ function _sqRefresh(si){
   try{if(typeof hxRender==='function')hxRender();}catch(e){}
 }
 // "Im Blick behalten": a match in the next two days without a published squad
+// Named in the squad that is out, and not coming since (1.2.195, rehearsal for 3 January). Until then only the Kader
+// window said so, below the whole list: who had to come instead nobody was asked
+function _sqNo(D,si){
+  const s=D&&D.sessions&&D.sessions[si],q=s&&s.type==='match'?_sqOf(s):null;
+  return q&&Array.isArray(q.p)?(D.players||[]).map((p,pi)=>p&&q.p.includes(p.name)&&[0,2].includes(_sqSt(p,si))?pi:-1).filter(pi=>pi>=0):[];
+}
+// … in the cards of the overview
+function _sqNoHtml(D,si,season){
+  const s=D.sessions[si];if(!canEdit()||_sqStarted(s,season))return '';
+  const no=_sqNo(D,si),one=no.length===1;
+  return no.length?`<button type="button" class="hx-sqno" onclick="squadOpen(${si},true)"><span><b>${escapeHtml(_sqNames(D,no))}</b> ${one?'hat':'haben'} abgesagt, ${one?'steht':'stehen'} aber im Kader. Wer rückt nach?</span>${hxIcon('right',18)}</button>`:'';
+}
 function _sqFlags(D,season){
   if(!(typeof canEdit==='function'&&canEdit()))return [];
   const out=[];
   (D.sessions||[]).forEach((s,si)=>{
-    if(!s||s.type!=='match'||!s.date||_sqOf(s)||_sqStarted(s,season))return;
-    const d=_sqDays(s,season);if(d<0||d>2)return;
+    if(!s||s.type!=='match'||!s.date||_sqStarted(s,season))return;
+    const d=_sqDays(s,season),no=d<0?[]:_sqNo(D,si),one=no.length===1;
+    // due 0: at the very top – whoever comes instead has to be told soon, and a small laptop shows three rows only
+    if(no.length)out.push({lv:1,due:0,dot:'#C9373E',who:_sqNames(D,no),what:(one?'hat':'haben')+' für '+_hxWhen(_dbSortKey(s.date,season))+' abgesagt, '+(one?'steht':'stehen')+' aber im Kader',on:`squadOpen(${si},true)`});
+    if(_sqOf(s)||d<0||d>2)return;
     out.push({lv:1,due:_rpeStartMs(s),dot:'#1659B8',who:_evW(s)+' '+_hxWhen(_dbSortKey(s.date,season))+(s.label?' · '+s.label:''),what:'Kader und Treffpunkt noch nicht veröffentlicht',on:`squadOpen(${si})`});
   });
   return out;
@@ -24337,6 +24404,7 @@ function hubBack(){
   else history.back();
 }
 function renderPlayerMode(){
+  _dayK=todaySK();
   const wrap=document.getElementById('playerModeWrap');
   if(!wrap||!isPlayerMode())return;
   try{_pmMarkSeen();}catch(e){}
@@ -31733,8 +31801,9 @@ function _hxOver(s){
 function _hxNextBtns(D,s,si,season,c){
   const isM=s.type==='match',tur=_isTur(s),left=_hxLeft(c)>0,over=_hxOver(s);
   const b=(txt,on,pri,ic)=>`<button type="button" class="hx-btn${pri?' primary':''}" onclick="${on}">${ic?hxIcon(ic):''}<span>${txt}</span></button>`;
-  const att=pri=>b('Anwesenheit<span class="hx-opt"> '+(left?'erfassen':'ändern')+'</span>',`rcOpen(${si})`,pri,left?'check':'');
-  if(!over)return att(left)+(tur?b('Ergebnisse',`sbOpen(${si})`,!left)+(_wpOf(s)?b('Wechsel',`turWpOpen(${si})`):''):'');   // between two games of a tournament
+  const three=tur&&!over&&!!_wpOf(s);   // three in one row: no room for the tick
+  const att=pri=>b('Anwesenheit<span class="hx-opt"> '+(left?'erfassen':'ändern')+'</span>',`rcOpen(${si})`,pri,left&&!three?'check':'');
+  if(!over)return att(left)+(tur?b('Ergebnisse',`sbOpen(${si})`,!left)+(three?b('Wechsel',`turWpOpen(${si})`):''):'');   // between two games of a tournament
   const rep=isM&&!(tur?_turSum(s):sbResult(s));let ask=null;
   try{const g=_rpeSessGroups(D,s,si,season);if(g.open.length&&_rpeSessWindowOpen(s,si,season))ask={r:g.rated.length,n:g.rated.length+g.open.length,sent:!!(s.rpeGrp&&s.rpeGrp.t)};}catch(e){}
   const load=pri=>b(ask.sent?'Belastung '+ask.r+'/'+ask.n:pri?'Belastung abfragen':'Belastung<span class="hx-opt"> abfragen</span>',`rpeOpenFromHome(${si})`,pri),report=pri=>b(tur?'Ergebnisse':'Spielbericht',`sbOpen(${si})`,pri);
@@ -31850,7 +31919,7 @@ function hxRender(){
           <div class="hx-meta">${esc(meta.join(' · '))}</div>
         </div>
         <div class="hx-btns">${btns}</div></div>
-      ${att}`;
+      ${att}${isM?_sqNoHtml(D,fi,season):''}`;
     // During the roll call: who is missing in the list, once somebody has been entered
     const L=!roll?c.openList:(c.present||c.no||c.exc)?c.openList.concat(c.yesList):[];
     if(L.length){
@@ -31871,7 +31940,7 @@ function hxRender(){
     html+=`<section class="hx-card${isM?' hx-dark':' hx-next'} hx-a-match" aria-label="${isM?'Nächstes '+_evW(s):'Danach'}">
       <span class="hx-meta"><span class="hx-mpre">${isM?'Nächstes '+_evW(s):'Danach'} · </span>${esc(w.charAt(0).toUpperCase()+w.slice(1))}${s.time?', '+esc(s.time):''}${isM&&_isTest(s)?' · Testspiel':isM&&s.homeAway?' · '+(s.homeAway==='home'?(tur?'Heim':'Heimspiel'):'auswärts'):''}</span>
       <h3 class="hx-h2 hx-match-t">${esc(isM?(s.label||_evW(s)):(s.focus||s.focus2||'Training'))}${_f2Html(s,esc)}</h3>
-      ${_hxAttHtml(c,_isSessRollCallTime(si2),si2,isM?'dark':'')}
+      ${_hxAttHtml(c,_isSessRollCallTime(si2),si2,isM?'dark':'')}${isM?_sqNoHtml(D,si2,season):''}
       ${tur?`<div class="hx-lu${_sqOf(s)?' on':''}">${_sqOf(s)?(_wpOf(s)?'Kader und Wechsel stehen':'Kader steht'):'Noch kein Kader'}</div>`:isM?(()=>{let has=false;try{const k=_mlKey(UI.currentTeam,season,si2);const lu=G.matchLineups&&G.matchLineups[k];has=!!(lu&&lu.slots&&Object.values(lu.slots).some(v=>v!=null&&v!==''));}catch(e){}
         return `<div class="hx-lu${has?' on':''}">${has?'Aufstellung steht':'Noch keine Aufstellung'}</div>`;})():''}
       <div class="hx-btns">${isM?`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${si2})">Wer kommt?</button>${!tur?`<button type="button" class="hx-btn dark ghost" onclick="openLineupPlanner(${si2})" title="Aufstellung planen">Aufstellung</button>`:canEdit()&&!_sqStarted(s,season)?(_sqOf(s)?`<button type="button" class="hx-btn dark ghost" onclick="turWpOpen(${si2})">Wechsel</button>`:`<button type="button" class="hx-btn dark ghost" onclick="squadOpen(${si2})">Kader</button>`):''}`:`<button type="button" class="hx-btn" onclick="openSessFromMain(${si2})">Wer kommt?</button>${typeof _tplHomeBtn==='function'?_tplHomeBtn(si2):''}`}</div>

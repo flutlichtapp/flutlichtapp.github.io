@@ -56,7 +56,8 @@ let fails=0;const say=L=>L.forEach(x=>{const good=/^ok/.test(x);console.log((goo
    G=sanitizeG(data);_fbPut(L);_ayApplyAll();let w='';try{w=want(cd());}catch(e){w='FEHLER '+e.message;}
    const iv=__inv();out.push((w===true&&!iv.length?'ok   ':'FAIL ')+n+(w===true?'':' → '+w)+(iv.length?' '+iv.join(' | ').slice(0,200):''));};
   const add=(D,n)=>D.players.push({nr:77,name:n,pos:'ST',birthdate:'2008-05-05',s:D.sessions.map(()=>3)}),has=(D,n)=>D.players.filter(q=>q.name===n).length===1,ev=(D,d,tm)=>insertSorted(D,{date:d,month:moFromDisp(d),type:'training',focus:'x',time:tm,duration:90,comments:[]}),si=(D,d,tm)=>D.sessions.findIndex(s=>s.date===d&&(!tm||s.time===tm)),pi=(D,n)=>D.players.findIndex(q=>q.name===n);
-  const n5=name(5),n9=name(9),n2=name(2);
+  const n5=name(5),n9=name(9),n2=name(2),n1=name(1),n6=name(6),n7=name(7),n8=name(8),wpS=o=>J(Object.keys(o).sort().map(z=>[z,o[z]]));
+  G0.db['U19__2026/27'].sessions.find(s=>s.mk==='tur').tur.wp={n:4,p1:[n6,n7],p2:[n8,n1]};
   t('beide ein neuer Spieler',D=>add(D,'Mein Neuer'),D=>add(D,'Ihr Neuer'),D=>has(D,'Mein Neuer')&&has(D,'Ihr Neuer')||'fehlt');
   t('ich hake ab, sie fügen davor einen Termin ein',D=>{D.players[5].s[si(D,'Di 19.01')]=2;},D=>ev(D,'Mi 13.01','10:00'),D=>D.players[pi(D,n5)].s[si(D,'Di 19.01')]===2&&D.players[pi(D,n5)].s[si(D,'Mi 20.01')-1]!==9&&si(D,'Mi 13.01')>0||'falsch');
   t('ich füge einen Termin ein, sie schreiben eine Notiz dahinter',D=>ev(D,'Mi 13.01','10:00'),D=>{D.sessions[si(D,'Di 19.01')].comments=[{id:'q',text:'ihre'}];},D=>si(D,'Mi 13.01')>0&&D.sessions[si(D,'Di 19.01')].comments.length===1||'falsch');
@@ -76,6 +77,10 @@ let fails=0;const say=L=>L.forEach(x=>{const good=/^ok/.test(x);console.log((goo
   t('Turnier: ich berichtige das erste, sie tragen das zweite ein',D=>{T(D).g[0].f=2;},D=>{T(D).g.push({k:10,o:'Ihr',f:0,a:3});},D=>og(D)==='Erster 2:0, Ihr 0:3'||'falsch '+og(D));
   t('Turnier: ich die Wechselpaare, sie ein Spiel und den Platz',D=>{T(D).wp={n:4,p1:[n5,n9]};},D=>{T(D).g.push({k:10,o:'Ihr',f:0,a:3});T(D).pl=2;},D=>J(T(D).wp)===J({n:4,p1:[n5,n9]})&&T(D).pl===2&&og(D)==='Erster 1:0, Ihr 0:3'||'falsch '+J(T(D)));
   t('Turnier: ich ein Spiel, sie die Wechselpaare und einen Spieler weg',D=>{T(D).g.push({k:10,o:'Mein',f:1,a:1});},D=>{T(D).wp={n:5,p1:['',n5]};D.players.splice(2,1);cleanPlayerFromLineups('U19',2);},D=>J(T(D).wp)===J({n:5,p1:['',n5]})&&og(D)==='Erster 1:0, Mein 1:1'&&D.players.length===G0.db['U19__2026/27'].players.length-1||'falsch '+J(T(D)));
+  // the pairs row by row (1.2.195)
+  t('Turnier: beide wechseln, jeder eine andere Zeile',D=>{T(D).wp.p1.reverse();},D=>{T(D).wp.p2.reverse();},D=>wpS(T(D).wp)===wpS({n:4,p1:[n7,n6],p2:[n1,n8]})||'falsch '+J(T(D).wp));
+  t('Turnier: ich stelle das Format um und setze jemanden dazu, sie wechseln',D=>{T(D).wp.n=5;T(D).wp.p3=[n5];},D=>{T(D).wp.p1.reverse();},D=>wpS(T(D).wp)===wpS({n:5,p1:[n7,n6],p2:[n8,n1],p3:[n5]})||'falsch '+J(T(D).wp));
+  t('Turnier: ich leere eine Zeile, sie wechseln in der anderen und tragen ein Spiel ein',D=>{delete T(D).wp.p2;},D=>{T(D).wp.p1.reverse();T(D).g.push({k:10,o:'Ihr',f:0,a:3});},D=>wpS(T(D).wp)===wpS({n:4,p1:[n7,n6]})&&og(D)==='Erster 1:0, Ihr 0:3'||'falsch '+J(T(D)));
   t('Turnier: ich den Platz, sie ein Spiel',D=>{T(D).pl=3;T(D).of=8;},D=>{T(D).g.push({k:10,o:'Ihr',f:0,a:3});},D=>T(D).pl===3&&T(D).of===8&&og(D)==='Erster 1:0, Ihr 0:3'||'falsch '+J(T(D)));
   t('nur Haken auf beiden Seiten',D=>{D.players[5].s[3]=2;},D=>{D.players[6].s[3]=0;},D=>D.players[pi(D,n5)].s[3]===2&&D.players[6].s[3]===0||'falsch');
   t('beide tragen dasselbe neue Training ein',D=>ev(D,'Mi 13.01','10:00'),D=>ev(D,'Mi 13.01','10:00'),D=>D.sessions.filter(s=>s.date==='Mi 13.01').length===1||'falsch '+D.sessions.filter(s=>s.date==='Mi 13.01').length);
