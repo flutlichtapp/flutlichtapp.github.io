@@ -4095,6 +4095,8 @@ body.design-heute.hxk-dk .calx-e:hover{filter:brightness(1.15);}
 .phy-priv{margin:12px 0 0;font-size:13.5px;line-height:1.45;color:var(--fl-ink2,#B6C4DE);text-align:center;}
 .foto-ask-s{margin-top:8px;font-size:12.5px;color:var(--fl-muted,#8796B8);}
 /* Abwesenheit melden (1.2.105) – player screens */
+.pm-actions[hidden]{display:none !important;}
+.pm-card.pm-over .pm-when{opacity:.72;}
 .abw-sec{margin:18px 16px 24px;display:flex;flex-direction:column;gap:10px;}
 .abw-card{padding:14px;border-radius:14px;background:var(--fl-surface,#111D3A);border:1px solid var(--fl-line,#22386B);}
 .abw-card-t{font-weight:800;font-size:15.5px;color:var(--fl-ink,#F3F5FA);}
@@ -7999,12 +8001,12 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.188'; // v1.2.188: Ein Trainer trägt nach einem Anruf eine Abwesenheit von … bis … ein; Gesprächsbogen zum Drucken; Kadertiefe je Position; „Testspiel“ steht am Spiel selbst; Suche und Einstellungen mit den Symbolen der App.
-const APP_VERSION_LABEL='1.2.188';
+const APP_VERSION='1.2.191'; // v1.2.191: Spieler: ein Termin, der schon läuft oder vorbei ist, fragt nicht mehr nach der Zusage; „Diese Woche“ zählt nur, was eingetragen ist; Testspiele stehen dabei.
+const APP_VERSION_LABEL='1.2.191';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
-const APP_RELEASE_TS=1798677621319; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
+const APP_RELEASE_TS=1798732163051; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
 // ── Neu in Flutlicht (1.2.63) ──────────────────────────────────
 // News for the trainers, newest first. Rules (Artem 27./28.10.):
 // - only what changes their routine or a new tool they will use — not small
@@ -8170,7 +8172,10 @@ function _idxMap(a,b){
     if(j>=0){to[i]=j;used.add(j);}
   }));
   const out=[],neu=[];to.forEach((j,i)=>{if(j<0)out.push(i);});b.forEach((y,n)=>{if(!used.has(n))neu.push(n);});
-  if(out.length===1&&neu.length===1&&a[out[0]][2]&&a[out[0]][2]===b[neu[0]][2])to[out[0]]=neu[0];
+  // moved to another day: the only one of its kind that is missing there, and the only one that is new.
+  // (Looked for by itself, a single one has nothing to be told apart from: then only if there is just one)
+  if(a.length===1){if(out.length===1&&neu.length===1&&a[0][2]&&a[0][2]===b[neu[0]][2])to[0]=neu[0];}
+  else out.forEach(i=>{const k=a[i][2],m=k?neu.filter(n=>b[n][2]===k):[];if(m.length===1&&!out.some(x=>x!==i&&a[x][2]===k))to[i]=m[0];});
   return to;
 }
 // Before a change (snap). A change inside another one, or one that is not saved
@@ -9289,9 +9294,10 @@ function _fbEq(a,b){
     for(let i=0;i<n;i++)if(!_fbEq(la[i],lb[i]))return false;
     return true;
   }
-  for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(!_fbEq(a[k],b[k]))return false;
+  for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(!_fbEq(a[k],b[k])&&!_fbLate(a,b,k))return false;
   return true;
 }
+const _fbLate=(a,b,k)=>/^(photo|clubLogo|heroPhoto)$/.test(k)&&(a[k]==null||b[k]==null)&&!!a['_mid_'+k]&&a['_mid_'+k]===b['_mid_'+k];
 // G holds changes no save has picked up yet (1.2.102): compared with what it
 // was built from. The two losses of 08.11. were both this — an edit waiting on
 // an await, a write under fcf_data raising the listener before saveG — and
@@ -9318,7 +9324,15 @@ function _fbGoneHere(k){
   if(!pl||Object.values(pl).filter(Boolean).length<5)return false;
   return !(G.teamList||[]).includes(k.slice(0,i))||!(G.seasonList||[]).includes(k.slice(i+2));
 }
+// This copy holds less than half of a squad the server has: broken, not edited. Returns what is missing
+function _fbHalf(data){
+  const cnt=blk=>{const pl=blk&&(blk.players&&blk.players.v?blk.players.v:blk.players);return Array.isArray(pl)?pl.filter(Boolean).length:0;},rem=(data&&data.db)||{};
+  let bad='';
+  Object.keys(rem).forEach(k=>{const there=cnt(rem[k]),here=cnt(G&&G.db&&G.db[k]);if(there>=5&&here<Math.ceil(there/2)&&!_fbGoneHere(k))bad=k+': '+here+' statt '+there;});
+  return bad;
+}
 function _fbAdoptLate(){
+  if(_fbHold&&!_fbSaving&&!_fbFlies()&&!_fbDebounce){_fbBack();return;}   // the next own one, with what has come in meanwhile
   if(_fbLateRaw===undefined)return;
   if(_fbSaving||_fbDebounce||_pendingSave)return;   // still busy — the next write ends with this again
   const raw=_fbLateRaw;_fbLateRaw=undefined;
@@ -9729,7 +9743,7 @@ function _perfWatchReport(src,data){
 function _fbForeign(enc){
   if(!_fbBase||!enc)return false;
   for(const k of new Set([...Object.keys(_fbBase),...Object.keys(enc)]))
-    if(!/^(_|auditLog|notif)/.test(k)&&!_fbEq(_fbBase[k],enc[k]))return true;
+    if(!/^(_|auditLog|notif)/.test(k)&&!_fbEq(_fbBase[k],enc[k])&&!_fbLate(_fbBase,enc,k))return true;
   return false;
 }
 function _undoDrop(){undoStack.length=0;redoStack.length=0;updateUndoBtns();}
@@ -9783,6 +9797,81 @@ function _persistLocal(){
   if(!CU||(typeof isPlayerMode==='function'&&isPlayerMode()))return '';
   if(G&&G.__sanitized)return '';
   try{const j=JSON.stringify(G);safeLocalSave(SK,j);return j;}catch(e){return '';}
+}
+// ══ Numbers mean something else by now (1.2.190) ══════════════════
+// Everything lies under the number of its player and its event. A save that waits for the network lands
+// under numbers from before: with an event or a player added or deleted elsewhere meanwhile a tick stood
+// at the training before it, a note was gone, of two new players one was left. So
+//  – a save goes out only over a line that has just answered. Until then it waits here (_fbHold) and not
+//    in the library, which would send it unseen when the network is back;
+//  – has the server something new while own changes wait, they are taken out of this copy, the server's
+//    state is taken over, and they go on top of it by name and date (_fbTake, _fbPut). Is there anything
+//    they do not cover, it is as before: the own ones first.
+let _fbHold=false,_fbFly=0,_fbNet=true,_fbProof=0;   // _fbProof: when the server itself last answered (what the library reports may come from its own copy)
+const _fbAlive=()=>_fbNet&&!_lineDown&&navigator.onLine!==false;
+// On its way, until the server's word. One that never comes must not keep the next ones back for good
+const _fbFlies=()=>!!_fbFly&&Date.now()-_fbFly<60000;
+function _fbOut(f){
+  _fbFly=Date.now();
+  let p;try{p=f();}catch(e){p=Promise.reject(e);}   // refused by the library at once (a key it does not take)
+  return p.then(v=>{_fbFly=0;return v;},e=>{_fbFly=0;throw e;});
+}
+async function _fbSend(){
+  if(!_uqOn()||!_fbInitialLoaded){_fbHold=false;return _fbWriteWithStamp(G);}
+  _fbHold=true;
+  if(_fbFlies())return;                                   // the one on its way calls for the next
+  if(!await _lineOk()){_uqLook();return;}                 // every time: only then has everything arrived that was there before. _fbBack comes again
+  if(!_fbHold||_fbFlies()||_fbDebounce)return;            // taken along meanwhile, or the next one follows
+  if(_fbLateRaw!==undefined){                             // the server has something this copy has not seen
+    const raw=_fbLateRaw;_fbLateRaw=undefined;
+    if((!_fbBase||_fbForeign(raw))&&typeof _fbOnSnap==='function')return _fbOnSnap({val:()=>raw});   // (else only our own write came back)
+  }
+  _fbHold=false;
+  return _fbWriteWithStamp(G);
+}
+function _fbBack(){if(_fbHold&&!_fbFlies()&&!_fbDebounce)_fbSend().catch(e=>console.error('FB save:',e));}
+// The own changes as single entries; null = they cannot all be told apart, then as before
+function _fbTake(){
+  if(!_fbBase||!G||!_uqOn())return null;
+  try{
+    const copy=v=>JSON.parse(JSON.stringify(v)),B=_padPlayerArrays(sanitizeG(fbDecode(copy(_fbBase))));fbEncode(G);const A=copy(G);   // (packing gives a new photo its id)
+    // half a squad gone is no edit but a broken copy: the check in the listener has to see it
+    if(_fbHalf(B))return null;
+    const L=[];_uqDiff(B,A,e=>L.push(copy(e)),true);
+    L.was={};L.forEach(e=>{const D=B.db[e.k];if(D&&(e.s||e.p)&&!L.was[e.k])L.was[e.k]={s:D.sessions.map(_idxKeyS),p:D.players.map(_idxKeyP)};});
+    // Nothing may be missing: put on what this copy was built from, they have to give this copy
+    const keep=G;let T;try{G=B;_fbPut(copy(L),true);T=G;}finally{G=keep;}
+    const bad=[...new Set([...Object.keys(T),...Object.keys(A)])].find(k=>!/^(_|auditLog|notif|current)/.test(k)&&!_fbEq(T[k],A[k])&&!_fbLate(T,A,k));
+    if(bad){console.warn('[FB] Eigene Änderungen nicht ganz als Einträge zu fassen ('+bad+') – sie gehen zuerst.');return null;}
+    console.info('[FB] Am Server steht Neues: '+L.length+' eigene Änderungen kommen obendrauf.');
+    return L;
+  }catch(e){console.warn('[FB] Zusammenführen:',e);return null;}
+}
+// … and on top of the state that is in G now. Entered moments apart: the later one counts, as ever. Has an
+// entry waited for the network and somebody has decided otherwise meanwhile, the trainer is asked (uqOpen)
+function _fbPut(L,dry){
+  const now=Date.now(),at={};
+  // His event has been moved to another day meanwhile, his player has got another name: what they are called now
+  if(!dry&&L.was)L.forEach(e=>{
+    const w=L.was[e.k],D=w&&G.db&&G.db[e.k];if(!D||!Array.isArray(D.players)||!Array.isArray(D.sessions))return;
+    const z=at[e.k]||(at[e.k]=(()=>{const S=D.sessions.map(_idxKeyS),P=D.players.map(_idxKeyP);return {s:[S,_idxMap(w.s,S)],p:[P,_uqSame(w.p,P,true)]};})());
+    ['s','p'].forEach(f=>{
+      if(!e[f])return;
+      const i=w[f].findIndex(x=>x[0]===e[f][0]),q=i>=0&&z[f][0][z[f][1][i]];
+      if(q&&q[0]!==e[f][0]){e[f]=_uqKey(q);if(_uqE[e.id])_uqE[e.id][f]=e[f];}
+    });
+  });
+  L.slice().sort((a,b)=>(_uqRank(a)-_uqRank(b))||(!!a.fol-!!b.fol)).forEach(e=>{
+    const c=_uqAt_(e),w=dry?null:_uqE[e.id],long=!!w&&!w.ask&&now-w.t>20000,lead=e.fol&&_uqE[e.fol];
+    if(!c){if(long&&!e.fol){w.ask=1;w.gone=1;}return;}   // his player or event is not there any more
+    if(!dry&&lead&&lead.ask)return;
+    const cur=c.get();
+    if(_fbEq(cur,e.n)||(!dry&&cur!=null&&/^(lk|confirmToken)$/.test((e.path||[]).slice(-1)[0])))return;   // a link already given out stays
+    if(dry||e.fol||_fbEq(cur,e.o)||_uqUndecided(e,c,cur)){c.put(e.n);return;}
+    const mix=_uqMix(e,cur);if(mix){c.put(mix);return;}
+    if(!long){c.put(e.n);return;}
+    w.ask=1;w.c=cur;
+  });
 }
 function _fbWriteWithStamp(data){
   if(_writeBlocked('Firebase-Schreiben')){_fbSaving=false;return Promise.resolve();}
@@ -9839,13 +9928,13 @@ function _fbWriteWithStamp(data){
       _fbAdoptLate();
       return Promise.resolve();
     }
-    if(paths.length<=300){
+    if(paths.length<=6000){   // (300 until 1.2.189: adding an event in the autumn wrote the whole database)
       _fbCount('tx','fcf_data update() '+paths.length+' Pfad(e)',JSON.stringify(out).length);
       if(window._perfWatch||window._perfDebug)console.log('%c[FB] update() gesendet …','color:#0a5');
-      return fbRef.update(out).then(()=>{
+      return _fbOut(()=>fbRef.update(out)).then(()=>{
         if(window._perfWatch||window._perfDebug)console.log('%c[FB] update() ERFOLG','color:green;font-weight:bold');
-        _fbShadow=encoded;_fbBase=encoded;_fbBaseAt=Date.now();_uqDone(_q);
-        setTimeout(()=>{_fbSaving=false;_fbAdoptLate();},500);
+        _fbShadow=encoded;_fbBase=encoded;_fbBaseAt=_fbProof=Date.now();_uqDone(_q);
+        setTimeout(()=>{_fbSaving=false;_fbAdoptLate();},500);_fbBack();
         _localDirty=false;
         if(typeof setFbStatus==='function')setFbStatus('connected');
         if(typeof _markSynced==='function')_markSynced();
@@ -9859,9 +9948,9 @@ function _fbWriteWithStamp(data){
     // Suspiciously large diff (season import, restore) → a single set is cheaper
   }
   _fbCount('tx','fcf_data set() KOMPLETT',JSON.stringify(encoded).length);
-  return fbRef.set(encoded).then(()=>{
-    _fbShadow=encoded;_fbBase=encoded;_fbBaseAt=Date.now();_uqDone(_q);
-    setTimeout(()=>{_fbSaving=false;_fbAdoptLate();},500);
+  return _fbOut(()=>fbRef.set(encoded)).then(()=>{
+    _fbShadow=encoded;_fbBase=encoded;_fbBaseAt=_fbProof=Date.now();_uqDone(_q);
+    setTimeout(()=>{_fbSaving=false;_fbAdoptLate();},500);_fbBack();
     _localDirty=false;
     if(typeof setFbStatus==='function')setFbStatus('connected');
     // We just wrote = our local state matches Firebase = we're synced
@@ -9949,6 +10038,7 @@ function _uqLoad(){
         if(d&&d.v===1&&d.u!==u&&Date.now()-d.t<2*UQ_DAYS*864e5)return;   // somebody else's
         if(d&&d.v===1&&d.u===u&&Array.isArray(d.e))d.e.forEach(e=>{
           if(!e||!e.id)return;
+          if(e.ty==='m')[e.o,e.n].forEach(v=>{if(v)delete v.sessDate;});
           const x=_uqE[e.id];
           if(!x){_uqE[e.id]=e;if(!e.ask)e.old=1;}
           else{x.old=1;if(e.t<x.t)x.o=e.o;else{x.n=e.n;x.t=e.t;}}
@@ -9962,56 +10052,139 @@ const _uqCount=()=>Object.values(_uqE).filter(e=>!e.ask&&!e.fol).length;
 // ── what changed between two states ──
 const _uqKey=a=>[a[0],a[1],a[2]],_uqObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const UQ_FOLLOW={ay:1,excOK:1,preconfReason:1};          // go with the status of the same player
-const UQ_TOP=['calEvents','seasonLineups','slpConfirmations','messages','quickLinks','locationList','locationAddr','locationOff','sessionTemplates','club','clubName'];
+const UQ_TOP=['lineups','messages','quickLinks','locationList','locationAddr','locationOff','sessionTemplates','club','clubName','clubLogo','userAutomation'];
 function _uqWalk(o,n,path,deep,add){
   if(_fbEq(o,n))return;
   if(deep>0&&(_uqObj(o)||_uqObj(n))&&(_uqObj(o)||o==null)&&(_uqObj(n)||n==null)){
     new Set([...Object.keys(o||{}),...Object.keys(n||{})]).forEach(f=>_uqWalk((o||{})[f],(n||{})[f],path.concat(f),deep-1,add));return;}
   add(path,o===undefined?null:o,n===undefined?null:n);
 }
-function _uqDiff(b,a,add){
-  const B=b.db||{},A=a.db||{};
+// all: everything this copy has more or less than the other one (_fbMerge) – with whole teams and seasons,
+// what was deleted, photos and what the answer rule filled in. Without it: what is kept on the device
+function _uqDiff(b,a,add,all){
+  const B=b.db||{},A=a.db||{},two=v=>!!v&&Array.isArray(v.players)&&Array.isArray(v.sessions);
+  // A season has players or events. Everything else a team has – its rules, the notes about an
+  // opponent, the player of the month – gets two empty lists when it is read (sanitizeG) and was
+  // taken for a season in which nothing had changed: it was not kept (until 1.2.189)
+  const any=v=>!!v&&((v.players||[]).length+(v.sessions||[]).length>0);
   new Set([...Object.keys(B),...Object.keys(A)]).forEach(k=>{
     const x=B[k],y=A[k];if(_fbEq(x,y))return;
-    const blk=v=>v&&Array.isArray(v.players)&&Array.isArray(v.sessions);
-    if(blk(x)||blk(y)){if(blk(x)&&blk(y))_uqBlock(k,x,y,add);return;}   // a whole season: only with a connection
-    _uqWalk(x,y,['db',k],3,(path,o,n)=>add({id:'x|'+path.join('|'),ty:'x',path,o,n}));
+    if(all&&(!y||(!x&&any(y))))return add({id:'x|db|'+k,ty:'x',path:['db',k],o:x||null,n:y||null});   // a whole season, new or gone
+    if(y==null)return;
+    if(any(x)||any(y)){if(!two(x)||!two(y))return;_uqBlock(k,x,y,add,all);}   // a whole season: only with a connection
+    _uqRest(k,x,y,add,all);
   });
-  const L0=b.matchLineups||{},L1=a.matchLineups||{};
+  // line-ups: filed by the number of the event, so by the event as it was before the step
+  const L0=b.matchLineups||{},L1=a.matchLineups||{},M={},seen=new Set();
+  // who has just got another name is still the same: in the new state everybody is called as before
+  const W={},who=k=>W[k]||(W[k]=(()=>{const P0=((B[k]||{}).players||[]).map(_idxKeyP),P1=((A[k]||{}).players||[]).map(_idxKeyP),to=_uqSame(P1,P0,all);return P1.map((q,i)=>to[i]>=0?P0[to[i]]:q);})());
+  const map=k=>{if(!(k in M)){const x=B[k],y=A[k];M[k]=null;if(two(x)&&two(y)){const S0=x.sessions.map(_idxKeyS),S1=y.sessions.map(_idxKeyS);M[k]={S0,S1,to:_idxMap(S1,S0)};}}return M[k];};
+  const lu=(k,S,o,n)=>{   // the one that counts, and every trainer's own variant for itself
+    const cut=x=>{const y=Object.assign({},x||{}),v=y.vars||{};delete y.vars;return {m:x?y:null,v};},O=cut(o),N=cut(n);
+    if(!_fbEq(O.m,N.m))add({id:'m|'+k+'|'+S[0],ty:'m',k,s:S,o:O.m,n:N.m});
+    new Set([...Object.keys(O.v),...Object.keys(N.v)]).forEach(w=>{const a=O.v[w]||null,b=N.v[w]||null;if(!_fbEq(a,b))add({id:'m|'+k+'|'+S[0]+'|'+w,ty:'m',k,s:S,vr:w,o:a,n:b});});
+  };
   Object.keys(L1).forEach(mk=>{
-    const m=_parseMlKey(mk),k=m&&m.team+'__'+m.season,x=k&&B[k],y=k&&A[k],s=y&&y.sessions&&y.sessions[m.idx];
-    if(!s||!x||!Array.isArray(x.sessions))return;
-    const S=_uqKey(_idxKeyS(s)),i=_idxMap([S],x.sessions.map(_idxKeyS))[0];
-    const o=i>=0?_uqLu(L0[_mlKey(m.team,m.season,i)],x.players):null,n=_uqLu(L1[mk],y.players);
-    if(!_fbEq(o,n))add({id:'m|'+k+'|'+S[0],ty:'m',k,s:S,o,n});
+    const m=_parseMlKey(mk),k=m&&m.team+'__'+m.season,z=k&&map(k);if(!z||!z.S1[m.idx])return;
+    const i=z.to[m.idx],mk0=i>=0?_mlKey(m.team,m.season,i):'';seen.add(mk0);
+    lu(k,_uqKey(i>=0?z.S0[i]:z.S1[m.idx]),mk0?_uqLu(L0[mk0],B[k].players):null,_uqLu(L1[mk],who(k)));
   });
-  UQ_TOP.forEach(f=>_uqWalk(b[f],a[f],[f],/^(calEvents|location(Addr|Off)|club)$/.test(f)?1:0,(path,o,n)=>{
+  Object.keys(L0).forEach(mk=>{   // taken away, while the event is still there
+    const m=_parseMlKey(mk),k=m&&m.team+'__'+m.season,z=k&&map(k);if(seen.has(mk)||!z||!z.S0[m.idx]||!z.to.includes(m.idx))return;
+    lu(k,_uqKey(z.S0[m.idx]),_uqLu(L0[mk],B[k].players),null);
+  });
+  // plans for the season's squad and events in the calendar: each for itself, their players by name
+  const own=(ty,k,L0,L1)=>new Set([...L0,...L1].filter(r=>r&&r.id).map(r=>r.id)).forEach(id=>{
+    const x=L0.find(r=>r&&r.id===id),y=L1.find(r=>r&&r.id===id),kk=k||(y||x).teamSeason,o=_uqNm(x,(B[kk]||{}).players),n=_uqNm(y,who(kk));
+    if(!_fbEq(o,n))add({id:ty+'|'+(k?k+'|':'')+id,ty,k:kk,rid:id,o,n});
+  });
+  own('l','',b.seasonLineups||[],a.seasonLineups||[]);
+  new Set([...Object.keys(b.calEvents||{}),...Object.keys(a.calEvents||{})]).forEach(k=>own('e',k,(b.calEvents||{})[k]||[],(a.calEvents||{})[k]||[]));
+  // who is confirmed for the season: one entry for each player
+  const conf=(g,P)=>{const o={};Object.keys(g.slpConfirmations||{}).forEach(k=>{const c=(g.slpConfirmations[k]||{}).confirmed||{},ks=P(k);Object.keys(c).forEach(i=>{if(c[i]&&ks[i])o[k+'|'+ks[i][0]]={k,p:_uqKey(ks[i]),v:c[i]};});});return o;},C0=conf(b,k=>((B[k]||{}).players||[]).map(_idxKeyP)),C1=conf(a,who);
+  new Set([...Object.keys(C0),...Object.keys(C1)]).forEach(z=>{const o=C0[z]||null,n=C1[z]||null;if(!_fbEq(o&&o.v,n&&n.v))add({id:'k|'+z,ty:'k',k:(n||o).k,p:(n||o).p,o:o?o.v:null,n:n?n.v:null});});
+  // the trainers, field by field (photos are kept elsewhere and need a connection)
+  const ids=g=>(g.trainers||[]).map(t=>t&&t.id).join();
+  if(all&&ids(a)!==ids(b))add({id:'x|trainers',ty:'x',path:['trainers'],o:b.trainers||null,n:a.trainers||null});
+  else (a.trainers||[]).forEach(t=>{
+    const q=t&&t.id&&(b.trainers||[]).find(z=>z&&z.id===t.id);if(!q)return;
+    new Set([...Object.keys(q),...Object.keys(t)]).forEach(f=>{
+      const o=q[f]===undefined?null:q[f],n=t[f]===undefined?null:t[f];
+      if((all||!/^(photo$|_mid_)/.test(f))&&!_fbEq(o,n))add({id:'t|'+t.id+'|'+f,ty:'t',tr:t.id,path:[f],o,n});
+    });
+  });
+  UQ_TOP.forEach(f=>_uqWalk(b[f],a[f],[f],/^(location(Addr|Off)|club)$/.test(f)?1:f==='userAutomation'?2:0,(path,o,n)=>{
     const e={id:'x|'+path.join('|'),ty:'x',path,o,n};
-    if(/^(seasonLineups|slpConf)/.test(f))e.nr=_uqOrder(a);   // players by number: only while the order is the same
+    if(f==='lineups')e.nr=_uqOrder(a);   // players by number: only while the order is the same
     add(e);
   }));
+  if(all)new Set([...Object.keys(b),...Object.keys(a)]).forEach(f=>{
+    if(!UQ_TOP.includes(f)&&!/^(_.*|db|trainers|matchLineups|seasonLineups|slpConfirmations|calEvents|auditLog.*|currentTeam|currentSeason)$/.test(f))
+      _uqWalk(b[f],a[f],[f],2,(path,o,n)=>add({id:'x|'+path.join('|'),ty:'x',path,o,n}));
+  });
+}
+// The same for a plan of the season's squad and an event in the calendar
+function _uqNm(r,pl,back){
+  if(!r)return null;
+  const o=JSON.parse(JSON.stringify(r)),g=_uqPl(pl,back),f=L=>Array.isArray(L)?L.map(g).filter(v=>v!==-1):L;
+  if(Array.isArray(o.players)){o.players=f(o.players);if(back)o.players.sort((a,b)=>a-b);}
+  Object.keys(o.slots||{}).forEach(z=>{o.slots[z]=f(o.slots[z]);});
+  return o;
+}
+// What a team has besides players and events. A video, the player of a month, a notice: one thing.
+// The rules and the notes about an opponent field by field; when and by whom goes with what was written
+function _uqRest(k,x,y,add,all){
+  const L=[],put=(path,o,n)=>L.push({id:'x|'+path.join('|'),ty:'x',path,o,n}),bare=v=>{if(!_uqObj(v))return v==null?null:v;const w=Object.assign({},v);delete w.players;delete w.sessions;return w;};
+  const X=bare(x),Y=bare(y);
+  if(!_uqObj(Y)||(X&&!_uqObj(X))||/__news$/.test(k)){if(!_fbEq(X,Y))put(['db',k],X,Y);}
+  else new Set([...Object.keys(X||{}),...Object.keys(Y)]).forEach(f=>{
+    if(all||!/^(lk$|heroPhoto$|_mid_)/.test(f))_uqWalk((X||{})[f],Y[f],['db',k,f],f==='wk'?1:/__(som|vids|schedule)$/.test(k)?0:2,put);
+  });
+  const by=/__gegner$/.test(k)?/^(t|by|n)$/:/^(t|by)$/,last=e=>e.path[e.path.length-1],up=e=>e.path.slice(0,-1).join('|');
+  L.forEach(e=>{
+    if(/__gegner$/.test(k)&&e.path[3])e.nm=(((Y.o||{})[e.path[3]]||{}).n)||'';
+    if(e.path.length>3&&by.test(last(e))){const l=L.find(z=>up(z)===up(e)&&!by.test(last(z)));if(!l)return;e.fol=l.id;}
+    add(e);
+  });
+}
+// Who is who in two states of one squad: link, name and date of birth tell it. Who has no link yet and has
+// just got another name is the one at the same place
+function _uqSame(a,b,strict){
+  const to=_idxMap(a,b),u=new Set(to),v=(x,f)=>String((x.o&&x.o[f])||'');
+  to.forEach((j,i)=>{if(j<0&&b[i]&&!u.has(i)&&(!strict||['name','birthdate','nr'].some(f=>v(a[i],f)&&v(a[i],f)===v(b[i],f))))to[i]=i;});
+  return to;
+}
+// A line-up holds its players by number. On the way each is called by his link (without one by name and date
+// of birth), so that a corrected name does not push him out of it – and back
+function _uqPl(pl,back){
+  const ks=(pl||[]).map(x=>Array.isArray(x)?x:_idxKeyP(x)),find=v=>{const i=ks.findIndex(x=>x[0]===v);return i>=0?i:ks.findIndex(x=>x[1]===v);};
+  return v=>back?((typeof v==='string'&&v[0]==='@')?find(v.slice(1)):v):((typeof v==='number'&&ks[v])?'@'+ks[v][0]:v);
 }
 const _uqOrder=g=>Object.keys((g&&g.db)||{}).sort().map(k=>{const p=g.db[k]&&g.db[k].players;return Array.isArray(p)?k+':'+p.map(x=>(x&&x.name)||'').join(','):'';}).join(';');
-function _uqBlock(k,x,y,add){
+function _uqBlock(k,x,y,add,all){
+  if(all){   // deleted here (that takes a connection: nothing for the device)
+    const gone=(ty,L0,L1,f)=>{const to=(f==='p'?_uqSame:_idxMap)(L0,L1,true);L0.forEach((q,i)=>{if(to[i]<0)add({id:ty+'|'+k+'|'+q[0],ty,k,[f]:_uqKey(q),o:1,n:null});});};
+    gone('X',x.players.map(_idxKeyP),y.players.map(_idxKeyP),'p');gone('D',x.sessions.map(_idxKeyS),y.sessions.map(_idxKeyS),'s');
+  }
   const P0=x.players.map(_idxKeyP),S0=x.sessions.map(_idxKeyS),P1=y.players.map(_idxKeyP),S1=y.sessions.map(_idxKeyS),
-    po=_idxMap(P1,P0),so=_idxMap(S1,S0),old=(to,a,b,i)=>_uqKey(to[i]>=0?a[to[i]]:b[i]);
+    po=_uqSame(P1,P0,all),so=_idxMap(S1,S0),old=(to,a,b,i)=>_uqKey(to[i]>=0?a[to[i]]:b[i]);
   y.players.forEach((p,i)=>{
     if(!p)return;
     const q=po[i]>=0?x.players[po[i]]:null,P=old(po,P0,P1,i);
-    if(!q){const n={};Object.keys(p).forEach(f=>{if(!SESS_PLAYER_FIELDS.includes(f)&&!/^(photo$|_mid_)/.test(f))n[f]=p[f];});add({id:'P|'+k+'|'+P[0],ty:'P',k,p:P,o:null,n});}
+    if(!q){const n={};Object.keys(p).forEach(f=>{if(!SESS_PLAYER_FIELDS.includes(f)&&(all||!/^(photo$|_mid_)/.test(f)))n[f]=p[f];});add({id:'P|'+k+'|'+P[0],ty:'P',k,p:P,o:null,n});}
     SESS_PLAYER_FIELDS.forEach(f=>{
       const a1=p[f],a0=q&&q[f],bl=_sessFieldBlank(f),v=(a,j)=>{const z=(Array.isArray(a)&&j>=0)?a[j]:null;return (z==null||z==='')?bl:z;};
       if(!Array.isArray(a1)&&!Array.isArray(a0))return;
       S1.forEach((s,si)=>{
         const n=v(a1,si),o=v(a0,so[si]);
-        if(_fbEq(o,n)||((!q||so[si]<0)&&(f==='ay'||(f==='s'&&n===4))))return;   // a new event or player: the answer rule fills it again
+        if(_fbEq(o,n)||(!all&&(!q||so[si]<0)&&(f==='ay'||(f==='s'&&n===4))))return;   // a new event or player: the answer rule fills it again
         const S=old(so,S0,S1,si),e={id:'c|'+k+'|'+P[0]+'|'+f+'|'+S[0],ty:'c',k,p:P,s:S,f,o,n};
         if(UQ_FOLLOW[f])e.fol='c|'+k+'|'+P[0]+'|s|'+S[0];
         add(e);
       });
     });
     if(q)_uqWalk(q,p,[],2,(path,o,n)=>{
-      if(SESS_PLAYER_FIELDS.includes(path[0])||/^(photo$|_mid_)/.test(path[0]))return;
+      if(SESS_PLAYER_FIELDS.includes(path[0])||(!all&&/^(photo$|_mid_)/.test(path[0])))return;
       add({id:'p|'+k+'|'+P[0]+'|'+path.join('|'),ty:'p',k,p:P,path,o,n});
     });
   });
@@ -10023,16 +10196,17 @@ function _uqBlock(k,x,y,add){
       if(/^(rep\|(t|by)|rpeGrp|subIn)$/.test(path.join('|')))e.fol='rep';
       add(e);
     };
-    _uqWalk(q,s,[],1,(path,o,n)=>{if(path[0]==='rep')_uqWalk(o,n,path,1,put);else put(path,o,n);});   // the report by its parts, the rest as a whole
+    _uqWalk(q,s,[],1,(path,o,n)=>{if(path[0]==='month')return;if(path[0]==='rep')_uqWalk(o,n,path,1,put);else put(path,o,n);});   // the report by its parts, the rest as a whole; the month comes with the date
   });
 }
-// A line-up holds its players by number: by name for the way, and back
 function _uqLu(lu,pl,back){
   if(!lu)return null;
-  const o=JSON.parse(JSON.stringify(lu)),ks=pl.map(_idxKeyP),
-    f=v=>back?((typeof v==='string'&&v[0]==='@')?ks.findIndex(x=>x[1]===v.slice(1)):v):((typeof v==='number'&&ks[v])?'@'+ks[v][1]:v);
-  Object.keys(o.slots||{}).forEach(k=>{const n=f(o.slots[k]);if(n===-1)delete o.slots[k];else o.slots[k]=n;});
-  if(Array.isArray(o.subs))o.subs=o.subs.map(f).filter(v=>v!==-1);
+  const o=JSON.parse(JSON.stringify(lu)),f=_uqPl(pl,back);
+  _mlParts(o).forEach(q=>{   // his line-up and the variants of the other trainers
+    Object.keys(q.slots||{}).forEach(k=>{const n=f(q.slots[k]);if(n===-1)delete q.slots[k];else q.slots[k]=n;});
+    ['subs','guests'].forEach(z=>{if(Array.isArray(q[z]))q[z]=q[z].map(f).filter(v=>v!==-1);});
+  });
+  delete o.sessDate;   // the day of its event is set when it is put back
   return o;
 }
 // ── back into the data as the server has them ──
@@ -10044,10 +10218,28 @@ function _uqAt_(e){
   const deep=(r,path)=>({get:()=>{let v=r;for(const f of path){if(v==null||typeof v!=='object')return null;v=v[f];}return v===undefined?null:v;},
     put:n=>{let v=r;path.slice(0,-1).forEach(f=>{if(!_uqObj(v[f]))v[f]={};v=v[f];});const f=path[path.length-1];if(n===null)delete v[f];else v[f]=n;}});
   if(e.ty==='P')return {get:()=>pi>=0?e.n:null,put:n=>{D.players.push(Object.assign({s:D.sessions.map(()=>3)},n));}};
-  if(e.ty==='S')return {get:()=>si>=0?e.n:null,put:n=>{insertSorted(D,n);}};
+  if(e.ty==='S'){const there=D.sessions.some(s=>_idxKeyS(s)[0]===e.s[0]);return {get:()=>there?e.n:null,put:n=>{insertSorted(D,n);}};}   // the same time and opponent, too: two on one day are two
   if(e.ty==='x')return (e.nr&&e.nr!==_uqOrder(G))?null:deep(G,e.path);
+  if(e.ty==='t'){const t=(G.trainers||[]).find(z=>z&&z.id===e.tr);return t?deep(t,e.path):null;}
+  if(e.ty==='l'||e.ty==='e'){
+    const top=e.ty==='l'?'seasonLineups':'calEvents',L=()=>(e.ty==='l'?G.seasonLineups:(G.calEvents||{})[e.k])||[];
+    return {get:()=>_uqNm(L().find(r=>r&&r.id===e.rid),D.players),put:n=>{
+      const l=L().slice(),i=l.findIndex(r=>r&&r.id===e.rid),v=_uqNm(n,D.players,true);
+      if(i>=0){if(v)l[i]=v;else l.splice(i,1);}else if(v){if(e.ty==='l')l.unshift(v);else l.push(v);}
+      if(e.ty==='l')G[top]=l;else{if(!_uqObj(G[top]))G[top]={};G[top][e.k]=l;}
+    }};
+  }
   if((e.p&&pi<0)||(e.s&&si<0))return null;
+  if(e.ty==='k')return {get:()=>(((G.slpConfirmations||{})[e.k]||{}).confirmed||{})[pi]||null,put:n=>{
+    if(!_uqObj(G.slpConfirmations))G.slpConfirmations={};const c=G.slpConfirmations[e.k]||(G.slpConfirmations[e.k]={});if(!_uqObj(c.confirmed))c.confirmed={};
+    if(n)c.confirmed[pi]=n;else delete c.confirmed[pi];}};
+  if(e.ty==='X'||e.ty==='D'){
+    const m=_parseMlKey(e.k+'__0');
+    return {get:()=>1,put:()=>{if(e.ty==='X'){D.players.splice(pi,1);cleanPlayerFromLineups(m.team,pi,m.season);}
+      else{D.sessions.splice(si,1);D.players.forEach(p=>_sessRemoveAt(p,si));shiftMatchLineupsIndices(m.team,si,-1,m.season);}}};
+  }
   if(e.ty==='p')return deep(D.players[pi],e.path);
+  if(e.ty==='q'&&e.path[0]==='date')return {get:()=>D.sessions[si].date,put:n=>{_sessMoveTo(D,si,n,true);}};
   if(e.ty==='q')return deep(D.sessions[si],e.path);
   if(e.ty==='c'){
     const p=D.players[pi],bl=_sessFieldBlank(e.f);
@@ -10056,8 +10248,14 @@ function _uqAt_(e){
   }
   if(e.ty==='m'){
     const m=_parseMlKey(e.k+'__0'),mk=_mlKey(m.team,m.season,si);
-    return {get:()=>_uqLu(G.matchLineups&&G.matchLineups[mk],D.players),
-      put:n=>{if(!G.matchLineups)G.matchLineups={};if(n)G.matchLineups[mk]=Object.assign(_uqLu(n,D.players,true),{sessDate:D.sessions[si].date});else delete G.matchLineups[mk];}};
+    const all=()=>_uqLu(G.matchLineups&&G.matchLineups[mk],D.players),vars=()=>((G.matchLineups||{})[mk]||{}).vars||{};
+    if(!G.matchLineups)G.matchLineups={};
+    if(e.vr!=null)return {get:()=>((all()||{}).vars||{})[e.vr]||null,
+      put:n=>{const l=G.matchLineups[mk]||(G.matchLineups[mk]={sessDate:D.sessions[si].date}),v=Object.assign({},l.vars||{});if(n)v[e.vr]=_uqLu(n,D.players,true);else delete v[e.vr];
+        if(Object.keys(v).length)l.vars=v;else{delete l.vars;if(!Object.keys(l).some(x=>!/^(sessDate|season)$/.test(x)))delete G.matchLineups[mk];}}};
+    return {get:()=>{const l=all();if(l)delete l.vars;return l;},
+      put:n=>{const v=Object.assign({},(n&&_uqLu(n,D.players,true).vars)||{},vars()),has=Object.keys(v).length>0;
+        if(n||has)G.matchLineups[mk]=Object.assign(n?_uqLu(n,D.players,true):{},{sessDate:D.sessions[si].date},has?{vars:v}:{});else delete G.matchLineups[mk];}};
   }
   return null;
 }
@@ -10069,6 +10267,7 @@ function _uqBoth(o,n,c){
   if(!gone.every(x=>has(c,x)))return null;
   return c.filter(x=>!has(gone,x)).concat(neu.filter(x=>!has(c,x)));
 }
+const _uqMix=(e,cur)=>(e.ty==='x'||/^(comments|prb)$/.test(e.path&&e.path[0]))?_uqBoth(e.o,e.n,cur):null;
 // Nobody has decided about him yet: open, said yes, or set to „nicht im Kader“ by the app after kick-off
 function _uqUndecided(e,c,v){
   if(e.f!=='s')return false;
@@ -10076,14 +10275,16 @@ function _uqUndecided(e,c,v){
   const s=c.D.sessions[c.si],q=s&&s.squad&&s.squad.p,p=c.D.players[c.pi];
   return v===5&&e.o!==1&&e.o!==0&&e.o!==2&&Array.isArray(q)&&!!p&&!q.includes(p.name);
 }
+// New players and events first; what an event or a player is found by comes last
+const _uqRank=e=>{const f=(e.path||[])[0];return /^[XD]$/.test(e.ty)?5:e.ty==='P'?0:e.ty==='S'?1:e.ty==='q'?(f==='date'?4:/^(time|label|type)$/.test(f)?3:2):(e.ty==='p'&&/^(name|birthdate|confirmToken)$/.test(f))?3:2;};
 // The first state of the server is in G: what was entered without it goes on top
 function _uqApply(){
   _uqLook();_uqLoad();
   const first=_uqFirst;_uqFirst=false;
   const L=Object.values(_uqE).filter(e=>!e.ask);
   if(!first||!L.length){_uqChip();return;}
-  const rank={P:0,S:1},lim=Date.now()-UQ_DAYS*864e5,on=[],bef=_idxKeys();
-  L.sort((a,b)=>((rank[a.ty]==null?2:rank[a.ty])-(rank[b.ty]==null?2:rank[b.ty]))||(!!a.fol-!!b.fol)||a.t-b.t).forEach(e=>{
+  const lim=Date.now()-UQ_DAYS*864e5,on=[],bef=_idxKeys();
+  L.sort((a,b)=>(_uqRank(a)-_uqRank(b))||(!!a.fol-!!b.fol)||a.t-b.t).forEach(e=>{
     try{
       const lead=e.fol&&_uqE[e.fol];
       if(lead&&lead.ask){e.ask=1;return;}
@@ -10092,7 +10293,7 @@ function _uqApply(){
       const cur=c.get();
       if(_fbEq(cur,e.n)){delete _uqE[e.id];return;}
       if(e.fol||(e.t>=lim&&(_fbEq(cur,e.o)||_uqUndecided(e,c,cur)))){c.put(e.n);on.push({e,c,cur});return;}
-      const both=(e.t>=lim&&(e.ty==='x'||/^(comments|prb)$/.test(e.path&&e.path[0])))?_uqBoth(e.o,e.n,cur):null;
+      const both=e.t>=lim?_uqMix(e,cur):null;
       if(both){c.put(both);e.o=cur;e.n=both;on.push({e,c,cur});return;}
       e.ask=1;e.c=cur;
     }catch(x){console.warn('[Ohne Internet]',e.id,x);delete _uqE[e.id];}
@@ -10135,15 +10336,20 @@ function _uqCovers(){
   return had||Object.values(_uqE).some(e=>e.w===_uqId);
 }
 // The app is put away: what waits goes out now, what is not confirmed stays on the device
-function _uqHide(){
+function _uqHide(gone){
   try{
     _keepNow();
     if(!_uqOn())return;
-    if(_fbDebounce&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=null;_fbWriteWithStamp(G).catch(()=>{});}
+    if((_fbDebounce||_fbHold)&&_fbInitialLoaded){
+      clearTimeout(_fbDebounce);_fbDebounce=null;
+      // Closed there is no time left to ask, put away hardly any: at once, if the server has just answered. Else the line first
+      if(gone===true||Date.now()-_fbProof<5000){_fbHold=!_fbAlive();if(!_fbHold)_fbWriteWithStamp(G).catch(()=>{});}
+      else _fbSend().catch(()=>{});
+    }
     _uqLook();
   }catch(e){}
 }
-window.addEventListener('pagehide',_uqHide);
+window.addEventListener('pagehide',()=>_uqHide(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)_uqHide();});
 // The network is back. An app that was started without one does not notice: the library believes it
 // was online all the time and tries again only after a pause, in the end five minutes long. So:
@@ -10152,9 +10358,16 @@ let _uqKickAt=Date.now();
 function _uqKick(now){
   if(!fbDb||!fbRef||document.hidden||window.FL_DEMO||(!now&&Date.now()-_uqKickAt<45000))return;
   _uqKickAt=Date.now();
-  if(_fbInitialLoaded&&!now)_lineOk();else _lineAgain();
+  if(_fbInitialLoaded&&!now)_lineOk().then(ok=>{if(ok)_fbBack();});else _lineAgain();
 }
-window.addEventListener('online',()=>{if(fbDb&&fbListening&&(!_fbInitialLoaded||_uqCount()))setTimeout(()=>_uqKick(true),200);});
+// Has the library been told „offline“ before, it dials again by itself at once: a second dialling would only
+// break that off. It gets four seconds. Has the server answered meanwhile, there is nothing to dial for
+let _uqWasOff=false;
+window.addEventListener('offline',()=>{_uqWasOff=true;});
+window.addEventListener('online',()=>{
+  const t=Date.now(),own=_uqWasOff;_uqWasOff=false;
+  if(fbDb&&fbListening&&(!_fbInitialLoaded||_fbHold||_uqCount()))setTimeout(()=>{if(_fbInitialLoaded&&_fbProof>=t)_fbBack();else _uqKick(true);},own?4000:200);
+});
 // ── what the trainer sees of it ──
 // After four seconds without an answer: a note at the foot of the page (a tap hides it until the
 // next entry), and one more when everything has arrived. Before the first answer _bootSync speaks.
@@ -10196,12 +10409,27 @@ function _uqTxt(e){
   const day=e.s?String(e.s[0]).split('|')[0]+' ':'',nm=()=>{const n=String(e.p[1]).split('|')[0],D=e.k&&G.db[e.k],p=((D&&D.players)||[]).find(x=>x&&x.name===n);return p?getDisplayName(p):n;};
   const f=e.path||[],F={s:'Anwesenheit',perf:'Einsatz',rpe:'Belastung',rpeMin:'Minuten',physio:'Physio',goals:'Tore',assists:'Vorlagen',cards:'Karte'},
     R={f:'eigene Tore',a:'Gegentore',st:'Startelf',sub:'Wechsel',ban:'Sperre',off:'Platzverweis',why:'Grund der Roten Karte'},Q={comments:'Notiz',rv:'Rückblick',squad:'Kader',rep:'Spielbericht'},
-    X={calEvents:'Termin',seasonLineups:'Saisonkader',slpConfirmations:'Saisonkader',messages:'Nachricht',quickLinks:'Links',sessionTemplates:'Vorlagen',club:'Verein',clubName:'Verein'};
+    X={calEvents:'Termin',seasonLineups:'Saisonkader',slpConfirmations:'Saisonkader',lineups:'Aufstellung',messages:'Nachricht',quickLinks:'Links',sessionTemplates:'Vorlagen',club:'Verein',clubName:'Verein',clubLogo:'Vereinswappen',userAutomation:'Benachrichtigungen'},
+    U={abs:'Absagen',meet:'Treffpunkt',wt:'Wochenthemen',autoYes:'Zusagen',st:'Status der Spieler',ak:'Altersklasse',dur:'Spieldauer',bank:'Ersatzbank',disc:'Trainingsregel',perf:'Einsatz',ast:'Vorlagen',cards:'Karten',zl:'Ziele',fdb:'fussball.de'};
+  if(e.ty==='l'||e.ty==='k')return ['Saisonkader',e.ty==='k'?nm():'Plan'];
+  if(e.ty==='e')return ['Termin im Kalender',(e.n||e.o||{}).name||''];
+  if(e.ty==='t')return [((G.trainers||[]).find(z=>z&&z.id===e.tr)||{}).name||'Trainer','Trainerprofil'];
+  if(f[0]==='db'){
+    const w=String(f[1]).split('__').pop(),V=e.n||e.o||{};
+    if(f[2]==='wk'){const m=String(f[3]).slice(1);return ['Thema der Woche','KW '+_dbIsoWeek(new Date(+m.slice(0,4),+m.slice(4,6)-1,+m.slice(6,8)))];}
+    if(w==='gegner')return ['Notizen zum Gegner',e.nm||'Gegner'];
+    if(w==='som')return ['Spieler des Monats',_somMonthName(f[2],true)];
+    if(w==='vids')return ['Video',V.t||'Kader'];
+    if(w==='news')return ['Nachricht an die Mannschaft',V.title||'Spieler-App'];
+    if(w==='focuses')return ['Schwerpunkte','Liste'];
+    if(w==='schedule')return ['Trainingszeiten','Mannschaft'];
+    return [U[f[2]]||'Mannschaft','Einstellung'];
+  }
   if(e.ty==='c')return [nm()+' · '+day.trim(),F[e.f]||'Eintrag'];
   if(e.ty==='P')return ['Neuer Spieler',nm()];
   if(e.ty==='p')return [nm(),f[0]==='ziele'?'Ziele':f[0]==='abw'?'Abwesenheit':f[0]==='prb'?'Eindruck':'Profil'];
   if(e.ty==='S')return ['Neuer Termin',day.trim()];
-  if(e.ty==='m')return ['Aufstellung',day.trim()];
+  if(e.ty==='m')return [e.vr!=null?'Eigene Aufstellung':'Aufstellung',day.trim()];
   if(e.ty==='q')return [(Q[f[0]]||'Termin')+' '+day.trim(),f[0]==='rep'?(R[f[1]]||'Eintrag'):'Eintrag'];
   return [X[f[0]]||(/^location/.test(f[0])?'Orte':'Mannschaft'),'Einstellung'];
 }
@@ -10214,6 +10442,7 @@ function _uqVal(e,v,mine){
     return v==null?'–':String(v);
   }
   if(typeof v==='number'||(typeof v==='string'&&v.length<40))return String(v);
+  const w=typeof v==='string'?v:_uqObj(v)?[v.n,v.title,v.name,v.t].find(z=>typeof z==='string'&&z):'';if(w)return w.length<60?w:w.slice(0,58)+'…';
   return v==null||(Array.isArray(v)&&!v.length)?'leer':(mine?'dein Eintrag':'anderer Eintrag');
 }
 let _uqPick={};
@@ -10231,7 +10460,7 @@ function uqSave(){
   const L=_uqAsk(),take=L.filter((x,i)=>_uqPick[i]&&!x.gone);
   if(take.length){
     snap();
-    take.forEach(x=>{[x,...Object.values(_uqE).filter(y=>y.fol===x.id)].forEach(y=>{const c=_uqAt_(y);if(c)try{c.put(y.n);}catch(e){}});});
+    take.sort((a,b)=>_uqRank(a)-_uqRank(b)).forEach(x=>{[x,...Object.values(_uqE).filter(y=>y.fol===x.id)].forEach(y=>{const c=_uqAt_(y);if(c)try{c.put(y.n);}catch(e){}});});
   }
   L.forEach(x=>{Object.keys(_uqE).forEach(id=>{if(_uqE[id].fol===x.id)delete _uqE[id];});delete _uqE[x.id];});
   Object.keys(_uqE).forEach(id=>{if(_uqE[id].ask)delete _uqE[id];});
@@ -10977,6 +11206,7 @@ function stopFbListener(){
   // remote changes don't silently overwrite local edits.
   if(!fbRef||!fbListening)return;
   try{fbRef.off('value');}catch(e){console.error('[FB] stopListener:',e);}
+  try{fbDb.ref('.info/connected').off('value');}catch(e){}_fbNet=true;_fbHold=false;
   fbListening=false;
   console.info('[FB] Listener angehalten (autoSync OFF)');
 }
@@ -11106,7 +11336,7 @@ function startFbListener(){
     const raw=snap.val();
     const data=raw?fbDecode(raw):null;
     // Always mark initial load complete (even if we skip adoption below)
-    if(!_fbInitialLoaded)_fbInitialLoaded=true;
+    if(!_fbInitialLoaded){_fbInitialLoaded=true;_fbProof=Date.now();}
     if(wasInitialLoad){_uqFirst=true;try{_firstStart(data);}catch(e){}}
     try{_bootSync();}catch(e){}
     // ── INITIAL SNAPSHOT ALWAYS WINS ──────────────────────────────
@@ -11149,27 +11379,19 @@ function startFbListener(){
     // snapshot: there the cached copy is suspect, see above)
     const _dirty=!wasInitialLoad&&!_fbDebounce&&!_pendingSave&&_fbLocalDirty();
     if(_dirty)console.warn('[FB] Ungespeicherte \u00c4nderungen vor dem Server-Stand \u2014 zuerst senden.');
-    if(_fbDebounce||_pendingSave||_dirty){
-      clearTimeout(_fbDebounce);
-      _fbDebounce=null;
-      _pendingSave=false;
+    const _own=!!(_fbDebounce||_pendingSave||_fbHold||_dirty);
+    // An own journal entry raises the listener with what the library has in its copy: nothing new in it
+    if(_own&&!wasInitialLoad&&data&&_fbBase&&!_fbForeign(raw)&&!_fbHalf(data)){if(_dirty)saveG(false);return;}
+    const _L=(_own&&!wasInitialLoad&&data&&data.version>=14)?_fbTake():null;
+    if(_own){clearTimeout(_fbDebounce);_fbDebounce=null;_pendingSave=false;_fbHold=false;}
+    if(_own&&!_L){
       // Compare against the snapshot that just arrived, not against the shadow:
       // on the first load the shadow is still empty, so this is the only moment
       // a poisoned local cache can be caught. A device that once opened a
       // player link holds a reduced copy in localStorage; pushing it here is
       // exactly how the live data was replaced.
       try{
-        const _cnt=blk=>{
-          const pl=blk&&(blk.players&&blk.players.v?blk.players.v:blk.players);
-          return Array.isArray(pl)?pl.filter(Boolean).length:0;
-        };
-        const _rem=(data&&data.db)||{};
-        let _suspect=null;
-        Object.keys(_rem).forEach(k=>{
-          const there=_cnt(_rem[k]);
-          const here=_cnt(G&&G.db&&G.db[k]);
-          if(there>=5&&here<Math.ceil(there/2)&&!_fbGoneHere(k))_suspect=k+': '+here+' statt '+there;
-        });
+        const _suspect=_fbHalf(data);
         if(_suspect){
           console.error('[SCHUTZ] Lokaler Stand verworfen \u2014 unvollst\u00e4ndig ('+_suspect+'). Server-Stand wird geladen.');
           try{_fbShadow=fbEncode(data);_fbBase=_fbShadow;_fbBaseAt=Date.now();_bootJSON=null;}catch(e){}
@@ -11210,7 +11432,12 @@ function startFbListener(){
       }
     }
     if(data&&data.version>=14){
+      if(_L)_uqLook();   // since when each of them waits
       _adoptData(data);
+      if(_L)try{
+        const _b=_idxKeys();_fbPut(_L);_idxBef=null;_idxMove(_b);_uqStore();saveG(false);
+        if(_uqAsk().length)setTimeout(()=>{if(!document.querySelector('.mo.open:not(.hx-page),.rc-overlay.open,.tpl-ov.open,.auth-overlay.open'))uqOpen();},900);
+      }catch(e){console.error('[FB] Zusammenführen:',e);}
       try{_uqApply();}catch(e){console.error('[Ohne Internet]',e);}
       // DRIFT-SAFE MODAL CHECK: if a modal is open and its target entity is gone
       // (deleted by another trainer), close the modal to prevent actions hitting
@@ -11300,6 +11527,7 @@ function startFbListener(){
       }
     }
   },(err)=>{console.error('FB listener:',err);setFbStatus('error');});
+  try{fbDb.ref('.info/connected').on('value',q=>{const was=_fbNet;_fbNet=q.val()!==false;if(!_fbNet)_fbProof=0;else if(!was)_fbBack();});}catch(e){}
 }
 
 function setFbStatus(s){
@@ -11346,7 +11574,7 @@ function _lineOk(){
     let open=true;
     const end=ok=>{if(!open)return;open=false;clearTimeout(late);clearTimeout(dead);_lineAsk=null;if(!ok)_lineDown=true;done(ok);};
     // A refusal is an answer, too. So is one that comes only over the new line
-    const yes=()=>{_markSynced();end(true);};
+    const yes=()=>{_markSynced();_fbProof=Date.now();end(true);};
     try{fbDb.ref('__backups_meta/lastAutoDay').once('value').then(yes,yes);}catch(e){setTimeout(()=>end(false),0);}
   });
   return _lineAsk;
@@ -11363,13 +11591,15 @@ setInterval(_freshPing,60000);
 // the question to the server, then whatever the listener has not passed on yet
 async function forceSyncRefresh(){
   if(!fbRef||!_fbInitialLoaded||!_fbOnSnap)return;
+  if(_fbHold){_fbBack();return;}
   if(_fbDebounce||_pendingSave||_fbSaving)return;
   const ae=document.activeElement;
   if(!(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.isContentEditable)))try{render();}catch(e){}
   if(!await _lineOk())return;
   try{
-    if(_fbDebounce||_pendingSave||_fbSaving)return;
+    if(_fbDebounce||_pendingSave||_fbSaving||_fbHold)return;
     const snap=await fbRef.once('value'),raw=snap.val();
+    if(_fbDebounce||_pendingSave||_fbSaving||_fbHold)return;
     if(raw&&!(_fbBase&&_fbEq(_fbBase,raw)))_fbOnSnap(snap);
     else _checkRemoteAppVersion();
   }catch(e){console.warn('[forceSyncRefresh]',e);}
@@ -11380,6 +11610,7 @@ async function forceSyncRefresh(){
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)return;
   if(!fbRef||!_fbInitialLoaded)return;
+  if(_fbHold){_fbBack();return;}
   if(_fbDebounce||_pendingSave||_fbSaving)return;
   if(_dataAgeMs()<10000)return; // tab switch within 10s — listener was likely active
   forceSyncRefresh();
@@ -11498,7 +11729,7 @@ function saveG(badge=true){
     clearTimeout(_fbDebounce);
     _fbDebounce=setTimeout(()=>{
       _fbDebounce=null;
-      _fbWriteWithStamp(G).catch(e=>console.error('FB save:',e));
+      _fbSend().catch(e=>console.error('FB save:',e));
     },400);
   }
   updateUndoBtns();
@@ -12441,13 +12672,20 @@ function _isVersionStale(){
   const srvTs=Number(G&&G._appReleaseTs)||0;
   return srvTs>APP_RELEASE_TS;
 }
+// What is a whole of its own – a season, a photo – and is not kept on the device (1.2.189)
+function _needLine(what){
+  if(!fbRef||(_fbConnState==='connected'&&!_lineDown&&navigator.onLine!==false))return true;
+  _freshPing(true);
+  alert('Gerade keine Verbindung zum Server.\n\n'+what+' geht nur mit Verbindung. Bitte noch einmal, sobald du wieder online bist.');
+  return false;
+}
 // ── DESTRUCTIVE ACTION GUARD ─────────────────────────────────
 // Combined safety check for delete/bulk operations. Blocks if:
 //   1. App version is stale (Firebase has newer release than local)
 //   2. Firebase connection is not active
 //   3. Data hasn't synced in >5 minutes (silent listener death possible)
 // Returns true if safe to proceed, false if blocked (alert shown).
-function _guardDestructive(){
+function _guardDestructive(what){
   // 1. Stale app version
   if(_isVersionStale()){
     const stuck=_updReloadCount(Number(G._appReleaseTs))>=2;
@@ -12460,7 +12698,7 @@ function _guardDestructive(){
   // 2. Connection check
   if(_fbConnState!=='connected'||_lineDown||navigator.onLine===false){
     _freshPing(true);
-    alert('Gerade keine Verbindung zum Server.\n\nLöschen und Verschieben geht nur mit Verbindung, sonst gingen Änderungen der anderen Trainer verloren. Bitte noch einmal, sobald du wieder online bist.');
+    alert('Gerade keine Verbindung zum Server.\n\n'+(what||'Löschen und Verschieben')+' geht nur mit Verbindung, sonst gingen Änderungen der anderen Trainer verloren. Bitte noch einmal, sobald du wieder online bist.');
     return false;
   }
   // 3. Freshness check — no answer from the server for 5+ min: the line may have
@@ -12645,7 +12883,7 @@ let _updWaitT=null;
 function _updBusy(){
   const is=f=>{try{return !!f();}catch(e){return false;}},
     open=id=>is(()=>document.getElementById(id).classList.contains('open')),a=document.activeElement;
-  return !!(_fbDebounce||_pendingSave||_fbSaving)
+  return !!(_fbDebounce||_pendingSave||_fbSaving||_fbHold)
     ||is(()=>_moIsField(a)&&!/^(checkbox|radio|range|search|select)/.test(a.type||'')&&String(_moVal(a)||'').trim())
     ||!!document.querySelector('#moPhotoCrop.open,#moDiscard.open,.tpl-dlg-bg.open,.tpl-pitch.open')||is(()=>TPL.saveT||TPL.inflight>0)
     ||Array.from(document.querySelectorAll('.mo.open')).some(m=>is(()=>_moDirty(m)))
@@ -13022,13 +13260,14 @@ function confirmLogout(){
   if(typeof _bootVeilHide==='function')_bootVeilHide();
   _acctLoginOpen();
 }
-function manualSyncSave(){
+async function manualSyncSave(){
   if(!fbRef)return alert('Keine Firebase-Verbindung.');
-  _fbWriteWithStamp(G).then(()=>{
+  try{
+    if(_uqOn()&&_fbInitialLoaded&&!await _lineOk())return alert('Gerade keine Verbindung zum Server. Was du eingetragen hast, liegt auf diesem Gerät und geht von selbst raus, sobald wieder Empfang ist.');
+    clearTimeout(_fbDebounce);_fbDebounce=null;
+    await _fbSend();
     alert('✅ Erfolgreich gespeichert.');
-  }).catch(e=>{
-    alert('Fehler: '+e.message);
-  });
+  }catch(e){alert('Fehler: '+((e&&e.message)||e));}
 }
 
 function showApp(){
@@ -13794,8 +14033,8 @@ function _undoKeepLinks(g0){
     });
   });
 }
-function undo(){if(!undoStack.length)return;const _b=_idxKeys(),_g=G,_j=JSON.stringify(G);redoStack.push(_j);_uqBegin(_j);G=JSON.parse(undoStack.pop());_undoKeepLinks(_g);_idxBef=null;_idxMove(_b);_uqEnd(_persistLocal());if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbDebounce=null;_fbWriteWithStamp(G).catch(e=>{_fbWarn('undo-push',e,'\u26a0\ufe0f R\u00fcckg\u00e4ngig nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
-function redo(){if(!redoStack.length)return;const _b=_idxKeys(),_j=JSON.stringify(G);undoStack.push(_j);_uqBegin(_j);G=JSON.parse(redoStack.pop());_idxBef=null;_idxMove(_b);_uqEnd(_persistLocal());if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbDebounce=null;_fbWriteWithStamp(G).catch(e=>{_fbWarn('redo-push',e,'\u26a0\ufe0f Wiederholen nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
+function undo(){if(!undoStack.length)return;const _b=_idxKeys(),_g=G,_j=JSON.stringify(G);redoStack.push(_j);_uqBegin(_j);G=JSON.parse(undoStack.pop());_undoKeepLinks(_g);_idxBef=null;_idxMove(_b);_uqEnd(_persistLocal());if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbDebounce=null;_fbSend().catch(e=>{_fbWarn('undo-push',e,'\u26a0\ufe0f R\u00fcckg\u00e4ngig nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
+function redo(){if(!redoStack.length)return;const _b=_idxKeys(),_j=JSON.stringify(G);undoStack.push(_j);_uqBegin(_j);G=JSON.parse(redoStack.pop());_idxBef=null;_idxMove(_b);_uqEnd(_persistLocal());if(fbRef&&_fbInitialLoaded){clearTimeout(_fbDebounce);_fbDebounce=setTimeout(()=>{_fbDebounce=null;_fbSend().catch(e=>{_fbWarn('redo-push',e,'\u26a0\ufe0f Wiederholen nicht synchronisiert');});},800);}render();_slpAfterUndo();updateUndoBtns();}
 function updateUndoBtns(){
   const u=document.getElementById('undoBtn'),r=document.getElementById('redoBtn');
   if(u)u.disabled=!undoStack.length;if(r)r.disabled=!redoStack.length;
@@ -14856,7 +15095,7 @@ function playerPhotoMenu(anchorEl){
 }
 function pickPlayerPhoto(callback){
   // callback: optional fn(dataUrl) - if not given, applies to current player
-  if(!canEdit())return;
+  if(!canEdit()||!_needLine('Ein Foto'))return;
   if(!callback){try{const _p=cd().players[_resolveCurrentPI()];
     if(_p&&_p.fotoOk&&_p.fotoOk.v===0&&!confirm((_p.name||'Er')+' hat einem Foto in der App nicht zugestimmt.\n\nTrotzdem ein Foto hochladen?'))return;}catch(e){}}
   const inp=document.createElement('input');
@@ -15201,7 +15440,7 @@ function removePlayerPhoto(){
 }
 
 function pickClubLogo(){
-  if(!(typeof isAdmin==='function'&&isAdmin()))return;
+  if(!(typeof isAdmin==='function'&&isAdmin())||!_needLine('Das Vereinswappen'))return;
   const inp=document.createElement('input');
   inp.type='file';
   inp.accept='image/*';
@@ -16614,7 +16853,7 @@ function rpeRemindGroup(si){
   const txt='Belastung '+what+' bitte '+rpeCloseLabel(s,si).replace(/\u00a0/g,' ')+' eintragen: App \u00f6ffnen, Zahl tippen.'+mvp+'\n'
     +buildTeamLink(UI.currentTeam);
   _openWhatsAppGroupCompose(txt);
-  try{s.rpeGrp={t:Date.now(),by:(CU&&CU.name)||''};saveG();setTimeout(()=>{try{if(document.getElementById('moRpeAll').classList.contains('open'))rpeAllOpen(si);}catch(e){}},50);}catch(e){}
+  try{_uqBegin(JSON.stringify(G));s.rpeGrp={t:Date.now(),by:(CU&&CU.name)||''};saveG();setTimeout(()=>{try{if(document.getElementById('moRpeAll').classList.contains('open'))rpeAllOpen(si);}catch(e){}},50);}catch(e){}
 }
 function _rpeGrpLine(s){
   const g=s&&s.rpeGrp;if(!g||!g.t)return '';
@@ -17376,6 +17615,7 @@ function _pvSess(s){
   if(typeof s.rsvpUntil==='number')o.rsvpUntil=s.rsvpUntil;
   if(typeof s.duration==='number')o.duration=s.duration;
   if(sessPhysioOn(s))o.physio=true;
+  if(_isTest(s))o.mk='test';
   try{const r=mvpResult(s);if(r&&r.winners.length)o.mvpWin=r.winners.slice();}catch(e){}
   // The score of the match report (1.2.44) — nothing else of it: no starting
   // eleven, substitutions, minutes or cards
@@ -17577,8 +17817,9 @@ async function pvMergeInbox(){
         },undefined,false);}catch(err){continue;}
         const got=res&&res.committed&&res.snapshot&&res.snapshot.val();
         if(!got||got.m!==mt)continue;
-        const blk=G.db[who.key];if(!blk)continue;
-        const r=pvApply(blk,who.pi,e,teamRules(who.team));
+        _pvMapCache=null;const w2=(await _pvKeyMap())[pk]||who;   // his number now (1.2.189)
+        const blk=G.db[w2.key];if(!blk)continue;
+        const r=pvApply(blk,w2.pi,e,teamRules(who.team));
         // Refused (after the deadline, after the roll call): gone, so the
         // player's page stops showing it as his answer
         if(!r.ok){try{fbDb.ref('fcf_in/'+pk+'/'+id).remove();}catch(err){}continue;}
@@ -17586,7 +17827,7 @@ async function pvMergeInbox(){
           changed++;
           if(r.media)try{_photoDropMedia(r.media);}catch(err){}
           saveG(false);
-          if(r.audit)audits.push(Object.assign({ts:e.t||Date.now(),user:(blk.players[who.pi]||{}).name||'Spieler',role:'player',team:who.team,season:who.season},r.audit));
+          if(r.audit)audits.push(Object.assign({ts:e.t||Date.now(),user:(blk.players[w2.pi]||{}).name||'Spieler',role:'player',team:who.team,season:who.season},r.audit));
         }
       }
     }
@@ -23335,6 +23576,8 @@ function renderHub(){
     else if(v===5||(q&&!q.in&&v===4)){chip='nicht im Kader';cls='nk';if(q&&!q.in)sub='Diesmal bist du nicht dabei';}
     else if(q&&q.in){chip='im Kader';cls='yes';sub='Treffpunkt '+e(q.meet||'')+(q.where?' \u00b7 '+e(q.where):'');}
     else if(v===4){chip=auto?'eingeplant':'zugesagt';cls='yes';}
+    {const t0=pvStartTs(s,Date.now());if(t0!=null&&Date.now()>=t0+(+s.duration||90)*6e4&&(v===3||v===4)&&!(q&&!q.in)){chip='vorbei';cls='nk';}}
+    if(s.mk==='test')sub='Testspiel'+(sub?' \u00b7 '+sub:'');
     return `<a class="hub-card fl-row fl-ev" href="${ln(buildHubLink(tok,'week'))}"><span class="fl-day"><small>${f.dow}</small><b>${f.day}</b></span>`
       +`<span class="hub-txt"><b>${e(f.time)} ${f.isMatch?'gegen '+e(f.title):'Training'}</b>${sub?`<span>${sub}</span>`:''}</span><span class="fl-chip ${cls}">${chip}</span></a>`;
   });
@@ -23410,7 +23653,7 @@ function renderHub(){
     ${_zlHubHtml(p,tok,sec)}
     ${mine.length?sec('F\u00fcr dich')+list(mine):''}
     ${_hubPushLine()}
-    ${RPE_IS_PREVIEW?'':'<button class="hub-switch" onclick="hubSwitchPlayer()">Nicht '+e(nm)+'? Anderen Spieler w\u00e4hlen</button>'}
+    ${RPE_IS_PREVIEW||window.FL_DEMO?'':'<button class="hub-switch" onclick="hubSwitchPlayer()">Nicht '+e(nm)+'? Anderen Spieler w\u00e4hlen</button>'}
     <button class="hub-switch hub-priv" onclick="hubPriv()">Datenschutz</button>
   </div>`;
 }
@@ -23798,6 +24041,9 @@ function renderPlayerMode(){
     const _phBooked=!!(Array.isArray(p.physio)&&p.physio[si]===true);
     const physioHtml=(_phOn&&(status===4||status===1)&&_phBooked)
       ?'<div class="pm-physio on pm-physio-ro"><span class="pm-physio-ic">\ud83e\uddd1\u200d\u2695\ufe0f</span><span>Physio-Termin gebucht</span></div>':'';
+    // It has begun (1.2.191): nothing to answer. Until then a training that was over still asked
+    // "Eingeplant / Kann nicht – Absage jetzt nur noch per Anruf" until midnight
+    const t0=pvStartTs(s,now),began=t0!=null&&now>=t0,over=began&&now>=t0+(+s.duration||90)*6e4;
     const kommeActive=(status===4&&!auto)||status===1;
     const kannNichtActive=(status===2||status===0);
     const dis=locked?' disabled':'';
@@ -23825,12 +24071,15 @@ function renderPlayerMode(){
     }
     else if(_rule.m==='frist'&&!locked&&!appOk&&(status===3||status===4))
       state=`<div class="pm-state late">${PM_IC.phone} Absage jetzt nur noch per Anruf</div>`;
+    if(began&&(status===3||status===4)&&!outSq)state=`<div class="pm-state">${over?'Vorbei':'Hat schon begonnen'}</div>`;
+    else if(began&&status===0)state='<div class="pm-state no">Abgesagt</div>';
     const where=[];
+    if(s.mk==='test')where.push('<span class="pm-chip pm-chip-t">Testspiel</span>');
     if(f.isMatch&&s.homeAway)where.push(`<span class="pm-chip">${s.homeAway==='home'?PM_IC.home+' Heim':PM_IC.away+' Ausw\u00e4rts'}</span>`);
     if(s.location&&s.location.trim())where.push(`<span class="pm-chip">${locNameHtml(s,_amEscapeText)}</span>`);
     const lineupInfo=f.isMatch?_squadCardLine(s,si,p):'';
     const stc=status===1||(status===4&&!auto)?'st-yes':auto?'st-plan':status===0?'st-no':status===2?'st-exc':status===5?'st-nk':'st-open';
-    const cls=`pm-card pm-${f.isMatch?'match':'train'} ${stc}${locked?' pm-locked':''}`;
+    const cls=`pm-card pm-${f.isMatch?'match':'train'} ${stc}${locked&&!began?' pm-locked':''}${over?' pm-over':''}`;
     return `<div class="${cls}" data-si="${si}">
       <div class="pm-card-date">
         <div class="pm-dow">${f.dow}</div>
@@ -23841,8 +24090,8 @@ function renderPlayerMode(){
         <div class="pm-when"><b>${_amEscapeText(f.time)}</b><span>${f.isMatch?'gegen '+_amEscapeText(f.title):'Training'}</span></div>
         ${where.length?`<div class="pm-where">${where.join('')}</div>`:''}
         ${lineupInfo}
-        ${deadlineLine}
-        <div class="pm-actions pm-actions-2">
+        ${began?'':deadlineLine}
+        <div class="pm-actions pm-actions-2"${began?' hidden':''}>
           <button class="pm-btn pm-yes${kommeActive?' active':''}${auto?' plan':''}"${dis} onclick="pmSetStatus(${si},1)"${auto&&!outSq?' aria-label="Eingeplant – tippen zum Zusagen"':''}><span class="pm-btn-ico">${PM_IC.yes}</span><span class="pm-btn-lbl">${outSq?'Verfügbar':auto?'Eingeplant':'Komme'}</span></button>
           <button class="pm-btn pm-no${kannNichtActive?' active':''}"${dis} onclick="pmSetStatus(${si},0)"><span class="pm-btn-ico">${PM_IC.no}</span><span class="pm-btn-lbl">Kann nicht</span></button>
         </div>
@@ -24578,7 +24827,6 @@ function dbComputeWeekReport(data,offsetWeeks){
     // not a whole week of pause, not after he left, not a Probetraining
     if(weekSess.length&&!weekSess.some(({s})=>_sessCounts(p,s,season)))return;
     let present=0,marked=0;
-    const _own=weekSess.filter(({s})=>_sessCounts(p,s,season)).length;
     const cells=weekSess.map(({s,i})=>{
       if(!_sessCounts(p,s,season))return 3; // not on the team yet
       const v=p.s&&p.s[i];
@@ -24589,7 +24837,9 @@ function dbComputeWeekReport(data,offsetWeeks){
     });
     playerRows.push({
       pi,name:(typeof getDisplayName==='function'?getDisplayName(p):p.name)||p.name||'?',
-      nr:+p.nr||99,cells,present,marked,total:weekSess.length?_own:0
+      // out of what is entered (1.2.191): an open event or an N was counted as missed, "2/3 67 %",
+      // and he was not "Immer dabei" – everywhere else only A, F and E count (_stFact)
+      nr:+p.nr||99,cells,present,marked,total:marked
     });
   });
   // Sort: present count desc, then marked count desc, then jersey number
@@ -29027,6 +29277,22 @@ function deleteComment(si,id){
 function _dateOn(call){
   return `onfocus="this._v=this.value" onkeydown="if(event.key==='Enter')this.blur();else if(event.key!=='Tab')this._kb=1" onchange="if(!this._kb){this._v=this.value;${call}}" onblur="if(this._kb){this._kb=0;if(this.value!==this._v)${call}}"`;
 }
+// An event to another day, with its answers, ratings and line-up. bare: deadline and ratings
+// come with entries of their own (_uqApply)
+function _sessMoveTo(D,si,disp,bare){
+  const bk=Object.keys(G.db||{}).find(k=>G.db[k]===D)||(UI.currentTeam+'__'+UI.currentSeason),i=bk.indexOf('__'),team=bk.slice(0,i),season=bk.slice(i+2);
+  const sess=D.sessions[si],lk=_mlKey(team,season,si),lu=(G.matchLineups&&G.matchLineups[lk])||null,k0=rpeMetaKey(sess),t0=_sessStartMs(sess,season);
+  D.sessions.splice(si,1);   // away from its place, keeping what each player had there
+  const moved=D.players.map(p=>_sessRemoveAt(p,si));
+  shiftMatchLineupsIndices(team,si,-1,season);
+  sess.date=disp;sess.month=moFromDisp(disp);
+  if(!bare)_sessShiftDeadline(sess,t0,season);
+  const at=insertSorted(D,sess);   // moves the line-ups behind it along
+  D.players.forEach((p,pi)=>{if(!p)return;const v=moved[pi]||{};if(v.s===undefined)v.s=3;_sessSetAt(p,at,v);});
+  if(!bare)rpeMetaRekey(D,k0,rpeMetaKey(sess));
+  if(lu){if(!G.matchLineups)G.matchLineups={};G.matchLineups[_mlKey(team,season,at)]={...lu,sessDate:disp,season};}
+  return at;
+}
 function updSessDate(si,iso){
   if(!canEdit())return;
   const D=cd();
@@ -29042,35 +29308,9 @@ function updSessDate(si,iso){
     const f=document.getElementById('ss-e-date');if(f)f.value=dispToISO(sess.date);
     return;
   }
+  if(!_guardDestructive()){const f=document.getElementById('ss-e-date');if(f)f.value=dispToISO(sess.date);return;}   // moving: only with a connection (1.2.189)
   snap();
-  // Capture lineup attached to this session (if any) to preserve through reorder
-  const team=UI.currentTeam;
-  const lineupKey=_mlKey(team,UI.currentSeason,si);
-  const savedLineup=(G.matchLineups&&G.matchLineups[lineupKey])?G.matchLineups[lineupKey]:null;
-  const metaKey0=rpeMetaKey(sess);
-  const start0=_sessStartMs(sess,UI.currentSeason);
-  // Remove from current position, keeping what each player had there
-  D.sessions.splice(si,1);
-  const moved=D.players.map(p=>_sessRemoveAt(p,si));
-  shiftMatchLineupsIndices(team,si,-1); // drop old lineup at si, shift higher down
-  // Update date and reinsert in sorted position
-  sess.date=disp;
-  sess.month=moFromDisp(disp);
-  _sessShiftDeadline(sess,start0,UI.currentSeason);
-  const newPos=insertSorted(D,sess); // also shifts matchLineups +1 from newPos
-  // Put each player's values back at the new position
-  D.players.forEach((p,pi)=>{
-    if(!p)return;
-    const v=moved[pi]||{};
-    if(v.s===undefined)v.s=3;
-    _sessSetAt(p,newPos,v);
-  });
-  rpeMetaRekey(D,metaKey0,rpeMetaKey(sess));
-  // Restore lineup at new position with updated sessDate
-  if(savedLineup){
-    if(!G.matchLineups)G.matchLineups={};
-    G.matchLineups[_mlKey(team,UI.currentSeason,newPos)]={...savedLineup,sessDate:disp,season:UI.currentSeason};
-  }
+  _sessMoveTo(D,si,disp);
   saveG();   // the open panel follows the event to its new number (_idxMove)
   render();
   const titleEl=document.getElementById('ss-title');
@@ -29090,7 +29330,7 @@ function updSessLabel(si,v){if(!canEdit())return;snap();cd().sessions[si].label=
 function updSessHA(si,v){if(!canEdit())return;snap();cd().sessions[si].homeAway=v;saveG();}
 function updSessLink(si,v){if(!canEdit())return;v=String(v||'').trim();if(v&&!/^https?:\/\//i.test(v))v='https://'+v.replace(/^[a-z]+:/i,'').replace(/^\/+/,'');snap();cd().sessions[si].planLink=v;saveG();}
 // typed letter by letter: one undo step for the whole entry
-function updSessNote(si,v,el){if(!canEdit())return;if(!el||!el._sn){snap();if(el)el._sn=1;}cd().sessions[si].note=v;saveG();}
+function updSessNote(si,v,el){if(!canEdit())return;if(!el||!el._sn){snap();if(el)el._sn=1;}else _uqBegin(JSON.stringify(G));cd().sessions[si].note=v;saveG();}
 // Card and form swap places, as in the player and trainer profiles — the
 // panel used to unfold below the details and pushed everything down.
 // Roll call, lineup, load and physio all live INSIDE ss-card-view, so hiding
@@ -31760,7 +32000,7 @@ function _heroSet(t,img){
 }
 function homeUploadHeroPhoto(ev){
   if(ev)ev.stopPropagation();
-  if(!_teamSetGuard())return;
+  if(!_teamSetGuard()||!_needLine('Das Titelbild'))return;
   const t=UI.currentTeam;
   const inp=document.createElement('input');
   inp.type='file';
@@ -32810,6 +33050,7 @@ async function addTrainer(){
   const name=document.getElementById('tNewName').value.trim(),teams=getChecked('tTeamChecks');
   if(!name)return alert('Name eingeben.');
   if((G.trainers||[]).some(t=>t&&String(t.name||'').toLowerCase()===name.toLowerCase()))return alert('Es gibt bereits eine Person mit diesem Namen.');
+  if(!_needLine('Einen Trainer hinzufügen'))return;
   snap();
   const rec={id:'t'+Date.now(),name,teams};
   G.trainers.push(rec);saveG();renderMgrTrainers();renderTeamBar();
@@ -32843,6 +33084,7 @@ async function delTrainer(i){
   if(!(typeof isAdmin==='function'&&isAdmin()))return;
   const tr=G.trainers[i];
   if(!tr)return;
+  if(!_guardDestructive())return;
   if(!confirm(`Trainer „${tr.name}" entfernen?`))return;
   snap();G.trainers.splice(i,1);saveG();renderMgrTrainers();renderTeamBar();
   logAudit('Trainer entfernt',tr.name||'?');
@@ -33151,6 +33393,7 @@ async function addSeason(){
   if(!isAdmin())return;
   const n=document.getElementById('newSeasonSel').value;
   if(!n)return;if(G.seasonList.includes(n))return alert('Bereits vorhanden.');
+  if(!_needLine('Eine neue Saison'))return;
   _ctxLeave();
   const prevSeason=UI.currentSeason;
   snap();G.seasonList.push(n);
@@ -33350,6 +33593,7 @@ async function restoreTrash(id){
   if(!Array.isArray(G.trash))return;
   const idx=G.trash.findIndex(t=>t&&t.id===id);
   if(idx<0)return;
+  if(!_guardDestructive('Wiederherstellen'))return;
   const t=G.trash[idx];
   let result=null;
   // Before anything changes: the undo step, and what the open windows show
@@ -33467,7 +33711,7 @@ function _restoreSession(t){
 async function forgetTrash(id){
   if(!Array.isArray(G.trash))return;
   const idx=G.trash.findIndex(t=>t&&t.id===id);
-  if(idx<0)return;
+  if(idx<0||!_guardDestructive())return;
   const t=G.trash[idx];
   if(!confirm(`„${t.label||'?'}" endgültig löschen?\n\nDieser Eintrag kann danach nicht mehr wiederhergestellt werden.`))return;
   G.trash.splice(idx,1);
@@ -33476,6 +33720,7 @@ async function forgetTrash(id){
 }
 async function emptyTrash(){
   if(!Array.isArray(G.trash)||!G.trash.length){alert('Papierkorb ist bereits leer.');return;}
+  if(!_guardDestructive())return;
   const n=G.trash.length;
   if(!confirm(`Alle ${n} Einträge im Papierkorb endgültig löschen?\n\nDiese Aktion ist nicht rückgängig zu machen.`))return;
   if(typeof autoBackupBeforeOp==='function')autoBackupBeforeOp('Papierkorb geleert ('+n+')');
@@ -33810,6 +34055,7 @@ function addTeam(){
   if(!isAdmin())return;
   const n=document.getElementById('newTeam').value.trim();
   if(!n)return;if(G.teamList.includes(n))return alert('Bereits vorhanden.');
+  if(!_needLine('Eine neue Mannschaft'))return;
   _ctxLeave();
   snap();_heroSplit();G.teamList.push(n);
   G.seasonList.forEach(s=>{G.db[n+'__'+s]={sessions:[],players:[]};});
@@ -35184,10 +35430,11 @@ async function delPlayer(pi){
 }
 // When a player is removed at index `deletedPi`, their slot in saved lineups is cleared
 // and all higher pi's are shifted down by 1 (since splice on D.players renumbers).
-function cleanPlayerFromLineups(team,deletedPi){
+function cleanPlayerFromLineups(team,deletedPi,season){
+  season=season||UI.currentSeason;
   // Match lineups: pi is per-team-per-SEASON, so only shift within current season's lineups
   if(G.matchLineups){
-    const seasonPrefix=team+'__'+UI.currentSeason+'__';
+    const seasonPrefix=team+'__'+season+'__';
     Object.keys(G.matchLineups).forEach(key=>{
       if(!key.startsWith(seasonPrefix))return;
       const _ml=G.matchLineups[key];
@@ -35241,7 +35488,7 @@ function cleanPlayerFromLineups(team,deletedPi){
   }
   // Season lineup plans (G.seasonLineups[]) keyed by teamSeason
   if(Array.isArray(G.seasonLineups)){
-    const ts=team+'__'+UI.currentSeason;
+    const ts=team+'__'+season;
     G.seasonLineups.forEach(slp=>{
       if(!slp||slp.teamSeason!==ts)return;
       if(slp.slots&&typeof slp.slots==='object'){
@@ -35260,14 +35507,14 @@ function cleanPlayerFromLineups(team,deletedPi){
   // Own events in the calendar keep their participants by number too (1.2.185):
   // until then a deleted player left the wrong names there
   {
-    const ev=G.calEvents&&G.calEvents[team+'__'+UI.currentSeason];
+    const ev=G.calEvents&&G.calEvents[team+'__'+season];
     if(Array.isArray(ev))ev.forEach(e=>{
       if(e&&Array.isArray(e.players))e.players=e.players.filter(v=>v!==deletedPi).map(v=>(typeof v==='number'&&v>deletedPi)?v-1:v);
     });
   }
   // SLP confirmations (per teamSeason: confirmed[pi]=true)
   if(G.slpConfirmations){
-    const ts=team+'__'+UI.currentSeason;
+    const ts=team+'__'+season;
     const conf=G.slpConfirmations[ts];
     if(conf&&conf.confirmed){
       const newConf={};
@@ -35472,6 +35719,7 @@ function addTeamAdmin(){
   if(!isAdmin())return;
   const n=document.getElementById('adminNewTeam').value.trim();if(!n)return;
   if(G.teamList.includes(n))return alert('Bereits vorhanden.');
+  if(!_needLine('Eine neue Mannschaft'))return;
   snap();_heroSplit();G.teamList.push(n);
   G.seasonList.forEach(s=>{G.db[n+'__'+s]={sessions:[],players:[]};});
   G.db[n+'__focuses']=[...NEW_FOCUSES];
@@ -36617,6 +36865,7 @@ function downloadBackup(i){
 async function restoreBackup(i){
   const bks=_bkShown();
   if(!bks[i])return;
+  if(!_guardDestructive('Ein Backup laden'))return;
   const b=bks[i];
   // Compute diff between current G and backup
   let parsed;
@@ -42787,6 +43036,7 @@ function _slpStammCap(slotId,pi){
   if(!p||!sl||_slpLv(p,sl)!=='s')return false;
   const has=_slpStammOf(pi).filter(l=>l!==sl.lbl);
   if(has.length<SLP_STAMM_MAX)return false;
+  if(_uqB==null)snap();   // not inside another step
   const nx=Object.assign({},p.slv||{});nx[sl.lbl]='k';p.slv=nx;
   try{saveG();}catch(e){}
   if(typeof showSaveFlash==='function')showSaveFlash('Stamm ist schon '+has.join(' und ')+' \u2013 hier \u201ekann auch\u201c');

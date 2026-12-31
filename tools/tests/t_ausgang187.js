@@ -9,11 +9,11 @@ const upTo=async(f,ms)=>{const e=Date.now()+(ms||8000);for(;;){if(await f())retu
 const off=async(S,p)=>{S.net(p.name,false);await p.context().setOffline(true);await w(250);},on=async(S,p)=>{S.net(p.name,true);await p.context().setOffline(false);};
 const kept=p=>p.evaluate(()=>{const k=Object.keys(localStorage).filter(k=>k.startsWith('fcf_unsent_'));return k.flatMap(k=>JSON.parse(localStorage.getItem(k)).e).map(e=>e.id);});
 (async()=>{const b=await chromium.launch();const S=new Server();
- let A=await device(b,S,'A',{first:true,phone:true});const B=await device(b,S,'B',{who:'Jimmy T.'});
+ let A=await device(b,S,'A',{first:true,phone:true});const B=await device(b,S,'B',{who:'Kai B.'});
  const si=(p,d)=>p.evaluate(d=>cd().sessions.findIndex(s=>s.date===d),d),s=await si(A,'Fr 06.11'),m=await si(A,'So 08.11'),srv=(pi,i)=>S.get(K+pi+'/s/v/'+i);
  // ── the copy on the device follows the server ──
- await B.evaluate(()=>{snap();cd().players[2].note='von Jimmy, mittags';saveG();});ok(await upTo(async()=>await A.evaluate(()=>cd().players[2].note)==='von Jimmy, mittags'),'Jimmy ändert etwas, A sieht es nur an');
- await w(3200);await off(S,A);A=await again(S,A);ok(await A.evaluate(()=>cd().players[2].note)==='von Jimmy, mittags','ohne Netz neu geöffnet: der zuletzt gesehene Stand, nicht der vom letzten eigenen Eintrag');
+ await B.evaluate(()=>{snap();cd().players[2].note='von Kai, mittags';saveG();});ok(await upTo(async()=>await A.evaluate(()=>cd().players[2].note)==='von Kai, mittags'),'Kai ändert etwas, A sieht es nur an');
+ await w(3200);await off(S,A);A=await again(S,A);ok(await A.evaluate(()=>cd().players[2].note)==='von Kai, mittags','ohne Netz neu geöffnet: der zuletzt gesehene Stand, nicht der vom letzten eigenen Eintrag');
  // ── what the app does by itself is nobody's entry ──
  await A.evaluate(()=>{const D=cd(),n=D.sessions.length-1;D.players[0].s[n]=3;D.players[0].ay[n]=null;_ayStarted=false;_ayStart();autoConvertPast();logAudit('Probe','','');render();});await w(1900);
  ok((await kept(A)).length===0,'Antwort-Regel, Kader nach dem Anpfiff, Protokoll: davon wird nichts als Eintrag aufgehoben');

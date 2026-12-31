@@ -7,7 +7,7 @@
 //   S.put('fcf_data',…); S.get('fcf_data/…'); S.log;    // der Stand am Server
 //   S.mute('A',true)      die Leitung von A ist tot, ohne dass es jemand merkt (neue Leitungen gehen)
 //   S.net('A',false)      A hat kein Netz: auch neue Leitungen bleiben stumm
-const fs=require('fs'),path=require('path');
+const fs=require('fs'),path=require('path');require('./netz.js');
 const seg=p=>String(p||'').split('/').filter(Boolean),join=a=>a.join('/');
 const within=(a,b)=>{const A=seg(a),B=seg(b);return A.length<=B.length&&A.every((x,i)=>x===B[i]);};
 const clone=v=>v===undefined?null:JSON.parse(JSON.stringify(v));

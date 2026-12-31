@@ -11,7 +11,7 @@ const store=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('
 const chip=p=>p.evaluate(()=>{const e=document.getElementById('uqChip');return e&&e.classList.contains('on')?e.innerText.replace(/\s+/g,' '):'';});
 const boot=p=>p.evaluate(()=>document.body.classList.contains('fl-boot-late')?document.getElementById('flBoot').innerText.replace(/\s+/g,' '):'');
 (async()=>{const b=await chromium.launch();const S=new Server();
- let A=await device(b,S,'A',{first:true,phone:true});const B=await device(b,S,'B',{who:'Jimmy T.'});
+ let A=await device(b,S,'A',{first:true,phone:true});const B=await device(b,S,'B',{who:'Kai B.'});
  const si=(p,d)=>p.evaluate(d=>cd().sessions.findIndex(s=>s.date===d),d),s=await si(A,'Fr 06.11');
  const st=(p,pi,i)=>p.evaluate(([pi,i])=>cd().players[pi].s[i],[pi,i]),srv=(pi,i)=>S.get(K+pi+'/s/v/'+i);
  // ── with a connection nothing is kept ──
@@ -36,7 +36,7 @@ const boot=p=>p.evaluate(()=>document.body.classList.contains('fl-boot-late')?do
  await off(S,A);await A.evaluate(s=>{maSetStatus(7,s,0);maSetStatus(8,s,0);maSetStatus(9,s,0);},s);await w(1700);await closed(A);
  await B.evaluate(s=>{maSetStatus(7,s,2);maSetStatus(8,s,0);},s);await w(1500);
  S.net('A',true);await A.context().setOffline(false);A=await again(S,A);
- ok(await upTo(async()=>srv(9,s)===0)&&srv(7,s)===2,'Jimmy hat inzwischen einen davon anders eingetragen: seiner bleibt, der unberührte kommt an');
+ ok(await upTo(async()=>srv(9,s)===0)&&srv(7,s)===2,'Kai hat inzwischen einen davon anders eingetragen: seiner bleibt, der unberührte kommt an');
  ok(await upTo(async()=>await A.evaluate(()=>document.getElementById('moUq').classList.contains('open'))),'… und die App fragt: „'+(await A.evaluate(()=>document.getElementById('uq-body').innerText.replace(/\s+/g,' ')))+'“');
  ok(await A.evaluate(()=>document.querySelectorAll('#uq-body .uq-r').length)===1&&/Jonas.*Deins Fehlend.*Inzwischen Entschuldigt/.test(await A.evaluate(()=>document.getElementById('uq-body').innerText.replace(/\s+/g,' '))),'… nur nach dem einen, mit beiden Werten');
  await A.evaluate(()=>closeM('moUq'));ok(await A.evaluate(()=>{hxGo('home');return /Ohne Internet eingetragen/.test(document.getElementById('homeOverlay').innerText);}),'… „Später“: sie steht in „Im Blick behalten“');

@@ -11,7 +11,7 @@
 //   await page.evaluate(`(${setupTrainer.toString()})({night:false})`);
 //
 // setupTrainer läuft IN der Seite (toString) und darf nichts von außen benutzen.
-const path=require('path');
+const path=require('path');require('./netz.js');   // kein Test kommt ins Netz
 const NOW=new Date('2026-11-07T10:00:00+01:00');
 const HTML=path.resolve(process.argv[2]||path.join(__dirname,'..','..','index.html'));
 function setupTrainer(opt){

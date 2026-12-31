@@ -211,7 +211,8 @@ const has=(p,n)=>p.evaluate(n=>eval('typeof '+n)!=='undefined',n);
   r=await p.evaluate(async()=>{document.querySelectorAll('.mo.open').forEach(m=>m.classList.remove('open'));await tplOpen(siOf('Di 10.11'));await new Promise(r=>setTimeout(r,900));
     const o={lib:Object.keys(TPL.lib||{}).length,std:!!(TPL.std&&TPL.std.rows&&TPL.std.rows.length===1),bl:((TPL.plan||{}).blocks||[]).length,err:!!TPL.readFail};tplClose&&tplClose();return o;});
   ok(r.lib===2&&r.std&&r.bl===1&&!r.err,'der Planer öffnet den Plan mit Bibliothek und Standard ('+JSON.stringify(r)+')');
-  // the names that do not work
+  // the names that do not work (everything has been sent and has come back: a new state would take the unsaved team away again)
+  for(let i=0;i<60&&!await p.evaluate(()=>!_fbSaving&&!_fbDebounce&&_fbLateRaw===undefined&&!(typeof _fbHold!=='undefined'&&_fbHold));i++)await p.waitForTimeout(100);await p.waitForTimeout(300);
   await p.evaluate(()=>{G.teamList.push('U17');G.db['U17__2026/27']={sessions:[],players:[]};G.db['U17__focuses']=[];});
   for(const [n,re] of [['u17',/bereits vergeben/],['A__B',/ohne „__“/]]){await ren(p,n);const m=await p.evaluate(()=>window.__dl.join('|'));ok(re.test(m)&&await p.evaluate(()=>G.teamList.includes('A-Junioren')),'„'+n+'“: '+m);}
   await done(p);

@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const {Server,device}=require('./realfb.j
 let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++;};const J=JSON.stringify;
 const K='fcf_data/db/U19__2026__SL__27/players/v/';
 (async()=>{const b=await chromium.launch();const S=new Server();
- const A=await device(b,S,'A',{first:true}),B=await device(b,S,'B',{who:'Jimmy T.',phone:true});
+ const A=await device(b,S,'A',{first:true}),B=await device(b,S,'B',{who:'Kai B.',phone:true});
  const w=ms=>new Promise(r=>setTimeout(r,ms)),upTo=async(f,ms)=>{const e=Date.now()+(ms||6000);for(;;){if(await f())return true;if(Date.now()>e)return false;await w(100);}};
  // time passes in small steps, so that answers can come in between
  const sec=async(p,n)=>{for(let i=0;i<n;i+=5){await p.clock.runFor(5000);await w(12);}};

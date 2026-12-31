@@ -22,7 +22,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    [[3,7],[4,5],[6,8]].forEach(([pi,v],j)=>{box['PK'+pi]={['r_'+k]:{a:'rpe',v,k,si:__si,t:now-60000+j}};});
    window.__FB.tree.fcf_in=box;
    _pvInbox=JSON.parse(JSON.stringify(box));
-   _pvKeyMap=async()=>({PK3:{team:'U19',key:'U19__2026/27',pi:3,season:'2026/27'},PK4:{team:'U19',key:'U19__2026/27',pi:4,season:'2026/27'},PK6:{team:'U19',key:'U19__2026/27',pi:6,season:'2026/27'}});
+   window.__km=_pvKeyMap;_pvKeyMap=async()=>({PK3:{team:'U19',key:'U19__2026/27',pi:3,season:'2026/27'},PK4:{team:'U19',key:'U19__2026/27',pi:4,season:'2026/27'},PK6:{team:'U19',key:'U19__2026/27',pi:6,season:'2026/27'}});
    _pvCanWrite=()=>true;
  });
  await p.evaluate(()=>pvMergeInbox());
@@ -35,5 +35,13 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  ok(JSON.stringify(r.loc)==='[7,5,8]','und auf dem Gerät: '+JSON.stringify(r.loc));
  ok(r.m.join()==='1,1,1','Eingang: alle drei als übernommen markiert');
  ok(r.journal===3,'Journal: 3 Einträge „Belastung bewertet“');
+ // 1.2.189: gerade wurde ein Spieler gelöscht, die Nummern dahinter sind verrutscht – die Liste „Schlüssel → Nummer“
+ // stammt noch von davor. Die Antwort bekommt trotzdem der, der sie gegeben hat (bis 1.2.188 der nächste in der Liste).
+ const x=await p.evaluate(async()=>{
+   _pvKeyMap=window.__km;_pvMapCache=null;const D=cd(),q=D.players[9],n=q.name,after=D.players[10].name;q.confirmToken=q.confirmToken||'tok09_abcdefgh';D.players.forEach((z,i)=>{if(!z.confirmToken)z.confirmToken='tok'+i+'_abcdefgh';});
+   await _pvKeyMap();const pk=await pvKeyOf(q.confirmToken),k='k1106-1830t';D.players.splice(2,1);
+   const box={[pk]:{['r_'+k]:{a:'rpe',v:9,k,si:__si,t:Date.now()-30000}}};window.__FB.tree.fcf_in=box;_pvInbox=JSON.parse(JSON.stringify(box));
+   await pvMergeInbox();const v=m=>(cd().players.find(z=>z.name===m).rpe||[])[__si];return {n,after,his:v(n),next:v(after)};});
+ ok(x.his===9&&x.next!==9,'ein Spieler ist gerade gelöscht worden: die Antwort steht bei '+x.n+' ('+x.his+'), nicht bei '+x.after+' ('+x.next+')');
  ok(!errs.length,'keine Fehler');
  await b.close();console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0);})();

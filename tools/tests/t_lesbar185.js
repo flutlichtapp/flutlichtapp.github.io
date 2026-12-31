@@ -4,7 +4,7 @@
 // Blasses (vergangen, nicht wählbar) zählt nicht. Anlass (29.12.2026): „Eintragen“ in
 // „Spiel hinzufügen“ war hellorange auf rosa, in Nacht standen Namen weiß auf weiß.
 // node tools/tests/t_lesbar185.js [index.html]   (LIM=3 zeigt mehr)
-const {chromium}=require('playwright');const path=require('path');const HTML=path.resolve(process.argv[2]||path.join(__dirname,'..','..','index.html'));const LIM=+(process.env.LIM||2.4);
+const {chromium}=require('playwright');require('./netz.js');const path=require('path');const HTML=path.resolve(process.argv[2]||path.join(__dirname,'..','..','index.html'));const LIM=+(process.env.LIM||2.4);
 let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++;};
 const H=`const S=cd().sessions,now=Date.now(),held=i=>sessTookPlace(S[i],UI.currentSeason);const last=(t,n=0)=>S.map((s,i)=>i).filter(i=>S[i]&&S[i].type===t&&held(i)).slice(-1-n)[0],next=(t,n=0)=>S.map((s,i)=>i).filter(i=>S[i]&&S[i].type===t&&_rpeStartMs(S[i])>now)[n];const click=q=>{const e=typeof q==='string'?document.querySelector(q):q;if(!e)throw new Error('nicht da: '+q);const r=e.getBoundingClientRect();e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:r.x+r.width/2,clientY:r.y+r.height/2}));};`;
 // name, step in the page, [wait]

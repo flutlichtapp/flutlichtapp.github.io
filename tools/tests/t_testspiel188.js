@@ -45,7 +45,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++;
   ok(J(ban.a)==='[true,true,true,false]','Rot: das Testspiel zählt nicht als eines der zwei Pflichtspiele '+J(ban.a));
   ok(J(ban.l)==='[true,true,false,false]','… wäre es ein Pflichtspiel, wäre die Sperre danach vorbei '+J(ban.l));
   ok(J(ban.g)==='[false,false,true,false]','Gelb-Rot mit einem Spiel Sperre: abgesessen im nächsten Pflichtspiel '+J(ban.g));
-  // ── nothing for the players ──
-  ok(!/"mk"/.test(await p.evaluate(()=>{const r=_pvBuildSync('U19','2026/27');return JSON.stringify([r.shared,r.people.map(x=>x.obj)]);})),'in den Daten der Spieler steht nichts davon');
+  // ── the players see the word at the match (1.2.191), nothing else ──
+  const word=(await p.evaluate(()=>{const r=_pvBuildSync('U19','2026/27');return JSON.stringify([r.shared,r.people.map(x=>x.obj)]);})).match(/"mk":"[^"]*"/g)||[];
+  ok(word.length>0&&word.every(x=>x==='"mk":"test"'),'in den Daten der Spieler steht nur „Testspiel“ am Spiel');
   ok(!errs.length,tag+': keine Fehler auf der Seite '+errs.join(' | '));await c.close();}
  await b.close();console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0);})();
