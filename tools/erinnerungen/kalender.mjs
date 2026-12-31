@@ -10,7 +10,7 @@
 //   fcf_cal/<team>        {url, t}                   members (trainers with an account) read it
 // Never print the address or the gist id: the job's log is public.
 import crypto from 'node:crypto';
-import { decode, pathKey, sortKey, addDays, seasonOf } from './lib.mjs';
+import { decode, pathKey, sortKey, addDays, seasonOf, isTur, evtName } from './lib.mjs';
 export { seasonOf };
 
 const SITE = 'https://flutlichtapp.de/';
@@ -83,9 +83,9 @@ export function buildIcs({ team, season, sessions, events, now, club = '' }) {
     const isM = s.type === 'match', hhmm = String(s.time || '').replace(/\D/g, '').padStart(4, '0').slice(0, 4);
     let summary, description = [];
     if (isM) {
-      summary = 'Spiel' + (s.label ? ' gegen ' + s.label : '');
-      if (s.homeAway === 'home') description.push('Heimspiel'); else if (s.homeAway === 'away') description.push('Auswärtsspiel');
-      if (s.time) description.push('Anstoß ' + s.time);
+      summary = evtName(s);
+      if (isTur(s)) { /* neither home nor away */ } else if (s.homeAway === 'home') description.push('Heimspiel'); else if (s.homeAway === 'away') description.push('Auswärtsspiel');
+      if (s.time) description.push((isTur(s) ? 'Beginn ' : 'Anstoß ') + s.time);
       const q = squadOf(s);
       if (q && q.meet) description.push('Treffpunkt ' + q.meet + (q.where ? ', ' + q.where : ''));
     } else {
@@ -93,7 +93,7 @@ export function buildIcs({ team, season, sessions, events, now, club = '' }) {
     }
     description.push('Flutlicht: ' + SITE);
     list.push({ k, t: hhmm, ev: vevent({ uid: `${k}-${hhmm}-${isM ? 'm' : 't'}-${sl}@fc-frohlinde.github.io`, k, time: s.time,
-      minutes: typeof s.duration === 'number' ? s.duration : (isM ? 105 : 90), summary, location: s.location || '', description: description.join('\n'), stamp }) });
+      minutes: typeof s.duration === 'number' ? s.duration : (isTur(s) ? 240 : isM ? 105 : 90), summary, location: s.location || '', description: description.join('\n'), stamp }) });
   });
   (events || []).forEach(ev => {
     if (!ev || !ev.date) return;

@@ -7,7 +7,7 @@
 // fcf_data/userAutomation/<name>/push (missing = default below). Players never
 // get any of these. Never between 22:30 and 8:00; what falls in that time
 // comes with the first round after 8:00 if it still matters.
-import { SITE, sortKey, metaKey, addDays, ttlToMidnight, sha, inTeam, RPE_DEFAULT_MIN, squadOf, notUsed } from './lib.mjs';
+import { SITE, sortKey, metaKey, addDays, ttlToMidnight, sha, inTeam, RPE_DEFAULT_MIN, squadOf, notUsed, isTur, evtWord, evtName } from './lib.mjs';
 
 export const TKINDS = { bday: true, msg: true, att: true, abw: true, rpeask: true, late: false, lineup: false, tech: true };
 export const BDAY_DAY = 8 * 60;      // the day itself, from 8:00
@@ -44,7 +44,7 @@ const dayNum = k => Date.UTC(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 
 // minutes from now until the start of a session (negative: started)
 const until = (s, season, now) => { const sm = startMin(s); return sm == null ? null : (dayNum(sortKey(s.date, season)) - dayNum(now.day)) * 1440 + sm - now.min; };
 const real = s => s && s.date && (s.type === 'training' || s.type === 'match');
-const what = s => s.type === 'match' ? 'Spiel' + (s.label ? ' gegen ' + s.label : '') : 'Training';
+const what = evtName;
 const names = a => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' und ' + a.at(-1);
 // A match with a published squad (29.11.): who is coming is the squad. Those
 // not picked keep their Zusage (4) until kick-off, so counting answers said
@@ -80,7 +80,7 @@ export function birthdays(b, now, eve) {
   if (eve) {
     const tom = (b.sessions || []).filter(s => real(s) && sortKey(s.date, b.season) === day && startMin(s) != null)
       .sort((x, z) => startMin(x) - startMin(z))[0];
-    if (tom) body += ' Morgen ' + (tom.type === 'match' ? 'Spiel' : 'Training') + ' um ' + tom.time + '.';
+    if (tom) body += ' Morgen ' + evtWord(tom) + ' um ' + tom.time + '.';
   }
   return { key: (eve ? 'eve-' : 'day-') + day, title: eve ? 'Morgen Geburtstag 🎂' : 'Heute Geburtstag 🎉', body,
     url: go('player&gi=' + who[0].pi, b), ttl: ttlToMidnight(now) };
@@ -127,7 +127,7 @@ export function cancellations(b, now, snap) {
     next[key] = cur;
     if (!gone.length) return;
     const when = sortKey(s.date, b.season) === now.day ? 'heute' : 'morgen';
-    items.push({ key: key + '-' + now.ts, title: 'Absage: ' + (s.type === 'match' ? 'Spiel' : 'Training') + ' ' + when + ' ' + s.time,
+    items.push({ key: key + '-' + now.ts, title: 'Absage: ' + evtWord(s) + ' ' + when + ' ' + s.time,
       body: names(gone) + (gone.length > 1 ? ' haben' : ' hat') + ' abgesagt. ' + (q ? 'Kader: ' + there + ' dabei.' : 'Jetzt ' + there + ' dabei.'),
       url: go('sess&gi=' + si, b), ttl: Math.max(600, u * 60) });
   });
@@ -196,7 +196,7 @@ function rpeStillOpen(b, s, now) {
 export function rpeAskDue(b, now) {
   const out = [];
   (b.sessions || []).forEach((s, si) => {
-    if (!real(s)) return;
+    if (!real(s) || isTur(s)) return;   // a tournament is not asked about
     const a = rpeAskAt(s, b.season);
     if (a && a.day === now.day && now.min >= a.min && now.min < a.min + RPE_ASK_WIN && rpeStillOpen(b, s, now)) out.push(si);
   });

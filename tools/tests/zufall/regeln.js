@@ -29,16 +29,18 @@ module.exports=()=>{
   if((a.trainers||[]).map(t=>t.id).sort().join()!==(b.trainers||[]).map(t=>t.id).sort().join())return '';
   for(const k of Object.keys(b.db)){const x=b.db[k],y=a.db[k];if(!x||!Array.isArray(x.players)||!Array.isArray(x.sessions))continue;if(!y)return '';if((y.sessions||[]).length<x.sessions.length||(y.players||[]).length<x.players.length)return '';}
   for(const k of Object.keys(a.db))if(!(k in b.db)&&a.db[k]&&Array.isArray(a.db[k].players))return '';
+  // since 1.2.190 the season's plans, who is confirmed and the calendar have entries of their own
+  const TOPS=UQ_TOP.concat(typeof _uqNm==='function'?['seasonLineups','slpConfirmations','calEvents']:[]);
   const L=[];try{_uqDiff(C(b),C(a),e=>L.push(C(e)));}catch(e){return 'zerlegen: '+e.message;}
   const keep=G;let r='';try{G=C(b);const rk=typeof _uqRank==='function'?_uqRank:e=>e.ty==='P'?0:e.ty==='S'?1:2;L.sort((x,y)=>rk(x)-rk(y)||(!!x.fol-!!y.fol));
    L.forEach(e=>{const c=_uqAt_(e);if(!c){r=r||'kein Platz für '+e.id.replace(/\d+/g,'#').slice(0,80);return;}c.put(e.n);});
    const neu={};Object.keys(a.db).forEach(k=>{const x=b.db[k],y=a.db[k];if(x&&y&&Array.isArray(y.sessions)&&Array.isArray(x.sessions)&&Array.isArray(y.players)&&Array.isArray(x.players)){const m=_idxMap(y.sessions.map(_idxKeyS),x.sessions.map(_idxKeyS));neu[k]={s:m.map((j,i)=>j<0?i:-1).filter(i=>i>=0),p:_idxMap(y.players.map(_idxKeyP),x.players.map(_idxKeyP)).map((j,i)=>j<0?i:-1).filter(i=>i>=0)};}});
    // new events and players: the answer rule fills them (4 and ay)
    const ayf=g=>{Object.keys(neu).forEach(k=>{const D=g.db[k];if(!D)return;D.players.forEach((p,pi)=>{if(!p)return;const all=neu[k].p.includes(pi);(all?D.sessions.map((z,i)=>i):neu[k].s).forEach(i=>{if(p.s&&p.s[i]===4)p.s[i]=3;if(p.ay)p.ay[i]=null;});});});return g;};
-   const strip=g0=>{const g=ayf(C(g0)),o={};['db','matchLineups','trainers'].concat(UQ_TOP).forEach(k=>o[k]=norm(g[k]));(o.trainers||[]).forEach(t=>{delete t.photo;Object.keys(t).forEach(f=>{if(/^_mid_/.test(f))delete t[f];});});Object.keys(o.db||{}).forEach(k=>{const D=o.db[k];if(D)['heroPhoto','lk','_mid_heroPhoto'].forEach(f=>delete D[f]);if(D&&D.sessions)D.sessions.forEach(s=>{if(s)delete s.month;});if(D&&D.players)D.players.forEach(p=>{if(!p)return;delete p.photo;Object.keys(p).forEach(f=>{if(/^_mid_/.test(f))delete p[f];});if(p.s)p.s=p.s.join('').replace(/3+$/,'');});});
+   const strip=g0=>{const g=ayf(C(g0)),o={};['db','matchLineups','trainers'].concat(TOPS).forEach(k=>o[k]=norm(g[k]));(o.trainers||[]).forEach(t=>{delete t.photo;Object.keys(t).forEach(f=>{if(/^_mid_/.test(f))delete t[f];});});Object.keys(o.db||{}).forEach(k=>{const D=o.db[k];if(D)['heroPhoto','lk','_mid_heroPhoto'].forEach(f=>delete D[f]);if(D&&D.sessions)D.sessions.forEach(s=>{if(s)delete s.month;});if(D&&D.players)D.players.forEach(p=>{if(!p)return;delete p.photo;Object.keys(p).forEach(f=>{if(/^_mid_/.test(f))delete p[f];});if(p.s)p.s=p.s.join('').replace(/3+$/,'');});});
      Object.values(o.matchLineups||{}).forEach(l=>{delete l.sessDate;});return o;};
    if(!r)r=first(strip(G),strip(a),'');
-   if(!r){const o={},n={};Object.keys(a).concat(Object.keys(b)).forEach(k=>{if(['db','matchLineups','auditLog','trash','newsSeen','notifSeen','notifDismissed','automationStatus','trainers','adminAuth'].concat(UQ_TOP).includes(k))return;const d=first(norm(b[k]),norm(a[k]),k);if(d)r='nicht dabei: '+d;});}
+   if(!r){const o={},n={};Object.keys(a).concat(Object.keys(b)).forEach(k=>{if(['db','matchLineups','auditLog','trash','newsSeen','notifSeen','notifDismissed','automationStatus','trainers','adminAuth'].concat(TOPS).includes(k))return;const d=first(norm(b[k]),norm(a[k]),k);if(d)r='nicht dabei: '+d;});}
   }catch(e){r='zurück: '+e.message;}finally{G=keep;}
   return r;};
  // 2b a change of the data that no step has recorded: neither to be undone nor kept without internet

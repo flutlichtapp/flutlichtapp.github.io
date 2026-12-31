@@ -21,7 +21,11 @@ let _s=+SEED*7919+13;const rnd=()=>{_s=(_s*1103515245+12345)&0x7fffffff;return _
  const STUB=()=>{window.print=()=>{};window.open=()=>({document:{write(){},close(){},open(){},title:'',body:{},head:{appendChild(){}},createElement:()=>({}),querySelector:()=>null,querySelectorAll:()=>[],fonts:{ready:Promise.resolve()}},focus(){},print(){},close(){},addEventListener(){},setTimeout(){},location:{},closed:false});
   addEventListener('unhandledrejection',e=>{(window.__rej=window.__rej||[]).push(String(e.reason&&e.reason.message||e.reason).slice(0,200));});
   navigator.share=undefined;};await p.evaluate(STUB);await p.context().addInitScript(STUB);
- const DATA=!WHO.startsWith('spieler')&&!process.env.NODATA;if(DATA){await p.evaluate(fill);await p.evaluate(INV);if(process.env.UNPAD!=='0')await p.evaluate(()=>{Object.values(G.db).forEach(D=>{if(D&&Array.isArray(D.sessions))D.sessions.forEach(s=>{if(s&&s.date)s.date=s.date.replace(/ 0(\d)\./,' $1.');});});render();hxGo('home');});}
+ const DATA=!WHO.startsWith('spieler')&&!process.env.NODATA;if(DATA){await p.evaluate(fill);
+  // two tournaments (1.2.192): one with its results, one still to come
+  await p.evaluate(()=>{const D=cd(),n=i=>D.players[i].name,add=(d,l,tur)=>insertSorted(D,Object.assign({date:d,month:moFromDisp(d),type:'match',mk:'tur',homeAway:'away',label:l,time:'10:00',duration:240,comments:[]},tur?{tur}:{}));
+   add('So 20.12','Hallencup Lindenau',{g:[{k:1,o:'TuS Lindenau II',f:2,a:1,sc:[n(3),n(5)]},{k:2,o:'SV Westfeld',f:0,a:0},{k:3,f:1,a:4}],pl:3,of:8,t:1,by:'Ole Test'});add('So 17.01','TuS Talblick');_ayApplyAll();render();});
+  await p.evaluate(INV);if(process.env.UNPAD!=='0')await p.evaluate(()=>{Object.values(G.db).forEach(D=>{if(D&&Array.isArray(D.sessions))D.sessions.forEach(s=>{if(s&&s.date)s.date=s.date.replace(/ 0(\d)\./,' $1.');});});render();hxGo('home');});}
  const url=p.url();let lastNav=navs;
  const note=(k,x)=>{if(!found.has(k)){found.set(k,{n:0,x,hist:hist.slice(-9)});console.log('## '+k+(x?'  || '+x:'')+'\n'+hist.slice(-9).map(h=>'     '+h).join('\n'));}found.get(k).n++;};
  for(let i=0;i<+STEPS;i++){

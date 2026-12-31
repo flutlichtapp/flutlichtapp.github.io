@@ -558,9 +558,9 @@ function renderReport(r){
   const sessHtml=(wk.sessions||[]).map(s=>{
     const isMatch=s.type==='match';
     return `<div class="sess-row">
-      <span class="sess-ico">${isMatch?'\u26bd':'\ud83c\udfc3'}</span>
+      <span class="sess-ico">${s.tur?'\ud83c\udfc6':isMatch?'\u26bd':'\ud83c\udfc3'}</span>
       <span class="sess-date">${esc(s.date)}</span>
-      <span class="sess-type">${isMatch?'Spiel':'Training'}</span>
+      <span class="sess-type">${s.tur?'Turnier':isMatch?'Spiel':'Training'}</span>
       ${s.label?`<span class="sess-label">${esc(s.label)}</span>`:''}
     </div>`;
   }).join('');
@@ -595,7 +595,7 @@ function renderReport(r){
     // Nothing held yet this week. If sessions are still coming, say so —
     // "keine Termine" would be wrong then.
     const up=(r.week&&Array.isArray(r.week.upcoming))?r.week.upcoming:[];
-    const upTxt=up.map(u=>esc(u.date)+(u.time?' '+esc(u.time):'')+' \u00b7 '+(u.type==='match'?('Spiel'+(u.label?' gegen '+esc(u.label):'')):'Training')).join('<br>');
+    const upTxt=up.map(u=>esc(u.date)+(u.time?' '+esc(u.time):'')+' \u00b7 '+(u.tur?'Turnier'+(u.label?' '+esc(u.label):''):u.type==='match'?('Spiel'+(u.label?' gegen '+esc(u.label):'')):'Training')).join('<br>');
     html+=`<div class="sec fade-seq" style="animation-delay:.05s">
       <div class="empty-week">
         <div class="empty-week-ico">${up.length?'\u23f3':'\u2615'}</div>

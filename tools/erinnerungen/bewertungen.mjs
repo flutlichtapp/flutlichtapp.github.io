@@ -15,7 +15,7 @@
 // waren und nicht bewertet haben (1.2.175); hier sieht man, wie eng die
 // Bewertungen eines Termins beieinander liegen.
 //   node bewertungen.mjs        (FIREBASE_SERVICE_ACCOUNT im Umfeld)
-import { decode, sortKey, berlin, metaKey, notUsed } from './lib.mjs';
+import { decode, sortKey, berlin, metaKey, notUsed, isTur } from './lib.mjs';
 
 export const MED_MIN = 5;   // wie RPE_EST_MIN in der App
 const hasTel = p => String((p && p.phone) || '').replace(/\D/g, '').length >= 6;
@@ -32,7 +32,7 @@ export function summary(blk, season, now, n = 12) {
   S.forEach((s, si) => {
     if (!s || !s.date) return;
     const day = sortKey(s.date, season);
-    if (!day || day >= today) return;
+    if (!day || day >= today || isTur(s)) return;   // nobody is asked about a tournament
     const k = metaKey(s);
     let here = 0, tel = 0, app = 0, rated = 0, same = 0, later = 0, nd = 0, nu = 0;
     const vals = [];

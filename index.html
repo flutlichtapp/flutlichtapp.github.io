@@ -295,6 +295,27 @@ button.sb-card{border:1px solid var(--hx-line,var(--gl));background:var(--hx-car
 .st-cards{white-space:nowrap;}
 .st-cards b{font-size:.72rem;margin:0 2px 0 1px;}
 .sb-hsub{font-size:var(--fs-sm);color:rgba(255,255,255,.55);margin-top:2px;}
+/* 1.2.192 the games of a tournament */
+.tur-g .sb-h{align-items:center;margin-bottom:8px;}
+.tur-g .sb-h em{font-style:normal;font-size:.8rem;font-weight:700;}
+.tur-g .sb-h .sb-x{margin-left:auto;}
+.tur-o,.tur-pr input,.tur-sel{height:42px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font:600 1rem 'Barlow',sans-serif;color-scheme:dark;}
+.tur-o{width:100%;padding:0 12px;}
+.tur-o::placeholder{color:rgba(255,255,255,.5);font-weight:500;}
+.tur-r{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:4px 10px;max-width:440px;margin:10px auto 4px;}
+.tur-s{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.tur-s small{font-size:.76rem;font-weight:600;color:rgba(255,255,255,.62);}
+.tur-s .sb-step-s button{width:46px;height:42px;}
+.tur-s .sb-step-s b{min-width:1.5em;font-size:1.9rem;line-height:1;}
+.tur-c{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;line-height:42px;color:rgba(255,255,255,.5);}
+.tur-sc{margin-top:10px;align-items:center;}.tur-sc>*{margin:0;}
+.tur-sc .rc-sc i{font-size:1.1rem;line-height:1;opacity:.8;}
+.tur-sel{height:36px;max-width:100%;padding:0 10px;border:1px dashed rgba(255,255,255,.32);border-radius:999px;background:transparent;font-size:.86rem;cursor:pointer;}
+.tur-sel option,.tur-sel optgroup{color:#0E2350;background:#fff;}
+.tur-g .sb-hint{margin-top:6px;}
+.tur-add{margin:0 0 12px;}.tur-add[hidden]{display:none;}
+.tur-pr{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:.88rem;font-weight:600;color:rgba(255,255,255,.8);}
+.tur-pr input{width:68px;padding:0 8px;text-align:center;}
 .rc-foot{flex-shrink:0;padding:var(--sp-3) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.1);display:flex;gap:var(--sp-2);}
 .rc-fb{flex:1;padding:13px;border-radius:var(--r-md);border:none;font-family:'Barlow',sans-serif;font-size:var(--fs-md);font-weight:700;cursor:pointer;transition:transform .12s;}
 .rc-fb:active{transform:scale(.97);}
@@ -2576,6 +2597,14 @@ body.player-mode .fl .hub-res .hub-score{width:58px;min-width:58px;height:46px;f
 body.player-mode .fl .hub-res-w .hub-score{background:var(--fl-yes);}
 body.player-mode .fl .hub-res-d .hub-score{background:var(--fl-exc);color:#2A1D02;}
 body.player-mode .fl .hub-res-l .hub-score{background:var(--fl-no);color:#2A0B06;}
+body.player-mode .fl .hub-card.hub-tur{align-items:flex-start;}
+body.player-mode .fl .hub-tur .hub-score{background:var(--fl-lamp-hi);color:#2A1D02;}
+body.player-mode .fl .hub-tur .hub-score svg{width:24px;height:24px;}
+body.player-mode .fl .hub-tur-g{list-style:none;margin:9px 0 1px;padding:0;display:grid;gap:5px;}
+body.player-mode .fl .hub-tur-g li{display:flex;align-items:baseline;gap:9px;min-width:0;font-size:13.5px;color:var(--fl-ink2);}
+body.player-mode .fl .hub-tur-g b{flex:0 0 34px;font-size:14px;font-variant-numeric:tabular-nums;color:var(--fl-ink);}
+body.player-mode .fl .hub-tur-g .w b{color:var(--fl-yes);}body.player-mode .fl .hub-tur-g .l b{color:var(--fl-no);}
+body.player-mode .fl .hub-tur-g span{overflow-wrap:anywhere;}
 body.player-mode .fl .hub-res .hub-txt span.hub-res-me{color:var(--fl-lamp-hi);font-weight:600;font-size:13.5px;}
 body.player-mode .fl .hub-news{display:flex;gap:12px;align-items:flex-start;margin:0 0 4px;padding:13px 14px;border-radius:16px;background:var(--fl-surface);border:1px solid var(--fl-line);border-left:3px solid var(--fl-lamp);}
 body.player-mode .fl .hub-news .hub-ic{font-size:20px;}
@@ -2964,6 +2993,7 @@ html:has(body.hub-mode){background:#080f22;}
 .wr2-pct{font-weight:700;}
 .wr2-pct.good{color:#1a7a40;}.wr2-pct.mid{color:#a56a0a;}.wr2-pct.bad{color:#c0392b;}
 .wr2-match{display:flex;flex-direction:column;gap:8px;}
+.wr2-tur{font-size:.88rem;}.wr2-tur b{display:inline-block;min-width:2.6em;font-variant-numeric:tabular-nums;}
 .wr2-scorers{display:flex;flex-wrap:wrap;gap:6px;}
 .wr2-sc{padding:4px 10px;border-radius:var(--r-pill,999px);background:var(--ow);border:1px solid var(--gl);font-size:.78rem;font-weight:600;cursor:pointer;}
 .wr2-perf{display:flex;gap:12px;font-size:.8rem;font-weight:700;align-items:center;}
@@ -7866,24 +7896,26 @@ if(window._fbBlocked){
 
 <!-- Add Match -->
 <div class="mo" id="moMatch" style="z-index:860;"><div class="mob" style="width:370px;">
-  <h3>Spiel hinzufügen</h3>
+  <h3 id="newMatchH">Spiel hinzufügen</h3>
+  <label>Art</label>
+  <div class="radio-row" id="newMatchMk">
+    <div class="radio-opt sel" id="mk-liga" onclick="setMK('liga')">Meisterschaft</div>
+    <div class="radio-opt" id="mk-test" onclick="setMK('test')">Testspiel</div>
+    <div class="radio-opt" id="mk-tur" onclick="setMK('tur')">Turnier</div>
+  </div>
   <label>Datum</label><input type="date" id="newMatchDate"/>
-  <label>Uhrzeit</label><input type="time" id="newMatchTime" value="15:00"/>
-  <label>Gegner</label><input type="text" id="newMatchLabel" list="gegner-list" placeholder="z.B. SV Musterstadt"/>
+  <label id="newMatchTimeL">Uhrzeit</label><input type="time" id="newMatchTime" value="15:00"/>
+  <label id="newMatchLabelL">Gegner</label><input type="text" id="newMatchLabel" list="gegner-list" placeholder="z.B. SV Musterstadt"/>
   <datalist id="gegner-list"></datalist>
   <label>Heim / Auswärts</label>
   <div class="radio-row">
     <div class="radio-opt sel" id="ha-home" onclick="setHA('home')">Heim</div>
     <div class="radio-opt" id="ha-away" onclick="setHA('away')">Auswärts</div>
   </div>
-  <label>Art</label>
-  <div class="radio-row">
-    <div class="radio-opt sel" id="mk-liga" onclick="setMK('liga')">Meisterschaft</div>
-    <div class="radio-opt" id="mk-test" onclick="setMK('test')">Testspiel</div>
-  </div>
   <label>Ort</label>
   <div class="loc-field" id="newMatchLocWrap"></div>
-  <label>Dauer (Minuten)</label><input type="number" id="newMatchDur" value="90" min="15" max="240" step="5"/>
+  <label id="newMatchDurL">Dauer (Minuten)</label><input type="number" id="newMatchDur" value="90" min="15" max="240" step="5"/>
+  <p class="note" id="newMatchTur" hidden>Ein Termin für den ganzen Tag: Die Spieler sagen zu oder ab, ihr legt Kader und Treffpunkt fest, danach tragt ihr die einzelnen Spiele ein.</p>
   <div class="mob-btns">
     <button class="btn bp" onclick="addMatch()">Eintragen</button>
     <button class="btn bs" onclick="closeM('moMatch')">Abbrechen</button>
@@ -8001,12 +8033,12 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.191'; // v1.2.191: Spieler: ein Termin, der schon läuft oder vorbei ist, fragt nicht mehr nach der Zusage; „Diese Woche“ zählt nur, was eingetragen ist; Testspiele stehen dabei.
-const APP_VERSION_LABEL='1.2.191';
+const APP_VERSION='1.2.192'; // v1.2.192: Turnier als eigene Art: ein Termin mit Name, Kader und Treffpunkt, Ergebnisse der einzelnen Spiele und Platz; zählt nicht in Bilanz, Spielzeit und Belastung.
+const APP_VERSION_LABEL='1.2.192';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
-const APP_RELEASE_TS=1798732163051; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
+const APP_RELEASE_TS=1798738047179; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
 // ── Neu in Flutlicht (1.2.63) ──────────────────────────────────
 // News for the trainers, newest first. Rules (Artem 27./28.10.):
 // - only what changes their routine or a new tool they will use — not small
@@ -8028,6 +8060,7 @@ const _dotJoin=(...a)=>a.map(x=>String(x||'').trim()).filter(Boolean).join(' \u0
 function _clubSlug(){return (_clubName()||'Flutlicht').replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g,'-').replace(/^-|-$/g,'')||'Flutlicht';}
 function _clubInfo(){const c=(G&&G.club&&typeof G.club==='object')?G.club:{};return {name:_clubName(),resp:String(c.resp||''),addr:String(c.addr||''),mail:String(c.mail||''),dsb:String(c.dsb||'')};}
 const APP_NEWS=[
+  {id:'20261231-4',d:'31.12.',t:'Turnier',x:'Ein Hallenturnier trägst du jetzt als ein Spiel mit der Art „Turnier“ ein: Kader, Treffpunkt und Turnierplan gehen an die Spieler wie sonst auch, danach kommen die einzelnen Ergebnisse und der Platz dazu.',go:['Zum Kalender',"hxGo('cal')"]},
   {id:'20261231-3',d:'31.12.',t:'Ohne Empfang eintragen',x:'Was du in der Kabine ohne Netz einträgst, bleibt auf dem Handy und geht von selbst raus, sobald wieder Empfang da ist – auch wenn du die App zwischendurch schließt. Auch den Trainingsplan siehst du auf dem Platz ohne Netz.'},
   {id:'20261231-2',d:'31.12.',t:'Länger nicht da',x:'Sagt dir ein Spieler, dass er länger fehlt, trägst du es einmal ein: am Termin auf seinen Namen tippen oder im Profil unter „Status“. Alle Termine in der Zeit sind dann erledigt, auch die, die noch dazukommen.'},
   {id:'20261231-1',d:'31.12.',t:'Für die Winterpause: Gesprächsbogen und Kadertiefe',x:'Im Spielerprofil druckst du eine Seite für das Gespräch: Training, Spielzeit, Ziele und Platz zum Schreiben. Im Saisonkader zeigt „Kadertiefe“, auf welcher Position euch jemand fehlt – jetzt und ab Sommer.',go:['Zur Kadertiefe','depthOpen()']},
@@ -10193,10 +10226,10 @@ function _uqBlock(k,x,y,add,all){
     if(so[i]<0){add({id:'S|'+k+'|'+S[0],ty:'S',k,s:S,o:null,n:s});return;}
     const q=x.sessions[so[i]],put=(path,o,n)=>{
       const e={id:'q|'+k+'|'+S[0]+'|'+path.join('|'),ty:'q',k,s:S,path,o,n};
-      if(/^(rep\|(t|by)|rpeGrp|subIn)$/.test(path.join('|')))e.fol='rep';
+      if(/^((rep|tur)\|(t|by)|rpeGrp|subIn)$/.test(path.join('|')))e.fol='rep';
       add(e);
     };
-    _uqWalk(q,s,[],1,(path,o,n)=>{if(path[0]==='month')return;if(path[0]==='rep')_uqWalk(o,n,path,1,put);else put(path,o,n);});   // the report by its parts, the rest as a whole; the month comes with the date
+    _uqWalk(q,s,[],1,(path,o,n)=>{if(path[0]==='month')return;if(path[0]==='rep'||path[0]==='tur')_uqWalk(o,n,path,1,put);else put(path,o,n);});   // the report and the tournament by their parts, the rest as a whole; the month comes with the date
   });
 }
 function _uqLu(lu,pl,back){
@@ -10267,7 +10300,7 @@ function _uqBoth(o,n,c){
   if(!gone.every(x=>has(c,x)))return null;
   return c.filter(x=>!has(gone,x)).concat(neu.filter(x=>!has(c,x)));
 }
-const _uqMix=(e,cur)=>(e.ty==='x'||/^(comments|prb)$/.test(e.path&&e.path[0]))?_uqBoth(e.o,e.n,cur):null;
+const _uqMix=(e,cur)=>(e.ty==='x'||/^(comments|prb)$/.test(e.path&&e.path[0])||(e.path||[]).join('|')==='tur|g')?_uqBoth(e.o,e.n,cur):null;
 // Nobody has decided about him yet: open, said yes, or set to „nicht im Kader“ by the app after kick-off
 function _uqUndecided(e,c,v){
   if(e.f!=='s')return false;
@@ -10408,7 +10441,7 @@ function _uqFlag(){
 function _uqTxt(e){
   const day=e.s?String(e.s[0]).split('|')[0]+' ':'',nm=()=>{const n=String(e.p[1]).split('|')[0],D=e.k&&G.db[e.k],p=((D&&D.players)||[]).find(x=>x&&x.name===n);return p?getDisplayName(p):n;};
   const f=e.path||[],F={s:'Anwesenheit',perf:'Einsatz',rpe:'Belastung',rpeMin:'Minuten',physio:'Physio',goals:'Tore',assists:'Vorlagen',cards:'Karte'},
-    R={f:'eigene Tore',a:'Gegentore',st:'Startelf',sub:'Wechsel',ban:'Sperre',off:'Platzverweis',why:'Grund der Roten Karte'},Q={comments:'Notiz',rv:'Rückblick',squad:'Kader',rep:'Spielbericht'},
+    R={f:'eigene Tore',a:'Gegentore',st:'Startelf',sub:'Wechsel',ban:'Sperre',off:'Platzverweis',why:'Grund der Roten Karte'},Q={comments:'Notiz',rv:'Rückblick',squad:'Kader',rep:'Spielbericht',tur:'Turnier'},
     X={calEvents:'Termin',seasonLineups:'Saisonkader',slpConfirmations:'Saisonkader',lineups:'Aufstellung',messages:'Nachricht',quickLinks:'Links',sessionTemplates:'Vorlagen',club:'Verein',clubName:'Verein',clubLogo:'Vereinswappen',userAutomation:'Benachrichtigungen'},
     U={abs:'Absagen',meet:'Treffpunkt',wt:'Wochenthemen',autoYes:'Zusagen',st:'Status der Spieler',ak:'Altersklasse',dur:'Spieldauer',bank:'Ersatzbank',disc:'Trainingsregel',perf:'Einsatz',ast:'Vorlagen',cards:'Karten',zl:'Ziele',fdb:'fussball.de'};
   if(e.ty==='l'||e.ty==='k')return ['Saisonkader',e.ty==='k'?nm():'Plan'];
@@ -10430,7 +10463,7 @@ function _uqTxt(e){
   if(e.ty==='p')return [nm(),f[0]==='ziele'?'Ziele':f[0]==='abw'?'Abwesenheit':f[0]==='prb'?'Eindruck':'Profil'];
   if(e.ty==='S')return ['Neuer Termin',day.trim()];
   if(e.ty==='m')return [e.vr!=null?'Eigene Aufstellung':'Aufstellung',day.trim()];
-  if(e.ty==='q')return [(Q[f[0]]||'Termin')+' '+day.trim(),f[0]==='rep'?(R[f[1]]||'Eintrag'):'Eintrag'];
+  if(e.ty==='q')return [(Q[f[0]]||'Termin')+' '+day.trim(),f[0]==='rep'?(R[f[1]]||'Eintrag'):f[0]==='tur'?({g:'Spiele',pl:'Platz',of:'Mannschaften'}[f[1]]||'Eintrag'):'Eintrag'];
   return [X[f[0]]||(/^location/.test(f[0])?'Orte':'Mannschaft'),'Einstellung'];
 }
 function _uqVal(e,v,mine){
@@ -13493,8 +13526,8 @@ function buildSearchCorpus(){
         icon:isMatch?'lineup':'cal',
         section:isMatch?'Spiele':'Trainings',
         label:`${s.date}${s.label?' · '+s.label:_focTxt(s)?' · '+_focTxt(s):''}`,
-        meta:[isMatch?(_isTest(s)?'Testspiel':'Spiel'):'Training',isMatch?(s.homeAway==='home'?'Heim':'Auswärts'):'',s.time||''].filter(Boolean).join(' · '),
-        searchText:[s.date,s.label,s.focus,s.focus2,s.note,isMatch?'spiel match':'training'].filter(Boolean).join(' ').toLowerCase(),
+        meta:[_isTest(s)?'Testspiel':_evW(s),isMatch?(s.homeAway==='home'?'Heim':'Auswärts'):'',s.time||''].filter(Boolean).join(' · '),
+        searchText:[s.date,s.label,s.focus,s.focus2,s.note,_isTur(s)?'turnier':isMatch?'spiel match':'training'].filter(Boolean).join(' ').toLowerCase(),
         action:()=>{closeSearch();openSessStats&&openSessStats(si);}
       });
     });
@@ -13554,10 +13587,10 @@ function buildSearchCorpus(){
   if(!reduced){
     if(ed){
       const now=S.map((x,si)=>si).filter(si=>S[si]&&S[si].date&&_isSessRollCallTime(si)).pop(),nx=S.findIndex((x,si)=>x&&x.type==='training'&&x.date&&!sessTookPlace(x)&&_dbSortKey(x.date,UI.currentSeason)>=todaySK());
-      if(now!=null)add('table','Anwesenheit erfassen',S[now].date+(S[now].type==='match'?' · Spiel':' · Training'),()=>rcOpen(now));
+      if(now!=null)add('table','Anwesenheit erfassen',S[now].date+' · '+_evW(S[now]),()=>rcOpen(now));
       if(nx>=0&&typeof tplOpen==='function')add('clip','Training planen',S[nx].date+(S[nx].time?' · '+S[nx].time:''),()=>tplOpen(nx));
       add('plus','Training hinzufügen','Neuer Termin',()=>openM('moSession'));
-      add('plus','Spiel hinzufügen','Meisterschaft oder Testspiel',()=>openM('moMatch'));
+      add('plus','Spiel hinzufügen','Meisterschaft, Testspiel oder Turnier',()=>openM('moMatch'));
       add('plus','Spieler hinzufügen','Name, Nummer, Position',()=>openM('moAddPlayer'));
       add('send','Nachricht senden','An einen Trainer',()=>openMsgComposer());
     }
@@ -14097,7 +14130,20 @@ function applyCollapse(){document.body.classList.toggle('no-photos',!colState.ph
 function zoom(d){zoomLvl=d===0?100:Math.min(150,Math.max(50,zoomLvl+d));applyZoom();saveVS();const l2=document.getElementById('zoomLbl2');if(l2)l2.textContent=zoomLvl+'%';}
 function applyZoom(){document.getElementById('tableWrap').style.zoom=zoomLvl/100;const l2=document.getElementById('zoomLbl2');if(l2)l2.textContent=zoomLvl+'%';}
 let newMatchMK='liga';
-function setMK(v){newMatchMK=v;['liga','test'].forEach(k=>document.getElementById('mk-'+k).classList.toggle('sel',k===v));}
+function setMK(v){
+  const el=id=>document.getElementById(id),tur=v==='tur',ch=tur!==(newMatchMK==='tur');
+  newMatchMK=v;['liga','test','tur'].forEach(k=>el('mk-'+k).classList.toggle('sel',k===v));
+  if(!ch)return;
+  // A tournament has a name instead of an opponent, takes some hours and is mostly somewhere else (1.2.192)
+  el('newMatchH').textContent=tur?'Turnier hinzufügen':'Spiel hinzufügen';
+  el('newMatchTimeL').textContent=tur?'Beginn':'Uhrzeit';el('newMatchLabelL').textContent=tur?'Name des Turniers':'Gegner';
+  el('newMatchDurL').textContent=tur?'Dauer insgesamt (Minuten)':'Dauer (Minuten)';el('newMatchTur').hidden=!tur;
+  const l=el('newMatchLabel'),d=el('newMatchDur');l.placeholder=tur?'z.B. Hallencup Musterstadt':'z.B. SV Musterstadt';
+  if(tur)l.removeAttribute('list');else l.setAttribute('list','gegner-list');
+  d.max=tur?TUR_MAX:240;d.value=tur?TUR_MIN:matchMin();
+  setHA(tur?'away':'home');
+}
+const TUR_MAX=720;
 function setHA(v){newMatchHA=v;document.getElementById('ha-home').classList.toggle('sel',v==='home');document.getElementById('ha-away').classList.toggle('sel',v==='away');}
 
 // ══════════════════════════════
@@ -14386,9 +14432,9 @@ function mxHead(){
     }
     const s=c.it.s,si=c.it.si,isMat=s.type==='match',isNext=si===nextIdx;
     const parts=s.date.split(' ');const dow=parts[0]||'';const dmy=parts[1]||s.date;
-    r2+=`<th class="dth${isMat?' match-col':''}${isNext?' next-col':''}"${dm?` data-mx="${dm}"`:''} data-wk="${c.w.wk}"${si===MX._nm?' title="Nächstes Spiel"':''} onclick="openSessFromMain(${si})">`;
+    r2+=`<th class="dth${isMat?' match-col':''}${isNext?' next-col':''}"${dm?` data-mx="${dm}"`:''} data-wk="${c.w.wk}"${si===MX._nm?` title="Nächstes ${_evW(s)}"`:''} onclick="openSessFromMain(${si})">`;
     const isToday=c.it.k===todaySK();
-    r2+=`<span class="ddow">${isMat?'⚽':''} ${isToday?'<b class="dtoday">heute</b>':dow}</span>`;
+    r2+=`<span class="ddow">${isMat?_evIc(s):''} ${isToday?'<b class="dtoday">heute</b>':dow}</span>`;
     r2+=`<span class="dnum">${dmy}</span>`;
     if(!ro)r2+=`<button class="dcb" onclick="event.stopPropagation();delSess(${si})">✕</button>`;
     r2+=`</th>`;
@@ -15330,7 +15376,7 @@ function renderPlayerFront(p,pi){
                   4:['Angemeldet','ok'],3:['Noch offen','warn']}[v]||['Noch offen','warn'];
       const isM=found.s.type==='match';
       nx.innerHTML=`<div class="ps-next ps-next-${meta[1]}">
-        <span class="ps-next-ic">${isM?'\u26bd':'\ud83c\udfc3'}</span>
+        <span class="ps-next-ic">${_evIc(found.s)}</span>
         <span class="ps-next-txt">${escapeHtml(found.s.date||'')}${found.s.time?' \u00b7 '+escapeHtml(found.s.time):''}</span>
         <span class="ps-next-st">${meta[0]}</span>
       </div>`;
@@ -15617,7 +15663,7 @@ function computeNotifications(){
     const todaySK_=todaySK();
     const weekEnd=new Date(today);weekEnd.setDate(today.getDate()+6);
     const endSK=weekEnd.getFullYear()*10000+(weekEnd.getMonth()+1)*100+weekEnd.getDate();
-    let trainings=0,matches=0;
+    let trainings=0,matches=0,turs=0;
     const items=[];
     teams.forEach(team=>{
       seasons.forEach(season=>{
@@ -15629,6 +15675,7 @@ function computeNotifications(){
           const k=_dbSortKey(s.date,season); // the year of its own season
           if(k>=todaySK_&&k<=endSK){
             if(s.type==='training')trainings++;
+            else if(_isTur(s))turs++;
             else if(s.type==='match')matches++;
             items.push({s,team,season});
           }
@@ -15638,7 +15685,7 @@ function computeNotifications(){
     if(items.length>0){
       const wk=isoWeekKey(today);
       const subParts=items.map(it=>{
-        const ic=it.s.type==='match'?'⚽':'🏃';
+        const ic=_evIc(it.s);
         const teamPart=teams.length>1?` (${it.team})`:'';
         return `${ic} ${it.s.date}${it.s.time?' '+it.s.time:''}${teamPart}`;
       });
@@ -15646,6 +15693,7 @@ function computeNotifications(){
       const parts=[];
       if(trainings)parts.push(`${trainings} Training${trainings!==1?'s':''}`);
       if(matches)parts.push(`${matches} Spiel${matches!==1?'e':''}`);
+      if(turs)parts.push(`${turs} Turnier${turs!==1?'e':''}`);
       title+=parts.join(', ');
       notifs.push({
         id:`weekly_${wk}`,
@@ -16188,7 +16236,7 @@ function renderMobileAtt(){
     if(mo!==lastMo){barHtml+=`<span class="hxl-mo">${mo}</span>`;lastMo=mo;}
     const wd=d.toLocaleDateString('de-DE',{weekday:'short'}).replace('.','');
     const isM=s.type==='match',on=si===_maSelectedSi;
-    barHtml+=`<button type="button" class="hxl-sess${isM?' match':''}${on?' on':''}${today&&k<today?' past':''}${k===today?' today':''}" aria-pressed="${on}" aria-label="${escapeHtml(s.date)} ${isM?'Spiel':'Training'}" onclick="${on?`openSessStats(${si})`:`maSelectSession(${si})`}"><small>${wd}</small><b>${d.getDate()}</b><span>${isM?'Spiel':escapeHtml(s.time||'Training')}</span></button>`;
+    barHtml+=`<button type="button" class="hxl-sess${isM?' match':''}${on?' on':''}${today&&k<today?' past':''}${k===today?' today':''}" aria-pressed="${on}" aria-label="${escapeHtml(s.date)} ${_evW(s)}" onclick="${on?`openSessStats(${si})`:`maSelectSession(${si})`}"><small>${wd}</small><b>${d.getDate()}</b><span>${isM?'Spiel':escapeHtml(s.time||'Training')}</span></button>`;
   });
   if(!barHtml)barHtml='<div class="ma-empty">Keine Sessions</div>';
   bar.innerHTML=barHtml;
@@ -16209,11 +16257,11 @@ function renderMobileAtt(){
       // What it is, when and where, and how many are in — the season
       // totals that stood here belong to Statistik
       const si=_maSelectedSi,isM=hs.type==='match',k=_sk(hs);
-      const title=isM?(hs.label||'Spiel'):(hs.focus||'Training');
+      const title=isM?(hs.label||_evW(hs)):(hs.focus||'Training');
       const meta=[];
-      if(hs.time)meta.push(isM?'Anstoß '+hs.time:hs.time+(_hxEnd(hs.time,hs.duration)?' – '+_hxEnd(hs.time,hs.duration):''));
+      if(hs.time)meta.push(isM?(_isTur(hs)?'Beginn ':'Anstoß ')+hs.time:hs.time+(_hxEnd(hs.time,hs.duration)?' – '+_hxEnd(hs.time,hs.duration):''));
       if(_isTest(hs))meta.push('Testspiel');
-      if(isM&&hs.homeAway)meta.push(hs.homeAway==='home'?'Heimspiel':'Auswärts');
+      if(isM&&hs.homeAway)meta.push(hs.homeAway==='home'?(_isTur(hs)?'Heim':'Heimspiel'):'Auswärts');
       if((hs.location||'').trim())meta.push(hs.location.trim());
       const roll=(typeof _isSessRollCallTime==='function')&&_isSessRollCallTime(si);
       const c=_hxCounts(D,si,UI.currentSeason);
@@ -16222,7 +16270,7 @@ function renderMobileAtt(){
         :[['ok',c.yes,_ywFor(hs)],['bad',c.no,'abgesagt'],['warn',c.exc,'entschuldigt'],['open',c.open,'offen']];
       const e=escapeHtml,ed=typeof canEdit==='function'&&canEdit();
       headEl.innerHTML=`<div class="hxl-top">
-          <div class="hxl-tx"><span class="hx-tag${isM?' match':''}">${e(_hxTag(isM,title,k))}</span>
+          <div class="hxl-tx"><span class="hx-tag${isM?' match':''}">${e(_hxTag(isM,title,k,_evW(hs)))}</span>
             <div class="hxl-title">${e(title)}${_f2Html(hs,e)}</div>
             ${meta.length?`<div class="hxl-meta">${e(meta.join(' · '))}</div>`:''}</div>
           <div class="hxl-btns">${roll&&ed?`<button type="button" class="hxl-btn pri" onclick="rcOpen(${si})">Erfassen</button>`:''}<button type="button" class="hxl-btn" onclick="openSessStats(${si})">Öffnen</button></div>
@@ -16529,7 +16577,7 @@ function generateICS(opts){
       const start=new Date(pd.y,pd.m-1,pd.d,h,min);
       const durMin=+s.duration>0?+s.duration:isMatch?105:90;
       const end=new Date(start.getTime()+durMin*60000);
-      const summary=isMatch?('⚽ '+(s.label||'Spiel')):('🏃 Training'+(_focTxt(s)?' · '+_focTxt(s):''));
+      const summary=isMatch?(_evIc(s)+' '+(_isTur(s)?_turNm(s):s.label||'Spiel')):('🏃 Training'+(_focTxt(s)?' · '+_focTxt(s):''));
       const uid=`sess-${team}-${seasonId}-${si}@flutlichtapp.de`;
       lines.push('BEGIN:VEVENT');
       lines.push('UID:'+uid);
@@ -16538,7 +16586,7 @@ function generateICS(opts){
       lines.push('DTEND;TZID=Europe/Berlin:'+_icsFmtDT(end));
       lines.push(_icsFold('SUMMARY:'+_icsEsc(summary)));
       const desc=[];
-      if(isMatch&&s.homeAway)desc.push(s.homeAway==='home'?'Heimspiel':'Auswärtsspiel');
+      if(isMatch&&s.homeAway&&!_isTur(s))desc.push(s.homeAway==='home'?'Heimspiel':'Auswärtsspiel');
       if(s.note)desc.push(s.note);
       if(desc.length)lines.push(_icsFold('DESCRIPTION:'+_icsEsc(desc.join('\n'))));
       if(s.location)lines.push(_icsFold('LOCATION:'+_icsEsc(s.location)));
@@ -17260,6 +17308,7 @@ function _pmSanitizeG(){
           focus2:s.focus2||'',
           // sRPE needs the session length: load = minutes × rating
           duration:typeof s.duration==='number'?s.duration:undefined,
+          mk:_isTur(s)?'tur':_isTest(s)?'test':undefined,tur:_turPl(s),
           // Availability only — the player needs to know the physio is there,
           // not who else signed up.
           physio:(typeof sessPhysioOn==='function'&&sessPhysioOn(s))?true:undefined,
@@ -17607,6 +17656,12 @@ async function pvWriteAll(){
 // (no note, phone, birthdate, Einsatz, Spielberechtigung …)
 const PV_ME=['name','shortname','nr','pos','hidePos','confirmToken','joinDate','trial','probe','pauses','ziele','s','rpe','rpeMin','rpeMeta',
   'physio','ay','excOK','preconfReason','mvpV','goals','assists','seen','push','abw','fotoOk'];
+function _turPl(s){
+  const q=_turSum(s);if(!q)return undefined;
+  const o={g:q.g.map(x=>Object.assign({f:x.f,a:x.a},x.o?{o:x.o}:{}))};
+  if(q.pl)o.pl=q.pl;if(q.of)o.of=q.of;
+  return o;
+}
 // The part of a session a player sees (as _pmSanitizeG)
 function _pvSess(s){
   if(!s)return s;
@@ -17616,6 +17671,8 @@ function _pvSess(s){
   if(typeof s.duration==='number')o.duration=s.duration;
   if(sessPhysioOn(s))o.physio=true;
   if(_isTest(s))o.mk='test';
+  // A tournament: games and place, not who scored (1.2.192)
+  if(_isTur(s)){o.mk='tur';const t=_turPl(s);if(t)o.tur=t;}
   try{const r=mvpResult(s);if(r&&r.winners.length)o.mvpWin=r.winners.slice();}catch(e){}
   // The score of the match report (1.2.44) — nothing else of it: no starting
   // eleven, substitutions, minutes or cards
@@ -17641,7 +17698,7 @@ function _pvBuildSync(team,season){
   players.forEach(p=>{if(p&&p.name){disp[p.name]=getDisplayName(p)||p.name;nr[p.name]=p.nr||'';}});
   sessions.forEach((s,si)=>{
     if(!s||s.type!=='match')return;
-    const w=_mvpSpan(s);if(!w)return;
+    const w=_isTur(s)?null:_mvpSpan(s);if(!w)return;
     if(w.end<now-864e5||w.start>now+14*864e5)return;
     elig[si]=players.filter(p=>mvpEligible(p,s,si,season)).map(p=>p.name);
   });
@@ -18162,7 +18219,7 @@ function _sbRep(s){return (s&&s.rep&&typeof s.rep==='object')?s.rep:null;}
 // null without a starting eleven.
 function sbMinutes(s){
   const r=_sbRep(s);
-  if(!r||!Array.isArray(r.st)||!r.st.length)return null;
+  if(!r||_isTur(s)||!Array.isArray(r.st)||!r.st.length)return null;
   const D=_sbDur(s),on=new Map(),min={};
   r.st.forEach(n=>{on.set(n,0);min[n]=0;});
   // Changes and sendings-off in the order they happened (a change in the
@@ -18223,7 +18280,7 @@ function computePlayTime(block,season,team){
       // there, but could not play; unless he did (then it counts as played)
       if(!inRep){
         try{if(sbBanAt(p,x.si,block,season))return;}catch(e){}
-        if(p.noSb&&!playerSb(p,x.k)&&_mKindOf(x.si,team,season)!=='test')return;
+        if(p.noSb&&!playerSb(p,x.k)&&_mKindOf(x.si,team,season)==='meisterschaft')return;
       }
       const m=inRep?(+x.min[p.name]||0):0;
       poss+=x.dur;mins+=m;
@@ -18265,7 +18322,7 @@ function dbRenderPlayTimeCard(data){
 function sbResult(s){
   // players get only the score (s.res), never the report itself
   const r=_sbRep(s)||(s&&s.res&&typeof s.res==='object'?s.res:null);
-  if(!r||typeof r.f!=='number'||typeof r.a!=='number')return null;
+  if(!r||_isTur(s)||typeof r.f!=='number'||typeof r.a!=='number')return null;
   const k=r.f>r.a?'w':r.f<r.a?'l':'d';
   // ours first: "2:1 Sieg" reads the same at home and away (the report
   // itself shows the board with the home side first, names beside it)
@@ -18380,7 +18437,7 @@ function sbBanAt(p,ti,D,season){
   M.forEach((x,idx)=>{
     if(x.k>=tk)return;
     const c=p.cards[x.i];if(!c)return;
-    const later=M.slice(idx+1).filter(y=>y.k>x.k),off=later.filter(y=>_mkOf(y.i,null,season)!=='test'),nth=off.findIndex(y=>y.i===ti);
+    const later=M.slice(idx+1).filter(y=>y.k>x.k),off=later.filter(y=>_mkOf(y.i,null,season)==='meisterschaft'),nth=off.findIndex(y=>y.i===ti);
     if(c==='r'){
       // Automatic: R.r days, but no more matches of the team than weeks
       // (WDFV youth: 2 weeks, at most 2 Pflichtspiele — JSpO §§ 25 (4), 27 (1)).
@@ -18393,7 +18450,7 @@ function sbBanAt(p,ti,D,season){
       else if(ri.minEnd&&ri.minEnd>_skAdd(x.k,R.r)){if(tk<=ri.minEnd)res={c,si:x.i,until:ri.minEnd,min:true};}
       else{
         const until=_skAdd(x.k,R.r),cap=Math.max(1,Math.round(R.r/7));
-        let nOff=0;const inside=later.filter(y=>{if(y.k>until||nOff>=cap)return false;if(_mkOf(y.i,null,season)!=='test')nOff++;return true;});
+        let nOff=0;const inside=later.filter(y=>{if(y.k>until||nOff>=cap)return false;if(_mkOf(y.i,null,season)==='meisterschaft')nOff++;return true;});
         if(inside.some(y=>y.i===ti))res={c,si:x.i,until:inside.length?inside[inside.length-1].k:until};
       }
     }else if(c==='gr'){
@@ -18440,7 +18497,7 @@ function sbNextBan(p,D,season){
 function _sbFlags(D,season){
   if(!(typeof canEdit==='function'&&canEdit())||!D)return [];
   const out=[],tk=todaySK(),M=_sbMatches(D,season),nm=p=>(getDisplayName?getDisplayName(p):p.name)||'';
-  const next=M.find(x=>x.k>=tk&&!sessTookPlace(x.s,season));
+  const next=M.find(x=>x.k>=tk&&!_isTur(x.s)&&!sessTookPlace(x.s,season));
   if(next&&_skAdd(tk,10)>=next.k){
     (D.players||[]).forEach((p,pi)=>{
       if(!p)return;
@@ -18451,10 +18508,10 @@ function _sbFlags(D,season){
   }
   M.forEach(x=>{
     if(!sessTookPlace(x.s,season)||x.k<_skAdd(tk,-3)||x.k>tk)return;
-    if(sbResult(x.s))return;
+    const tur=_isTur(x.s);if(tur?_turSum(x.s):sbResult(x.s))return;
     const st=new Date();const t=String(x.s.time||'').split(':').map(Number);
     if(x.k===tk&&t.length===2&&(st.getHours()*60+st.getMinutes())<t[0]*60+(t[1]||0)+_sbDur(x.s))return;
-    out.push({lv:1,due:_rpeStartMs(x.s),dot:'#1659B8',who:'Spiel vom '+x.s.date+(x.s.label?' · '+x.s.label:''),what:'Spielbericht fehlt: Ergebnis, Wechsel, Karten',on:`sbOpen(${x.i})`});
+    out.push({lv:1,due:_rpeStartMs(x.s),dot:'#1659B8',who:_evW(x.s)+' vom '+x.s.date+(x.s.label?' · '+x.s.label:''),what:tur?'Ergebnisse fehlen: die Spiele und der Platz':'Spielbericht fehlt: Ergebnis, Wechsel, Karten',on:`sbOpen(${x.i})`});
   });
   return out;
 }
@@ -18463,6 +18520,7 @@ function renderSessReport(si){
   const box=document.getElementById('ss-report-wrap');if(!box)return;
   const D=cd(),s=D&&D.sessions&&D.sessions[si];
   if(!s||s.type!=='match'||!sessTookPlace(s,UI.currentSeason)){box.style.display='none';return;}
+  if(_isTur(s)){_turCard(box,s,si);return;}
   const res=sbResult(s),r=_sbRep(s),mins=sbMinutes(s),e=escapeHtml;
   const used=mins?Object.keys(mins).filter(n=>mins[n]>0).length:0;
   let goals=0,cards={y:0,gr:0,r:0};
@@ -18481,6 +18539,117 @@ function renderSessReport(si){
       <span>${res?(bits.join(' · ')||'Startelf und Wechsel noch offen')+(cardTxt?' · '+cardTxt:''):'Ergebnis, Startelf, Wechsel, Tore und Karten eintragen'}</span></span>
     ${edit?'<span class="rpe-card-chev">›</span>':''}
   </button>`;
+}
+// ══ The results of a tournament (1.2.192) ══
+// The same place as the Spielbericht: a card in the window of the event, behind it the full-screen
+// window. There a list of games – opponent, score, who scored – and the place at the end.
+function _turCard(box,s,si){
+  const q=_turSum(s),e=escapeHtml,edit=canEdit();
+  if(!q&&!edit){box.style.display='none';return;}
+  box.style.display='block';
+  box.innerHTML=`<button type="button" class="rpe-card sb-card${q?'':' rpe-none'}"${edit?` onclick="sbOpen(${si})"`:' disabled'}>
+    <span class="rpe-card-ic">${TUR_IC}</span>
+    <span class="rpe-card-txt"><b>Ergebnisse${q&&q.plT?': <span class="sb-card-res">'+e(q.plT)+'</span>':''}</b>
+      <span>${q?e([q.rec,q.g.length?'Tore '+q.f+':'+q.a:''].filter(Boolean).join(' \u00b7 ')||'Spiele noch offen'):'Die einzelnen Spiele und den Platz eintragen'}</span></span>
+    ${edit?'<span class="rpe-card-chev">\u203a</span>':''}
+  </button>`;
+}
+const TUR_IC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
+// A new game is only on the screen until something is entered: k 0. _turK is what it got then
+let _turNew=false,_turK=0;
+function _turEdit(fn,what,detail,quiet){
+  const D=cd(),s=D&&D.sessions&&D.sessions[_sbSi];if(!_isTur(s)||!canEdit())return;
+  const t=(s.tur&&typeof s.tur==='object')?JSON.parse(JSON.stringify(s.tur)):{};
+  t.g=_turG(t);
+  if(fn(t)===false)return;
+  snap();
+  if(!t.g.length)delete t.g;
+  ['pl','of'].forEach(f=>{if(!(+t[f]>0))delete t[f];});
+  t.t=Date.now();t.by=(CU&&CU.name)||'';
+  if(t.g||t.pl||t.of)s.tur=t;else delete s.tur;
+  saveG();
+  if(what)logAudit(what,s.date+(s.label?' '+s.label:''),typeof detail==='function'?detail(t):(detail||''));
+  if(!quiet)sbRender();
+}
+function _turAt(t,k){
+  k=k||_turK;let x=k?t.g.find(z=>z.k===k):null;
+  if(!x&&k&&k!==_turK)return null;   // taken away meanwhile
+  if(!x){x={k:Math.max(Date.now(),...t.g.map(z=>(+z.k||0)+1)),o:''};t.g.push(x);_turK=x.k;}
+  return x;
+}
+const _turNo=(t,k)=>_turG(t).findIndex(z=>z.k===(k||_turK))+1;
+function turScore(k,f,d){
+  _turEdit(t=>{
+    const x=_turAt(t,k);if(!x)return false;
+    const v=typeof x[f]==='number'?x[f]:null,o=f==='f'?'a':'f';
+    x[f]=v==null?(d>0?1:0):Math.max(0,Math.min(30,v+d));
+    if(typeof x[o]!=='number')x[o]=0;   // the first tap: the other side has none yet
+  },'Turnier: Ergebnis',t=>{const x=t.g.find(z=>z.k===(k||_turK));return x?'Spiel '+_turNo(t,k)+': '+x.f+':'+x.a+(x.o?' gegen '+x.o:''):'';});
+}
+// Names and numbers that are typed: saved without painting anew, or the button tapped next is gone
+function turOpp(k,v){
+  v=String(v||'').trim().slice(0,60);
+  _turEdit(t=>{const x=(k||_turK)?_turAt(t,k):v?_turAt(t,0):null;if(!x||x.o===v)return false;x.o=v;},'Turnier: Gegner',t=>'Spiel '+_turNo(t,k)+(v?': '+v:''),true);
+}
+function turPl(f,v){
+  const n=Math.round(+v),ok=String(v).trim()!==''&&isFinite(n)&&n>=1&&n<=200?n:0;
+  _turEdit(t=>{if((+t[f]||0)===ok)return false;t[f]=ok;},'Turnier: Platz',t=>[t.pl?'Platz '+t.pl:'',t.of?t.of+' Mannschaften':''].filter(Boolean).join(', '),true);
+}
+function turGoal(k,pi){
+  const p=cd().players[+pi];if(!p||!p.name)return;
+  _turEdit(t=>{const x=_turAt(t,k);if(!x)return false;x.sc=(Array.isArray(x.sc)?x.sc:[]).concat(p.name);},'Turnier: Tor',t=>'Spiel '+_turNo(t,k)+': '+(getDisplayName?getDisplayName(p):p.name));
+}
+function turGoalX(k,i){
+  let n='';
+  _turEdit(t=>{const x=_turAt(t,k),l=x&&Array.isArray(x.sc)?[...new Set(x.sc)]:[];n=l[i];if(!n)return false;x.sc.splice(x.sc.lastIndexOf(n),1);if(!x.sc.length)delete x.sc;},'Turnier: Tor entfernt',t=>'Spiel '+_turNo(t,k)+': '+n);
+}
+function turDel(k){
+  k=k||_turK;
+  const x=_turG(cd().sessions[_sbSi].tur).find(z=>z.k===k);
+  if(!x){_turNew=false;_turK=0;sbRender();return;}
+  if((typeof x.f==='number'||x.o)&&!confirm('Dieses Spiel entfernen?'+(x.o?'\n\n'+(typeof x.f==='number'?x.f+':'+x.a+' ':'')+'gegen '+x.o:'')))return;
+  _turEdit(t=>{t.g=t.g.filter(z=>z.k!==k);},'Turnier: Spiel entfernt',x.o||'');
+}
+function turAdd(){
+  _turNew=true;_turK=0;sbRender();
+  const l=document.querySelectorAll('#sb-body .tur-g'),b=document.querySelector('#sb-body .tur-add');
+  if(l.length)try{(b||l[l.length-1]).scrollIntoView({block:'nearest'});l[l.length-1].querySelector('.sb-step button:last-child').focus({preventScroll:true});}catch(e){}
+}
+function _turRender(body){
+  const D=cd(),si=_sbSi,s=D.sessions[si],season=UI.currentSeason,e=escapeHtml,t=(s.tur&&typeof s.tur==='object')?s.tur:{};
+  const nm=p=>(getDisplayName?getDisplayName(p):p.name)||'',G0=_turG(t),q=_turSum(s);
+  const k0=_turK;if(_turK){_turNew=false;_turK=0;}   // what was new is in the list now
+  const L=G0.concat(_turNew||!G0.length?[{k:0,o:''}]:[]);
+  // Who can have scored: whoever was there; before the roll call the squad, without one who said yes
+  const pIdx=x=>{const i=POS.indexOf(x);return i<0?99:i;},sq=_sqOf(s),v=x=>(Array.isArray(x.p.s)&&si<x.p.s.length)?x.p.s[si]:3;
+  const all=(D.players||[]).map((p,pi)=>({p,pi})).filter(x=>x.p&&x.p.name&&(typeof _sessAfterJoin!=='function'||_sessAfterJoin(x.p,s,season)))
+    .sort((a,b)=>(pIdx(a.p.pos)-pIdx(b.p.pos))||((+a.p.nr||999)-(+b.p.nr||999)));
+  const there=all.filter(x=>{const z=v(x);return z===1||(z!==0&&z!==2&&z!==5&&(sq?sq.p.includes(x.p.name):z===4));}),rest=all.filter(x=>!there.includes(x));
+  const opt=x=>`<option value="${x.pi}">${e((x.p.nr?x.p.nr+' ':'')+nm(x.p))}</option>`;
+  const opts='<option value="">+ Torschütze</option>'+there.map(opt).join('')+(rest.length?(there.length?'<optgroup label="Weitere Spieler">':'')+rest.map(opt).join('')+(there.length?'</optgroup>':''):'');
+  const step=(x,f,l,no)=>`<div class="tur-s"><small>${l}</small><div class="sb-step sb-step-s"><button type="button" onclick="turScore(${x.k},'${f}',-1)" aria-label="Spiel ${no}, ${l}: ein Tor weniger">\u2212</button><b>${typeof x[f]==='number'?x[f]:'\u2013'}</b><button type="button" onclick="turScore(${x.k},'${f}',1)" aria-label="Spiel ${no}, ${l}: ein Tor mehr">+</button></div></div>`;
+  let h=L.map((x,i)=>{
+    const no=i+1,has=typeof x.f==='number'&&typeof x.a==='number',w=!has?'':x.f>x.a?'w':x.f<x.a?'l':'d',sc=Array.isArray(x.sc)?x.sc:[],n=sc.length;
+    const chips=[...new Set(sc)].map((z,j)=>{const p=(D.players||[]).find(y=>y&&y.name===z),c=sc.filter(y=>y===z).length,d=p?nm(p):z;
+      return `<button type="button" class="rc-sc on" onclick="turGoalX(${x.k},${j})" aria-label="${e(d)}: ein Tor weniger">${e(d)}${c>1?' \u00d7'+c:''}<i aria-hidden="true">\u2212</i></button>`;}).join('');
+    const hint=!has||!n&&!x.f?'':n>x.f?`${n} Tore zugeordnet, aber nur ${x.f} geschossen`:n&&n<x.f?`${n} von ${x.f} Toren zugeordnet`:'';
+    return `<section class="sb-sec tur-g" aria-label="Spiel ${no}"><div class="sb-h">Spiel ${no}<em class="sb-o-${w}">${{w:'Sieg',d:'Unentschieden',l:'Niederlage'}[w]||''}</em>${x.k||_turNew?`<button type="button" class="sb-x" onclick="turDel(${x.k})" aria-label="Spiel ${no} entfernen">\u2715</button>`:''}</div>
+      <input type="text" class="tur-o" id="tur-o-${x.k}" maxlength="60" value="${e(x.o||'')}" placeholder="Gegner" aria-label="Gegner in Spiel ${no}" autocomplete="off" onchange="turOpp(${x.k},this.value)" onkeydown="if(event.key==='Enter')this.blur()">
+      <div class="tur-r">${step(x,'f','Wir',no)}<span class="tur-c">:</span>${step(x,'a','Gegner',no)}</div>
+      ${has&&x.f?`<div class="rc-sub-c tur-sc">${chips}<select class="tur-sel" id="tur-s-${x.k}" aria-label="Torschütze in Spiel ${no}" onchange="if(this.value)turGoal(${x.k},this.value)">${opts}</select></div>`:chips?`<div class="rc-sub-c tur-sc">${chips}</div>`:''}
+      ${hint?`<div class="sb-hint">${hint}</div>`:''}</section>`;
+  }).join('');
+  const open=_turNew||!G0.length;
+  h+=`<button type="button" class="sb-add tur-add" onclick="turAdd()"${open?' hidden':''}>+ Spiel</button>
+    <section class="sb-sec tur-p"><div class="sb-h">Platz am Ende${q&&q.g.length?`<span>${e(q.rec)} \u00b7 Tore ${q.f}:${q.a}</span>`:''}</div>
+      <div class="tur-pr"><label for="tur-pl">Platz</label><input type="number" id="tur-pl" min="1" max="200" inputmode="numeric" value="${+t.pl||''}" onchange="turPl('pl',this.value)">
+        <label for="tur-of">von</label><input type="number" id="tur-of" min="1" max="200" inputmode="numeric" value="${+t.of||''}" onchange="turPl('of',this.value)"><span>Mannschaften</span></div>
+      <div class="sb-hint">Die Spieler sehen die Ergebnisse und den Platz, nicht wer getroffen hat. In Bilanz, Spielzeit und Belastung zählt ein Turnier nicht.</div></section>`;
+  // What is being typed stays, also when the other trainer's entry arrives meanwhile
+  const a=document.activeElement,keep=a&&a.id&&a.tagName==='INPUT'&&body.contains(a)?{id:k0&&a.id==='tur-o-0'?'tur-o-'+k0:a.id,v:a.value}:null;
+  body.innerHTML=h;
+  const f=keep&&document.getElementById(keep.id);
+  if(f){f.value=keep.v;f.focus({preventScroll:true});}
 }
 // ══ Notizen zum Gegner (1.2.72) ══════════════════════════════════
 // Trainers only. Per team one card per opponent, found by the match's label
@@ -18504,7 +18673,7 @@ function _oppGames(lbl,team){
     const b=G.db[team+'__'+season];
     if(!b||!Array.isArray(b.sessions))return;
     b.sessions.forEach((s,si)=>{
-      if(!s||s.type!=='match'||_oppKey(s.label)!==k)return;
+      if(!s||s.type!=='match'||_isTur(s)||_oppKey(s.label)!==k)return;
       out.push({s,si,season,sk:_dbSortKey(s.date,season),held:sessTookPlace(s,season),res:sbResult(s)});
     });
   });
@@ -18515,7 +18684,7 @@ const _oppDay=g=>String(g.s.date||'').split(' ')[0]+' '+_skDM(g.sk)+String(g.sk)
 function renderSessOpp(si){
   const box=document.getElementById('ss-opp-wrap');if(!box)return;
   const D=cd(),s=D&&D.sessions&&D.sessions[si];
-  if(!s||s.type!=='match'||!canEdit()||!_oppKey(s.label)){box.style.display='none';box.innerHTML='';return;}
+  if(!s||s.type!=='match'||_isTur(s)||!canEdit()||!_oppKey(s.label)){box.style.display='none';box.innerHTML='';return;}
   const o=_oppGet(s.label),f=_oppFilled(o);
   const last=_oppGames(s.label).find(g=>g.held&&!(g.season===UI.currentSeason&&g.si===si)&&(g.res||(g.s.comments&&g.s.comments.length)));
   const bits=[];
@@ -18533,7 +18702,7 @@ let _opp=null;
 function oppOpen(si){
   if(!canEdit())return;
   const D=cd(),s=D&&D.sessions&&D.sessions[si];
-  if(!s||s.type!=='match'||!_oppKey(s.label))return;
+  if(!s||s.type!=='match'||_isTur(s)||!_oppKey(s.label))return;
   _opp={lbl:String(s.label).trim(),si,season:UI.currentSeason,team:UI.currentTeam};
   _oppRender();
   openM('moGegner');
@@ -18824,7 +18993,7 @@ function _prbDays(p){
   (D.sessions||[]).forEach((s,si)=>{
     if(!s||!s.date||!sessTookPlace(s,UI.currentSeason))return;
     const k=_dbSortKey(s.date,UI.currentSeason);if(k<f)return;
-    out.push({iso:_skISO(k),lbl:s.date+(s.type==='match'?' · Spiel':' · Training'),there:!!(p.s&&p.s[si]===1)});
+    out.push({iso:_skISO(k),lbl:s.date+' · '+_evW(s),there:!!(p.s&&p.s[si]===1)});
   });
   return out.reverse();
 }
@@ -18905,7 +19074,7 @@ function _prbRvHtml(D,s,si){
 function oppGoNext(){
   const D=cd(),S=(D&&D.sessions)||[],t=todaySK();
   let best=-1,bk=Infinity;
-  S.forEach((s,si)=>{if(!s||s.type!=='match')return;const k=_dbSortKey(s.date,UI.currentSeason);if(k>=t&&k<bk){bk=k;best=si;}});
+  S.forEach((s,si)=>{if(!s||s.type!=='match'||_isTur(s))return;const k=_dbSortKey(s.date,UI.currentSeason);if(k>=t&&k<bk){bk=k;best=si;}});
   if(best>=0)openSessFromMain(best);else if(typeof hxGo==='function')hxGo('cal');
 }
 // ── the report itself (full screen, like "Anwesenheit erfassen") ──
@@ -18915,14 +19084,15 @@ function sbOpen(si){
   const D=cd(),s=D&&D.sessions&&D.sessions[si];
   if(!s||s.type!=='match')return;
   if(typeof _navArm==='function')_navArm();
-  _sbSi=si;_sbOpenPl=null;_sbMore=false;_sbSubDraft=null;
-  const ov=document.getElementById('sbOverlay');if(!ov)return;
+  _sbSi=si;_sbOpenPl=null;_sbMore=false;_sbSubDraft=null;_turNew=false;_turK=0;
+  const ov=document.getElementById('sbOverlay'),tur=_isTur(s);if(!ov)return;
+  document.getElementById('sb-kind').textContent=tur?'Ergebnisse':'Spielbericht';
   document.getElementById('sb-date').textContent=s.date+(s.label?' · '+s.label:'');
-  document.getElementById('sb-sub').textContent=[s.time||'',_isTest(s)?'Testspiel':s.homeAway==='home'?'Heimspiel':'Auswärtsspiel'].filter(Boolean).join(' · ');
+  document.getElementById('sb-sub').textContent=[s.time||'',tur?'Turnier':_isTest(s)?'Testspiel':s.homeAway==='home'?'Heimspiel':'Auswärtsspiel'].filter(Boolean).join(' · ');
   ov.classList.add('open');
-  if(typeof setPresenceContext==='function')setPresenceContext('\u{1F4DD} Spielbericht '+s.date);
+  if(typeof setPresenceContext==='function')setPresenceContext('\u{1F4DD} '+(tur?'Turnier ':'Spielbericht ')+s.date);
   sbRender();
-  setTimeout(()=>{const x=ov.querySelector('.sb-score button');if(x)try{x.focus({preventScroll:true});}catch(e){}},60);
+  setTimeout(()=>{const x=ov.querySelector('.sb-score button,.sb-step button');if(x)try{x.focus({preventScroll:true});}catch(e){}},60);
 }
 function sbClose(){
   const ov=document.getElementById('sbOverlay');if(ov)ov.classList.remove('open');
@@ -19085,6 +19255,7 @@ function sbTogglePl(pi){_sbOpenPl=_sbOpenPl===pi?null:pi;sbRender();}
 function sbToggleMore(){_sbMore=!_sbMore;sbRender();}
 function sbRender(){
   const body=document.getElementById('sb-body');if(!body||_sbSi==null)return;
+  if(_isTur(cd().sessions[_sbSi])){_turRender(body);return;}
   const D=cd(),si=_sbSi,s=D.sessions[si],season=UI.currentSeason,e=escapeHtml,r=_sbRep(s)||{};
   const club=(G&&G.clubName)||'Wir',opp=s.label||'Gegner',home=s.homeAway!=='away';
   const nm=p=>(getDisplayName?getDisplayName(p):p.name)||'';
@@ -19317,7 +19488,7 @@ function _durFollow(t,old){
   const now=matchMin(t),L=[];
   if(now===old)return 0;
   _ayBlocks(t).forEach(({season,D})=>D.sessions.forEach(s=>{
-    if(s&&s.type==='match'&&s.date&&_sbDur(s)===old&&!sessTookPlace(s,season))L.push(s);
+    if(s&&s.type==='match'&&!_isTur(s)&&s.date&&_sbDur(s)===old&&!sessTookPlace(s,season))L.push(s);
   }));
   if(!L.length||!confirm((L.length===1?'1 künftiges Spiel steht':L.length+' künftige Spiele stehen')+' noch auf '+old+' Minuten.\n\nAuch auf '+now+' Minuten ändern?'))return 0;
   L.forEach(s=>{s.duration=now;});
@@ -19480,7 +19651,7 @@ function _sqNextTraining(D,si,season){
 }
 function _sqMsg(D,si,season,q){
   const s=D.sessions[si],f=_sqFor(s,season),next=_sqNextTraining(D,si,season);
-  const ko=s.time?' Anstoß '+s.time+(s.label?' gegen '+s.label:'')+'.':(s.label?' Gegen '+s.label+'.':'');
+  const ko=_isTur(s)?(s.time?' Beginn '+s.time+(s.label?', '+_turNm(s):'')+'.':' '+_turNm(s)+'.'):s.time?' Anstoß '+s.time+(s.label?' gegen '+s.label:'')+'.':(s.label?' Gegen '+s.label+'.':'');
   return {inT:'Du bist im Kader '+f,inB:'Treffpunkt '+q.meet+(q.where?', '+q.where:'')+'.'+ko,
     outT:'Kader '+f+' steht',outB:'Diesmal bist du nicht dabei.'+(next?' Nächstes Training '+next+'.':'')};
 }
@@ -19602,19 +19773,21 @@ function _mpReach(D,s){
   });
   return {n,of};
 }
+// For a tournament the same card is the schedule: a photo of the plan or the link to it (1.2.192)
+function _mpW(s){return _isTur(s)?'Turnierplan':'Matchplan';}
 // The card in the match window, under "Kader und Treffpunkt"
 function _mpPanelHtml(si){
   const D=cd(),s=D&&D.sessions&&D.sessions[si];
   if(!s||s.type!=='match'||!s.date||!(typeof canEdit==='function'&&canEdit()))return '';
   if(_sqStarted(s,UI.currentSeason))return '';
   const m=_mpOf(s),e=escapeHtml;
-  if(!m)return `<div class="sqd-card mp-card"><div class="sqd-h"><b>Matchplan</b></div>
-    <p class="sqd-txt">Ein Video, ein Bild oder ein paar Sätze für die Spieler – sie sehen es zusammen mit dem Kader in ihrer App.</p>
-    <button type="button" class="sqd-go alt" onclick="mpOpen(${si})">Matchplan anlegen</button></div>`;
+  if(!m)return `<div class="sqd-card mp-card"><div class="sqd-h"><b>${_mpW(s)}</b></div>
+    <p class="sqd-txt">${_isTur(s)?'Ein Foto vom Spielplan, der Link dazu oder ein paar Sätze':'Ein Video, ein Bild oder ein paar Sätze'} für die Spieler – sie sehen es zusammen mit dem Kader in ihrer App.</p>
+    <button type="button" class="sqd-go alt" onclick="mpOpen(${si})">${_mpW(s)} anlegen</button></div>`;
   const since=_mpSince(s),r=since!=null?_mpReach(D,s):null;
   const st=since!=null?'für die Spieler sichtbar seit '+_lvWhen(since)
     :'sichtbar, sobald der Kader veröffentlicht ist';
-  return `<div class="sqd-card mp-card${since!=null?' on':''}"><div class="sqd-h"><b>Matchplan · ${e(_mpSum(m))}</b><span>${e(st)}</span></div>
+  return `<div class="sqd-card mp-card${since!=null?' on':''}"><div class="sqd-h"><b>${_mpW(s)} · ${e(_mpSum(m))}</b><span>${e(st)}</span></div>
     ${r?`<div class="mp-reach">Seitdem in der App: <b>${r.n}</b> von ${r.of} Spielern</div>`:''}
     <div class="sqd-acts"><button type="button" class="sqd-go alt" onclick="mpOpen(${si})">Bearbeiten</button></div></div>`;
 }
@@ -19631,7 +19804,7 @@ function _mpEnsure(){
     <div class="mp-lh">Videos und Links <span class="rs-opt">(YouTube oder eine andere Seite)</span></div>
     <div id="mpLinks"></div>
     <button type="button" class="sqd-link" id="mpAddL" onclick="mpAddLink()">+ Link hinzufügen</button>
-    <div class="mp-lh">Bild <span class="rs-opt">(optional, z. B. ein Foto der Taktiktafel)</span></div>
+    <div class="mp-lh">Bild <span class="rs-opt" id="mpImgH">(optional, z. B. ein Foto der Taktiktafel)</span></div>
     <div id="mpImg"></div>
     <div class="mp-lh" id="mpVisH">Für die Spieler sichtbar</div>
     <div class="mp-vis" role="radiogroup" aria-labelledby="mpVisH">
@@ -19650,8 +19823,11 @@ function mpOpen(si){
   const m=_mpOf(s)||{},e=escapeHtml;
   _MP={si,date:s.date,img:m.img||null,l:(Array.isArray(m.l)?m.l:[]).map(x=>({t:x.t||'',u:x.u||''}))};
   if(!_MP.l.length)_MP.l.push({t:'',u:''});
-  document.getElementById('mpTitle').textContent='Matchplan'+(s.label?' gegen '+s.label:'');
-  document.getElementById('mpSub').textContent='Spiel am '+s.date+(s.time?' um '+s.time:'')+'. Die Spieler sehen den Matchplan in ihrer App, Videos öffnen sich dort auf YouTube.';
+  const tur=_isTur(s),W=_mpW(s);
+  document.getElementById('mpTitle').textContent=W+(tur?'':s.label?' gegen '+s.label:'');
+  document.getElementById('mpSub').textContent=(tur?_turNm(s):'Spiel')+' am '+s.date+(s.time?' um '+s.time:'')+'. Die Spieler sehen den '+W+' in ihrer App, Videos öffnen sich dort auf YouTube.';
+  document.getElementById('mpTxt').placeholder=tur?'z. B. Wir spielen in Gruppe B, zuerst um 10:12. Hallenschuhe mit heller Sohle mitbringen.':'z. B. Wir pressen hoch, sobald ihr Sechser den Ball hat. Ecken: siehe Video.';
+  document.getElementById('mpImgH').textContent=tur?'(optional, z. B. ein Foto vom Spielplan)':'(optional, z. B. ein Foto der Taktiktafel)';
   document.getElementById('mpTxt').value=m.x||'';
   const q=_sqOf(s);
   document.getElementById('mpVisK').innerHTML='Mit dem Kader'+(q?' <span class="rs-opt">(der Kader ist schon veröffentlicht – also gleich)</span>':' <span class="rs-opt">(empfohlen – sobald der Kader veröffentlicht ist)</span>');
@@ -19676,7 +19852,7 @@ function mpDelLink(i){if(!_MP)return;_MP.l.splice(i,1);_mpLinksRender();}
 function _mpImgRender(){
   const el=document.getElementById('mpImg');if(!el||!_MP)return;
   el.innerHTML=_MP.img
-    ?`<div class="mp-imgrow"><img src="${_MP.img}" alt="" class="mp-thumb"><span class="mp-imgt">${Math.round(_MP.img.length*0.75/1024)} KB · wird ${MP_KEEP_DAYS} Tage nach dem Spiel gelöscht, Text und Links bleiben</span><button type="button" class="sqd-link" onclick="mpDelImg()">Entfernen</button></div>`
+    ?`<div class="mp-imgrow"><img src="${_MP.img}" alt="" class="mp-thumb"><span class="mp-imgt">${Math.round(_MP.img.length*0.75/1024)} KB · wird ${MP_KEEP_DAYS} Tage nach dem ${_isTur(cd().sessions[_MP.si])?'Turnier':'Spiel'} gelöscht, Text und Links bleiben</span><button type="button" class="sqd-link" onclick="mpDelImg()">Entfernen</button></div>`
     :`<button type="button" class="sqd-go alt" onclick="mpPickImg()">Bild auswählen</button>`;
 }
 function mpDelImg(){if(!_MP)return;_MP.img=null;_mpImgRender();}
@@ -19738,22 +19914,22 @@ function mpSave(){
   s.mp=m;
   _mpPrune(D);
   saveG();
-  try{logAudit(old.t?'Matchplan geändert':'Matchplan angelegt',s.date+(s.label?' '+s.label:''),_mpSum(m)+(vis==='sofort'?', sofort sichtbar':', mit dem Kader'));}catch(e){}
+  try{logAudit(_mpW(s)+(old.t?' geändert':' angelegt'),s.date+(s.label?' '+s.label:''),_mpSum(m)+(vis==='sofort'?', sofort sichtbar':', mit dem Kader'));}catch(e){}
   closeM('moMp');
   _sqRefresh(_MP.si);
-  if(typeof showSaveFlash==='function')showSaveFlash(_mpSince(s)!=null?'✓ Matchplan gespeichert – die Spieler sehen ihn jetzt':'✓ Matchplan gespeichert – sichtbar mit dem Kader');
+  if(typeof showSaveFlash==='function')showSaveFlash('✓ '+_mpW(s)+' gespeichert – '+(_mpSince(s)!=null?'die Spieler sehen ihn jetzt':'sichtbar mit dem Kader'));
 }
 function mpDelete(){
   if(!(typeof canEdit==='function'&&canEdit())||!_MP)return;
   const D=cd(),s=D&&D.sessions&&D.sessions[_MP.si];if(!s||!s.mp)return;
-  if(!confirm('Matchplan löschen? Die Spieler sehen ihn dann nicht mehr.'))return;
+  if(!confirm(_mpW(s)+' löschen? Die Spieler sehen ihn dann nicht mehr.'))return;
   snap();
   delete s.mp;
   saveG();
-  try{logAudit('Matchplan gelöscht',s.date+(s.label?' '+s.label:''),'');}catch(e){}
+  try{logAudit(_mpW(s)+' gelöscht',s.date+(s.label?' '+s.label:''),'');}catch(e){}
   closeM('moMp');
   _sqRefresh(_MP.si);
-  if(typeof showSaveFlash==='function')showSaveFlash('Matchplan gelöscht');
+  if(typeof showSaveFlash==='function')showSaveFlash(_mpW(s)+' gelöscht');
 }
 // ── Videos (Kader → Videos) ──
 function _vdList(team){
@@ -19857,7 +20033,8 @@ function _mpHubPick(D){
 function _mpHubHtml(D,p,tok,sec,list,row){
   const b=_mpHubPick(D);if(!b)return '';
   const {s,si}=b,e=escapeHtml,seen=_mpSeen(p,s);
-  return sec('Zum Spiel')+list([row({ic:FL_IC.pitch,title:'Matchplan'+(s.label?' gegen '+e(s.label):''),
+  const tur=_isTur(s);
+  return sec(tur?'Zum Turnier':'Zum Spiel')+list([row({ic:tur?FL_IC.trophy:FL_IC.pitch,title:tur?'Turnierplan':'Matchplan'+(s.label?' gegen '+e(s.label):''),
     sub:e(s.date)+' · '+e(_mpSum(s.mp)),badge:seen?'':'Neu',href:buildHubLink(tok,'mp',si)})]);
 }
 function _vdSeenKey(p){return 'fcf_vdseen_'+String((p&&p.confirmToken)||'').slice(0,16);}
@@ -19886,8 +20063,8 @@ function renderMatchplan(){
   const links=l.map(x=>{const yt=_mpIsYt(x.u);
     return `<a class="hub-card fl-row mp-link" href="${e(x.u)}" target="_blank" rel="noopener noreferrer"><span class="hub-ic fl-tile go">${yt?FL_IC.play:FL_IC.link}</span>`
       +`<span class="hub-txt"><b>${e(x.t||'Video')}</b><span>${yt?'Video ansehen · YouTube':'Öffnen · '+e(_mpHost(x.u))}</span></span><span class="hub-chev">\u203a</span></a>`;}).join('');
-  const img=m.img?`<img class="mp-img" src="${m.img}" alt="Bild zum Matchplan">`:'';
-  wrap.innerHTML=_mpScreen(p,`<div class="mp-head"><div class="fl-kick">${_flWhat(s)}</div><h1 class="fl-title">Matchplan</h1></div>
+  const img=m.img?`<img class="mp-img" src="${m.img}" alt="Bild zum ${_mpW(s)}">`:'';
+  wrap.innerHTML=_mpScreen(p,`<div class="mp-head"><div class="fl-kick">${_flWhat(s)}</div><h1 class="fl-title">${_mpW(s)}</h1></div>
     ${txt?`<div class="mp-txt">${txt}</div>`:''}
     ${links?`<div class="fl-list mp-links">${links}</div>`:''}
     ${img}
@@ -19945,7 +20122,7 @@ function _sqEnsure(){
 // in it who have not declined; full = every place on the pitch taken.
 function _lpOpenOn(si){const el=document.getElementById('moLineup');return !!(el&&el.classList.contains('open')&&typeof lpState!=='undefined'&&lpState.sessIdx===si);}
 function _sqLuInfo(D,si){
-  const s=D&&D.sessions&&D.sessions[si];if(!s)return null;
+  const s=D&&D.sessions&&D.sessions[si];if(!s||_isTur(s))return null;
   let lu;
   if(_lpOpenOn(si))lu=_lvView?_lvView.mine:lpState;
   else{
@@ -20010,7 +20187,7 @@ function squadOpen(si,addLu){
   if(!(typeof canEdit==='function'&&canEdit()))return;
   const D=cd(),s=D&&D.sessions&&D.sessions[si],season=UI.currentSeason;
   if(!s||s.type!=='match')return;
-  if(_sqStarted(s,season)){alert('Das Spiel hat schon begonnen.');return;}
+  if(_sqStarted(s,season)){alert('Das '+_evW(s)+' hat schon begonnen.');return;}
   _sqEnsure();
   const q=_sqOf(s),sel=new Set();
   const join=p=>typeof _sessAfterJoin!=='function'||_sessAfterJoin(p,s,season);
@@ -20035,7 +20212,8 @@ function squadOpen(si,addLu){
   const places=new Set([...(typeof getLocations==='function'?getLocations():[]),((G.db[UI.currentTeam+'__rules']||{}).meet||{}).aw].filter(Boolean));
   document.getElementById('sqWhereList').innerHTML=[...places].map(x=>`<option value="${escapeHtml(x)}">`).join('');
   document.getElementById('sqTitle').textContent='Kader '+_sqFor(s,season);
-  document.getElementById('sqSub').textContent=[s.date+(s.label?' gegen '+s.label:''),s.time?'Anstoß '+s.time:'',_isTest(s)?'Testspiel':'',s.homeAway==='home'?(_isTest(s)?'Heim':'Heimspiel'):s.homeAway==='away'?(_isTest(s)?'auswärts':'Auswärtsspiel'):''].filter(Boolean).join(' · ');
+  const tur=_isTur(s),sh=tur||_isTest(s);
+  document.getElementById('sqSub').textContent=[s.date+(tur?' · '+_turNm(s):s.label?' gegen '+s.label:''),s.time?(tur?'Beginn ':'Anstoß ')+s.time:'',_isTest(s)?'Testspiel':'',s.homeAway==='home'?(sh?'Heim':'Heimspiel'):s.homeAway==='away'?(sh?'auswärts':'Auswärtsspiel'):''].filter(Boolean).join(' · ');
   _sqRenderList();
   openM('moKader');
 }
@@ -20130,9 +20308,9 @@ function _sqRenderSum(){
   const r=_sqRead(),q={meet:r.meet||'…',where:r.where};
   // What the standard is — and, when this match differs, the offer to keep it
   const st=_sqStd(s),kw=_sqKeepWhat(s,r);
-  document.getElementById('sqStd').textContent='Standard für '+(st.away?'Auswärtsspiele':'Heimspiele')+': '+st.min+' Min. vor Anpfiff'
+  document.getElementById('sqStd').textContent='Standard für '+(st.away?'Auswärtsspiele':'Heimspiele')+': '+st.min+' Min. vor '+(_isTur(s)?'Beginn':'Anpfiff')
     +(st.away?(st.aw?' · '+st.aw:''):' · am Spielort');
-  const kl=document.getElementById('sqKeepL'),diff=('min' in kw)||('aw' in kw);
+  const kl=document.getElementById('sqKeepL'),diff=!_isTur(s)&&(('min' in kw)||('aw' in kw));   // the time of a tournament is no standard for matches
   kl.hidden=!diff;
   if(!diff)document.getElementById('sqKeep').checked=false;
   else document.getElementById('sqKeepT').innerHTML='Als Standard für '+(st.away?'Auswärtsspiele':'Heimspiele')+' merken<small>'
@@ -20163,10 +20341,10 @@ function sqPublish(){
   if(!_SQ||!(typeof canEdit==='function'&&canEdit()))return;
   const D=cd(),si=_SQ.si,s=D.sessions[si],season=UI.currentSeason;
   if(!s||s.date!==_SQ.date||s.type!=='match'){alert('Das Spiel wurde inzwischen verschoben oder gelöscht. Bitte neu öffnen.');closeM('moKader');return;}
-  if(_sqStarted(s,season)){alert('Das Spiel hat schon begonnen.');return;}
+  if(_sqStarted(s,season)){alert('Das '+_evW(s)+' hat schon begonnen.');return;}
   const r=_sqRead(),ko=_sqMin(s.time),mm=_sqMin(r.meet);
   if(mm==null){alert('Bitte die Uhrzeit für den Treffpunkt angeben.');document.getElementById('sqMeet').focus();return;}
-  if(ko!=null&&mm>ko){alert('Der Treffpunkt liegt nach dem Anstoß ('+s.time+').');return;}
+  if(ko!=null&&mm>ko){alert('Der Treffpunkt liegt nach dem '+(_isTur(s)?'Beginn':'Anstoß')+' ('+s.time+').');return;}
   if(!_SQ.sel.size)return;
   const join=p=>typeof _sessAfterJoin!=='function'||_sessAfterJoin(p,s,season);
   const names=[..._SQ.sel].map(pi=>D.players[pi]).filter(Boolean).map(p=>p.name);
@@ -20210,9 +20388,10 @@ function _sqWaText(D,si,season){
   const nm=x=>(x.p&&typeof getDisplayName==='function'&&getDisplayName(x.p))||x.n;
   const ha=s.homeAway==='home'?' (Heimspiel)':s.homeAway==='away'?' (auswärts)':'';
   const loc=s.location&&s.location!==q.where?s.location:'';
-  const L=['⚽ Kader für '+day+(s.label?' gegen '+s.label:'')+ha,
+  const tur=_isTur(s);
+  const L=[tur?'🏆 Kader für '+day+' – '+_turNm(s):'⚽ Kader für '+day+(s.label?' gegen '+s.label:'')+ha,
     'Treffpunkt '+q.meet+(q.where?', '+q.where:'')];
-  if(s.time)L.push('Anstoß '+s.time+(loc?', '+loc:''));
+  if(s.time)L.push((tur?'Beginn ':'Anstoß ')+s.time+(loc?', '+loc:''));
   else if(loc)L.push('Spielort: '+loc);
   L.push('',...list.map(nm));
   return L.join('\n');
@@ -20249,7 +20428,7 @@ function squadWithdraw(si){
   if(!(typeof canEdit==='function'&&canEdit()))return;
   const D=cd(),s=D&&D.sessions&&D.sessions[si],q=_sqOf(s);if(!q)return;
   const pend=Date.now()<_newsDue(q.t);
-  if(!confirm('Kader für '+s.date+(s.label?' gegen '+s.label:'')+' zurücknehmen?\n\nDie Spieler sehen ihn dann nicht mehr in der App'
+  if(!confirm('Kader für '+s.date+(_isTur(s)?' ('+_turNm(s)+')':s.label?' gegen '+s.label:'')+' zurücknehmen?\n\nDie Spieler sehen ihn dann nicht mehr in der App'
     +(pend?' und bekommen nichts aufs Handy.':'. Aufs Handy ist er schon gegangen – das lässt sich nicht zurückholen.')))return;
   snap();
   q.off=Date.now();q.offBy=(CU&&CU.name)||'';
@@ -20271,7 +20450,7 @@ function _sqFlags(D,season){
   (D.sessions||[]).forEach((s,si)=>{
     if(!s||s.type!=='match'||!s.date||_sqOf(s)||_sqStarted(s,season))return;
     const d=_sqDays(s,season);if(d<0||d>2)return;
-    out.push({lv:1,due:_rpeStartMs(s),dot:'#1659B8',who:'Spiel '+_hxWhen(_dbSortKey(s.date,season))+(s.label?' · '+s.label:''),what:'Kader und Treffpunkt noch nicht veröffentlicht',on:`squadOpen(${si})`});
+    out.push({lv:1,due:_rpeStartMs(s),dot:'#1659B8',who:_evW(s)+' '+_hxWhen(_dbSortKey(s.date,season))+(s.label?' · '+s.label:''),what:'Kader und Treffpunkt noch nicht veröffentlicht',on:`squadOpen(${si})`});
   });
   return out;
 }
@@ -20338,7 +20517,7 @@ function _resHubPick(D){
   const today=todaySK();let best=null;
   (D&&D.sessions||[]).forEach((s,si)=>{
     if(!s||s.type!=='match'||!s.date)return;
-    const r=sbResult(s);if(!r)return;
+    const r=_isTur(s)?_turSum(s):sbResult(s);if(!r)return;
     const k=dispToSortKey(s.date);
     if(k>today||_skAdd(k,MVP_SHOW_DAYS)<today)return;
     if(!best||k>best.k)best={s,si,k,r};
@@ -20347,6 +20526,11 @@ function _resHubPick(D){
 }
 function _resHubHtml(x,p,mvpWho){
   const e=escapeHtml,{s,si,r}=x;
+  if(_isTur(s)){   // the place if there is one, below it every game (1.2.192)
+    const g=r.g.map(y=>`<li class="${y.f>y.a?'w':y.f<y.a?'l':'d'}"><b>${y.f}:${y.a}</b><span>${y.o?'gegen '+e(y.o):'Spiel '+(r.g.indexOf(y)+1)}</span></li>`).join('');
+    return `<div class="hub-card hub-mvp hub-res hub-tur fl-row"><span class="hub-score">${r.pl?r.pl+'.':FL_IC.trophy}</span>`
+      +`<span class="hub-txt"><b>${e(_turNm(s))}</b><span>${e([s.date,r.plT,r.rec].filter(Boolean).join(' \u00b7 '))}</span>${g?`<ul class="hub-tur-g">${g}</ul>`:''}</span></div>`;
+  }
   const n=a=>(Array.isArray(a)?+a[si]:0)||0;
   const g=n(p.goals),a=astOn()?n(p.assists):0;
   const mine=[g?g+(g===1?' Tor':' Tore'):'',a?a+(a===1?' Vorlage':' Vorlagen'):''].filter(Boolean).join(' und ');
@@ -20450,6 +20634,8 @@ function rpeSessMedian(players,s,si){
 //   not marked present / „Ich war nicht dabei“ → null
 // med: the session's median if the caller has it already (undefined = compute)
 function rpeLoadX(players,s,si,p,med){
+  // Who was at a tournament has no number for it: his week is not complete (1.2.192)
+  if(_isTur(s))return ((p&&p.s&&si<p.s.length)?p.s[si]:3)===1?{load:null,est:false,miss:true,tur:true}:null;
   const own=rpeLoad(s,p,si);
   if(typeof own==='number')return {load:own,est:false};
   const st=(p&&p.s&&si<p.s.length)?p.s[si]:3;
@@ -20524,7 +20710,7 @@ function _rpeNotUsed(s,p,si){
 // question (me.rpeNo, built in _pvBuildSync).
 function _rpeNotAsked(s,p,si){return _rpeNotUsed(s,p,si)||!!(p&&Array.isArray(p.rpeNo)&&p.rpeNo.includes(si));}
 function rpeIsOpen(s,si,p,season){
-  if(!s||!p)return false;
+  if(!s||!p||_isTur(s))return false;   // a tournament is not asked about (1.2.192)
   if(typeof sessTookPlace==='function'&&!sessTookPlace(s,season))return false;
   const v=(p.s&&si<p.s.length)?p.s[si]:3;
   // Waiting for the trainer's roll call would defeat the method: the ideal
@@ -20678,7 +20864,7 @@ function sessSetDuration(si,val){
   if(!canEdit())return;
   const D=cd();const s=D&&D.sessions&&D.sessions[si];
   if(!s)return;
-  const n=Math.max(15,Math.min(240,parseInt(val,10)||(s.type==='match'?matchMin():90)));
+  const n=Math.max(15,Math.min(_isTur(s)?TUR_MAX:240,parseInt(val,10)||(_isTur(s)?TUR_MIN:s.type==='match'?matchMin():90)));
   if(s.duration===n)return;
   snap();s.duration=n;saveG();
   logAudit('Dauer geändert',s.date||'?',n+' Min');
@@ -20786,11 +20972,11 @@ function computeLoadMatrix(data,weeks){
     const row=shown.map(k=>{
       // est: sessions counted with the median, estLoad: their share of the sum,
       // miss: attended, but no value at all, there: sessions he attended or rated
-      let load=0,rated=0,possible=0,est=0,estLoad=0,miss=0,there=0,estM=0;   // estM: estimated matches (1.2.176)
+      let load=0,rated=0,possible=0,est=0,estLoad=0,miss=0,there=0,estM=0,tur=0;   // estM: estimated matches (1.2.176)
       (sessOf[k]?sessOf[k].list:[]).forEach(si=>{
         if(!_sessCounts(p,block.sessions[si],season))return; // before he was on the team
         possible++;
-        const r=Array.isArray(p.rpe)?p.rpe[si]:null;
+        const r=Array.isArray(p.rpe)&&!_isTur(block.sessions[si])?p.rpe[si]:null;
         if(typeof r==='number'){
           load+=r*rpePlayedMin(block.sessions[si],p,si);
           rated++;there++;
@@ -20799,10 +20985,10 @@ function computeLoadMatrix(data,weeks){
         const x=rpeLoadX(players,block.sessions[si],si,p,medOf(si));   // 1.2.175
         if(!x)return;
         there++;
-        if(x.miss)miss++;
+        if(x.miss){miss++;if(x.tur)tur++;}
         else if(x.est){est++;estLoad+=x.load;load+=x.load;if(block.sessions[si].type==='match')estM++;}
       });
-      return {load:Math.round(load),rated,possible,est,estLoad:Math.round(estLoad),miss,there,estM};
+      return {load:Math.round(load),rated,possible,est,estLoad:Math.round(estLoad),miss,there,estM,tur};
     });
     if((_pGone(p)||p.trial)&&row.every(c=>!c.possible))return;   // 1.2.57
     perPlayer[pi]={name:getDisplayName?getDisplayName(p):p.name,row};
@@ -20855,7 +21041,7 @@ function renderRpeOverview(){
     const present=(players||[]).filter(p=>p&&p.s&&p.s[si]===1).length;
     html+=`<div class="rpe-ov-sess">
       <div class="rpe-ov-h">
-        <span class="rpe-ov-date">${s.type==='match'?'\u26bd':'\ud83c\udfc3'} ${escapeHtml(s.date||'')}</span>
+        <span class="rpe-ov-date">${_evIc(s)} ${escapeHtml(s.date||'')}</span>
         <span class="rpe-ov-meta">\u00d8 ${avg} \u00b7 ${vals.length}${present?'/'+present:''} \u00b7 ${rpeSessionMinutes(s,null,si)} Min</span>
         <button class="btn-mini" onclick="closeM('moRpeOverview');jumpToSession(${si},{id:'moRpeOverview'})" title="Einheit öffnen">\u2197</button>
       </div>
@@ -20944,7 +21130,7 @@ function dbRenderLoadCard(data){
       const isEst=c.est>0&&c.load>0;
       const inten=c.load?Math.max(.12,c.load/maxLoad)*(isEst?1-.4*Math.min(1,c.estLoad/c.load):1):0;
       const style=c.load?`background:rgba(22,89,184,${inten.toFixed(2)});color:${inten>.75?'#fff':'var(--hx-ink,#0E2350)'};`:'';
-      const tip=`${c.rated}/${c.possible} bewertet`+(c.est?` \u00b7 ${c.est} gesch\u00e4tzt (Median der Einheit)`:'')+(c.miss?` \u00b7 ${c.miss} ohne Wert (zu wenige Bewertungen)`:'')+(c.estM?' \u00b7 Spiel gesch\u00e4tzt: kein Hinweis':'');
+      const tip=`${c.rated}/${c.possible} bewertet`+(c.est?` \u00b7 ${c.est} gesch\u00e4tzt (Median der Einheit)`:'')+(c.miss>c.tur?` \u00b7 ${c.miss-c.tur} ohne Wert (zu wenige Bewertungen)`:'')+(c.tur?' \u00b7 Turnier: ohne Wert':'')+(c.estM?' \u00b7 Spiel gesch\u00e4tzt: kein Hinweis':'');
       html+=`<span class="load-c${spike?' spike':''}${isEst?' est':''}" style="${style}" title="${tip}">${isEst?'\u2248':''}${c.load||'\u2013'}</span>`;
     });
     html+='</div>';
@@ -20990,7 +21176,7 @@ function renderSessRpe(si){
   const box=document.getElementById('ss-rpe-wrap');
   if(!box)return;
   const D=cd();const s=D&&D.sessions&&D.sessions[si];
-  if(!s||!canEdit()||!sessTookPlace(s,UI.currentSeason)){box.style.display='none';return;}
+  if(!s||_isTur(s)||!canEdit()||!sessTookPlace(s,UI.currentSeason)){box.style.display='none';return;}
   const g=_rpeSessGroups(D,s,si,UI.currentSeason);
   const vals=g.rated;
   if(!vals.length&&!g.nd.length&&!g.open.length){box.style.display='none';_rpeCache=null;return;}
@@ -21031,7 +21217,7 @@ function renderSessMvp(si){
   const box=document.getElementById('ss-mvp-wrap');
   if(!box)return;
   const D=cd();const s=D&&D.sessions&&D.sessions[si];
-  if(!s||s.type!=='match'||!canEdit()||!sessTookPlace(s,UI.currentSeason)){box.style.display='none';return;}
+  if(!s||s.type!=='match'||_isTur(s)||!canEdit()||!sessTookPlace(s,UI.currentSeason)){box.style.display='none';return;}
   const total=mvpTotal(s);
   const w=_mvpSpan(s);
   if(!w||Date.now()<w.start){box.style.display='none';return;}
@@ -21404,7 +21590,7 @@ function _mvpSpan(s){
   return {start,end};
 }
 function mvpIsOpen(s,season){
-  if(!s||s.type!=='match')return false;
+  if(!s||s.type!=='match'||_isTur(s))return false;
   if(typeof sessTookPlace==='function'&&!sessTookPlace(s,season))return false;
   const w=_mvpSpan(s);if(!w)return false;
   const now=Date.now();
@@ -21593,7 +21779,7 @@ function cardData(p,D,season){
     }
     const v=(p.s&&si<p.s.length)?p.s[si]:3;
     const held=sessTookPlace(s,season);
-    if(s.type==='match'){
+    if(s.type==='match'&&!_isTur(s)){
       if(v===1&&held)apps++;
       goals+=(Array.isArray(p.goals)?+p.goals[si]:0)||0;
       assists+=(Array.isArray(p.assists)?+p.assists[si]:0)||0;
@@ -21658,7 +21844,7 @@ function _cardWeek(p,D,season){
     let st;
     if(sessTookPlace(s,season))st=v===1?'ok':(v===0||v===2)?'no':'wait';
     else st=(v===0||v===2)?'no':'next';
-    out.push({sk,t:s.time||'',day:String(s.date).split(' ')[0],st,match:s.type==='match'});
+    out.push({sk,t:s.time||'',day:String(s.date).split(' ')[0],st,match:s.type==='match'&&_evIc(s)});
   });
   return out.sort((x,y)=>x.sk-y.sk||String(x.t).localeCompare(String(y.t)));
 }
@@ -21942,7 +22128,7 @@ function renderPlayerCard(){
   const wk=_cardWeek(p,D,UI.currentSeason);
   const wkHtml=wk.length?`<div class="mk-week"><span class="mk-wl">Diese Woche</span>${wk.map(w=>{
     const tip=w.st==='ok'?'dabei':w.st==='no'?'nicht dabei':w.st==='wait'?'noch nicht eingetragen':'kommt noch';
-    return `<span class="mk-chip ${w.st}" title="${tip}">${escapeHtml(w.day)}${w.match?' ⚽':''}${w.st==='ok'?' ✓':''}</span>`;}).join('')}</div>`:'';
+    return `<span class="mk-chip ${w.st}" title="${tip}">${escapeHtml(w.day)}${w.match?' '+w.match:''}${w.st==='ok'?' ✓':''}</span>`;}).join('')}</div>`:'';
   let canShare=false;
   try{canShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'x.jpg',{type:'image/jpeg'})]}));}catch(e){}
   const aria=`Karte ${T.name}. Anwesenheit ${d.pct} Prozent, ${d.a} von ${d.t}${d.nz?`, ${d.nz} Mal entschuldigt ohne Abzug`:''}${d.pz?`, ${d.pz} Termine in der Pause, die nicht zählen`:''}. Serie ${d.streak}, Spiele ${d.apps}, Tore ${d.goals}${d.assists==null?'':', Vorlagen '+d.assists}, Bewertet ${d.rated==null?'noch nichts':d.rated+' Prozent'}, Spieler des Spiels ${d.mvp}.`;
@@ -23454,7 +23640,7 @@ function _flBar(p){
 }
 // "So 25.10 · gegen SV Brackel" / "Di 27.10 · Training"
 function _flWhat(s){
-  return escapeHtml(s.date)+' \u00b7 '+(s.type==='match'?(s.label?'gegen '+escapeHtml(s.label):'Spiel'):'Training');
+  return escapeHtml(s.date)+' \u00b7 '+(_isTur(s)?escapeHtml(_turNm(s)):s.type==='match'?(s.label?'gegen '+escapeHtml(s.label):'Spiel'):'Training');
 }
 function rpoSet(si,n){
   pmSetRpe(si,n);
@@ -23541,7 +23727,7 @@ function renderHub(){
     const one=weekOpen===1&&openOne;
     now.push(row({ic:FL_IC.cal,go:true,
       title:one?'Kommst du '+_flDayWord(openOne)+'?':weekOpen+' Termine ohne Antwort',
-      sub:one?(openOne.type==='match'?'Spiel gegen '+e(openOne.label||'')+', ':'Training, ')+e(openOne.time||'')+' \u00b7 noch keine Antwort':(()=>{
+      sub:one?e(_evN(openOne))+', '+e(openOne.time||'')+' \u00b7 noch keine Antwort':(()=>{
         const d0=new Date(),sun=new Date(d0);sun.setDate(d0.getDate()+(7-d0.getDay())%7);
         return weekStart>sun.getFullYear()*10000+(sun.getMonth()+1)*100+sun.getDate()?'N\u00e4chste Woche':'Diese Woche';
       })(),
@@ -23579,7 +23765,7 @@ function renderHub(){
     {const t0=pvStartTs(s,Date.now());if(t0!=null&&Date.now()>=t0+(+s.duration||90)*6e4&&(v===3||v===4)&&!(q&&!q.in)){chip='vorbei';cls='nk';}}
     if(s.mk==='test')sub='Testspiel'+(sub?' \u00b7 '+sub:'');
     return `<a class="hub-card fl-row fl-ev" href="${ln(buildHubLink(tok,'week'))}"><span class="fl-day"><small>${f.dow}</small><b>${f.day}</b></span>`
-      +`<span class="hub-txt"><b>${e(f.time)} ${f.isMatch?'gegen '+e(f.title):'Training'}</b>${sub?`<span>${sub}</span>`:''}</span><span class="fl-chip ${cls}">${chip}</span></a>`;
+      +`<span class="hub-txt"><b>${e(f.time)} ${_isTur(s)?e(_turNm(s)):f.isMatch?'gegen '+e(f.title):'Training'}</b>${sub?`<span>${sub}</span>`:''}</span><span class="fl-chip ${cls}">${chip}</span></a>`;
   });
   // ── Letztes Spiel: the score, his part, and its Spieler des Spiels ──
   const res=_resHubPick(D);
@@ -23587,7 +23773,7 @@ function renderHub(){
   {
     let best=null,latest=null;
     (D.sessions||[]).forEach(sx=>{
-      if(!sx||sx.type!=='match')return;
+      if(!sx||sx.type!=='match'||_isTur(sx))return;
       const st=_rpeStartMs(sx);if(st==null||st>Date.now())return;
       if(typeof sessTookPlace==='function'&&!sessTookPlace(sx,UI.currentSeason))return;
       if(latest==null||st>latest)latest=st;
@@ -23649,7 +23835,7 @@ function renderHub(){
       return wk.every(x=>x.k>sunSK)?'N\u00e4chste Woche':'Diese Woche';
     })(),`<a class="fl-sec-a" href="${ln(buildHubLink(tok,'week'))}">alle Termine \u203a</a>`)+list(wkRows):''}
     ${_somHubHtml(p,sec,list)}
-    ${last?sec('Letztes Spiel')+list([last]):''}
+    ${last?sec(res&&_isTur(res.s)?'Letztes Turnier':'Letztes Spiel')+list([last]):''}
     ${_zlHubHtml(p,tok,sec)}
     ${mine.length?sec('F\u00fcr dich')+list(mine):''}
     ${_hubPushLine()}
@@ -24087,7 +24273,7 @@ function renderPlayerMode(){
         <div class="pm-mo">${f.monName}</div>
       </div>
       <div class="pm-card-body">
-        <div class="pm-when"><b>${_amEscapeText(f.time)}</b><span>${f.isMatch?'gegen '+_amEscapeText(f.title):'Training'}</span></div>
+        <div class="pm-when"><b>${_amEscapeText(f.time)}</b><span>${_isTur(s)?_amEscapeText(_turNm(s)):f.isMatch?'gegen '+_amEscapeText(f.title):'Training'}</span></div>
         ${where.length?`<div class="pm-where">${where.join('')}</div>`:''}
         ${lineupInfo}
         ${began?'':deadlineLine}
@@ -24506,7 +24692,8 @@ function dbComputeMetrics(data){
     return players.filter(p=>p&&p.s&&p.s[i]===1&&_sessCounts(p,s,season)).length;
   });
   const tGroup=tPastIdx.length?tPastIdx.map(i=>sessionPresent[i]).reduce((a,b)=>a+b,0)/tPastIdx.length:null;
-  const mGroup=mPastIdx.length?mPastIdx.map(i=>sessionPresent[i]).reduce((a,b)=>a+b,0)/mPastIdx.length:null;
+  const real=L=>L.filter(i=>!_isTur(sessions[i])),mReal=real(mPastIdx);   // a tournament is no match (1.2.192); being there counts above
+  const mGroup=mReal.length?mReal.map(i=>sessionPresent[i]).reduce((a,b)=>a+b,0)/mReal.length:null;
   return {
     pct:{
       overall:oT?Math.round((oA/oT)*100):null,
@@ -24520,9 +24707,9 @@ function dbComputeMetrics(data){
     counts:{
       sessions:sessions.filter(s=>s).length,
       trainings:tIdx.length,         // all planned
-      matches:mIdx.length,           // all planned
+      matches:real(mIdx).length,     // all planned
       trainingsDone:tPastIdx.length, // only completed
-      matchesDone:mPastIdx.length,   // only completed
+      matchesDone:mReal.length,      // only completed
       players:_pTeamCount(players),       // squad (with pause) — "Kadergröße"
       avail:_pTeamSplit(players).a        // who can come now (1.2.137)
     }
@@ -24981,7 +25168,7 @@ function dbBuildPlayerStatsSnapshot(data,pi,offset,includePhoto){
   // The player's OWN sRPE entries — their data, and useful feedback
   const rpeWeeks={};
   (block.sessions||[]).forEach((s,si)=>{
-    if(!s||!s.date||!Array.isArray(p.rpe))return;
+    if(!s||!s.date||!Array.isArray(p.rpe)||_isTur(s))return;
     const v=p.rpe[si];
     if(typeof v!=='number')return;
     const sk=_dbSortKey(s.date,season);
@@ -24994,7 +25181,7 @@ function dbBuildPlayerStatsSnapshot(data,pi,offset,includePhoto){
   // Season totals, and per match for the detail list
   let _goals=0,_assists=0,_apps=0;
   (block.sessions||[]).forEach((s,si)=>{
-    if(!s||s.type!=='match')return;
+    if(!s||s.type!=='match'||_isTur(s))return;
     if(!_sessCounts(p,s,season))return; // before he was on the team
     // Matches he was actually there for — a squad list would count games he
     // never played.
@@ -25013,7 +25200,7 @@ function dbBuildPlayerStatsSnapshot(data,pi,offset,includePhoto){
     clubLogo:(G&&G.clubLogo)||null,
     team,season,
     week:{kw:r.kw,from:_dbFmtDMY(r.bounds.monday),to:_dbFmtDMY(r.bounds.sunday),
-      sessions:r.weekSess.map(({s})=>({date:s.date,type:s.type==='match'?'match':'training',label:s.label||''}))},
+      sessions:r.weekSess.map(({s})=>Object.assign({date:s.date,type:s.type==='match'?'match':'training',label:s.label||''},_isTur(s)?{tur:1}:{}))},
     players:[{
       name:row?row.name:(getDisplayName?getDisplayName(p):p.name),
       nr:(p.nr!=null&&p.nr!=='')?p.nr:null,
@@ -25083,11 +25270,11 @@ function dbBuildReportSnapshot(data,offset,includePhotos){
       kw:r.kw,
       from:_dbFmtDMY(r.bounds.monday),
       to:_dbFmtDMY(r.bounds.sunday),
-      sessions:r.weekSess.map(({s})=>({
+      sessions:r.weekSess.map(({s})=>Object.assign({
         date:s.date,
         type:s.type==='match'?'match':'training',
         label:s.label||''
-      })),
+      },_isTur(s)?{tur:1}:{})),
       // Sessions of this week still to come — so an empty "held" list is not
       // read as "no sessions this week".
       upcoming:(data.sessions||[]).filter(s=>{
@@ -25095,7 +25282,7 @@ function dbBuildReportSnapshot(data,offset,includePhotos){
         const k=_dbSortKey(s.date,data.season);
         return k>=r.bounds.mondayYSK&&k<=r.bounds.sundayYSK&&!sessTookPlace(s,data.season);
       }).sort((a,b)=>_dbSortKey(a.date,data.season)-_dbSortKey(b.date,data.season))
-        .map(s=>({date:s.date,time:s.time||'',type:s.type==='match'?'match':'training',label:s.label||''}))
+        .map(s=>Object.assign({date:s.date,time:s.time||'',type:s.type==='match'?'match':'training',label:s.label||''},_isTur(s)?{tur:1}:{}))
     },
     players:playerEntries,
     teamStats:{
@@ -25306,7 +25493,7 @@ function dbRenderWeekReportSection(data){
   }).sort((a,b)=>((b.now==null?-1:b.now)-(a.now==null?-1:a.now))||nm(a.p).localeCompare(nm(b.p)));
   html+='<div class="wr2-sec wr2s-att"><div class="db-h">Anwesenheit der Woche</div><div class="wr2-grid-wrap"><table class="wr2-grid"><thead><tr><th class="wr2-nm">Spieler</th>';
   wk.forEach(({s,held:h})=>{
-    html+=`<th class="${h?'':'wr2-fut'}" title="${h?'':'noch nicht stattgefunden'}">${s.type==='match'?'⚽':''}${esc(String(s.date).replace(/\.\d{4}$/,''))}</th>`;
+    html+=`<th class="${h?'':'wr2-fut'}" title="${h?'':'noch nicht stattgefunden'}">${s.type==='match'?_evIc(s):''}${esc(String(s.date).replace(/\.\d{4}$/,''))}</th>`;
   });
   html+='<th>Woche</th><th>Trend</th></tr></thead><tbody>';
   rows.forEach(({p,pi,now,pr})=>{
@@ -25322,6 +25509,12 @@ function dbRenderWeekReportSection(data){
   html+='</tbody></table></div></div>';
   // ── 4. Match of the week ──
   held.filter(x=>x.s.type==='match').forEach(({s,si})=>{
+    if(_isTur(s)){   // its games instead of one score (1.2.192)
+      const q=_turSum(s),n=x=>{const c={};(Array.isArray(x.sc)?x.sc:[]).forEach(z=>{c[z]=(c[z]||0)+1;});return Object.keys(c).map(z=>{const p=players.find(y=>y&&y.name===z);return (p?nm(p):z)+(c[z]>1?' \u00d7'+c[z]:'');}).join(', ');};
+      html+=`<div class="wr2-sec wr2s-match"><div class="db-h">${esc(_turNm(s))} <span class="db-h-sub">${esc(s.date)}${q?' \u00b7 '+esc(q.txt):''}</span></div><div class="wr2-match">`
+        +(q&&q.g.length?q.g.map(x=>`<div class="wr2-tur"><b>${x.f}:${x.a}</b> ${x.o?'gegen '+esc(x.o):''}${n(x)?` <span class="wr2-muted">${esc(n(x))}</span>`:''}</div>`).join(''):'<span class="wr2-muted">Keine Ergebnisse eingetragen</span>')+'</div></div>';
+      return;
+    }
     const sc=[],perf={1:0,2:0,3:0};
     players.forEach((p,pi)=>{
       if(!p)return;
@@ -25952,7 +26145,7 @@ function _gbPage(X,pi){
   }
   while(mon.length&&!mon[mon.length-1].t)mon.pop();
   // matches
-  const M=B.sessions.map((s,si)=>({s,si})).filter(x=>x.s&&x.s.type==='match'),sum=f=>M.reduce((a,x)=>a+((Array.isArray(p[f])&&+p[f][x.si])||0),0);
+  const M=B.sessions.map((s,si)=>({s,si})).filter(x=>x.s&&x.s.type==='match'&&!_isTur(x.s)),sum=f=>M.reduce((a,x)=>a+((Array.isArray(p[f])&&+p[f][x.si])||0),0);
   const g=sum('goals'),a=astOn()?sum('assists'):0,cc=sbCardCounts(p,B,X.season),mv=M.filter(x=>{try{const r=mvpResult(x.s);return r&&r.winners.includes(p.name);}catch(q){return false;}}).length;
   const cards=['y','gr','r'].filter(k=>cc[k]).map(k=>cc[k]+'× '+CARD_NAMES[k]).join(', ');
   // load
@@ -26072,7 +26265,7 @@ function dbExportCsv(){
       const v=p.s&&p.s[si];
       if(v===1)pres++;else if(v===0)abs++;else if(v===2)exc++;else if(v!==5)pen++;
     });
-    const type=s.type==='match'?'Spiel':'Training';
+    const type=_evW(s);
     const lbl=(s.label||s.focus||'').replace(/"/g,'""');
     lines.push(`"${s.date}";"${type}";"${lbl}";"${pres}";"${abs}";"${exc}";"${pen}"`);
   });
@@ -27359,7 +27552,7 @@ function _gatherPlayerNotes(pi){
         focus:s.focus||'',
           focus2:s.focus2||'',
         label:s.label||'',
-        homeAway:s.homeAway||'',
+        homeAway:s.homeAway||'',mk:s.mk,
         comment:c,
         status,
         mentioned:true,
@@ -27394,8 +27587,8 @@ function renderPlayerNotesTimeline(pi){
   // Render each note as a card
   container.innerHTML=notes.map(n=>{
     const isMat=n.type==='match';
-    const ico=isMat?'⚽':'🏃';
-    const sessLbl=isMat?(n.label||'Spiel'):(_focTxt(n)||'Training');
+    const ico=_evIc(n);
+    const sessLbl=isMat?(n.label||_evW(n)):(_focTxt(n)||'Training');
     const ts=n.comment.ts?new Date(n.comment.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
     const author=n.comment.author||'?';
     const statusIcon=n.status===1?'<span style="color:#27ae60;" title="Anwesend">✓</span>':n.status===0?'<span style="color:#c0392b;" title="Fehlend">✗</span>':n.status===2?'<span style="color:#e67e22;" title="Entschuldigt">E</span>':n.status===4?'<span style="color:#3b82c4;" title="Angemeldet">M</span>':'';
@@ -27462,6 +27655,7 @@ function _plRename(old,bd,neu){
       if(!s)return;
       if(s.squad){arr(s.squad.p);arr(s.squad.out);}
       arr(s.subIn);arr(s.mvpWin);if(s.mvp)key(s.mvp.c);
+      _turG(s.tur).forEach(x=>arr(x.sc));
       const r=s.rep;if(!r)return;
       arr(r.st);key(r.off);key(r.why);key(r.ban);
       (Array.isArray(r.sub)?r.sub:[]).forEach(x=>{if(x&&x.i===old)x.i=neu;if(x&&x.o===old)x.o=neu;});
@@ -27675,7 +27869,7 @@ function _abwSess(D,p,f,u,ahead){
 }
 function _abwSessTxt(x,e){
   const s=x.s;
-  return `<b>${_abwDay(x.sk,true)}</b> ${s.type==='match'?'Spiel'+(s.label?' gegen '+e(s.label):''):'Training'}${s.time?' · '+e(s.time):''}`;
+  return `<b>${_abwDay(x.sk,true)}</b> ${e(_evN(s))}${s.time?' · '+e(s.time):''}`;
 }
 
 // ── the player: in "Meine Woche", and its own screen ──
@@ -27881,7 +28075,7 @@ function abwConfirmOpen(pi,key){
   const e=escapeHtml,NM={0:'F',1:'A',2:'E',3:'?',4:'M',5:'N'},LBL={0:'abgesagt',1:'war da',2:'entschuldigt',3:'offen',4:'zugesagt',5:'nicht im Kader'};
   const rows=_abwRows(D,p,r).map(({s,si,sk})=>{
     const v=Array.isArray(p.s)&&p.s[si]!=null?p.s[si]:3;
-    return `<li><span class="abw-c-d">${_abwDay(sk,true)}</span><span class="abw-c-w">${s.type==='match'?'Spiel'+(s.label?' gegen '+e(s.label):''):'Training'}</span><span class="abw-c-s st${v}" title="${LBL[v]||''}">${NM[v]||'?'}</span></li>`;
+    return `<li><span class="abw-c-d">${_abwDay(sk,true)}</span><span class="abw-c-w">${e(_evN(s))}</span><span class="abw-c-s st${v}" title="${LBL[v]||''}">${NM[v]||'?'}</span></li>`;
   }).join('');
   const days=_abwDays(r),when=new Date(r.st||r.t);
   const R=pvAbsRule(teamRules(UI.currentTeam));
@@ -27978,7 +28172,7 @@ function abnUpd(){
   document.getElementById('abn-how').innerHTML=[['E','Entschuldigt'],['F','Nicht entschuldigt']].map(([h,t])=>`<button type="button" class="${n.how===h?'on':''}" aria-pressed="${n.how===h}" onclick="abnHow('${h}')">${t}</button>`).join('');
   document.getElementById('abn-prev').innerHTML=!L.length?'<p class="abw-c-sub">In dieser Zeit gibt es keine Termine. Kommen welche dazu, gilt es auch für sie.</p>'
     :`<p class="abw-c-sum"><b>${T.length===1?'1 Termin':T.length+' Termine'}</b></p><ul class="abw-c-list">${L.slice(0,8).map(({s,si,sk})=>{const v=Array.isArray(x.p.s)&&x.p.s[si]!=null?x.p.s[si]:3,k=_abnKeep(v);
-      return `<li${k?' class="abn-k"':''}><span class="abw-c-d">${_abwDay(sk,true)}</span><span class="abw-c-w">${s.type==='match'?'Spiel'+(s.label?' gegen '+e(s.label):''):'Training'}</span>${k?`<small>${v===1?'war da':'nicht im Kader'}</small>`:`<span class="abw-c-s st${n.how==='E'?2:0}">${n.how}</span>`}</li>`;}).join('')}${L.length>8?`<li><span class="abw-c-w">und ${L.length-8} weitere</span></li>`:''}</ul>`;
+      return `<li${k?' class="abn-k"':''}><span class="abw-c-d">${_abwDay(sk,true)}</span><span class="abw-c-w">${e(_evN(s))}</span>${k?`<small>${v===1?'war da':'nicht im Kader'}</small>`:`<span class="abw-c-s st${n.how==='E'?2:0}">${n.how}</span>`}</li>`;}).join('')}${L.length>8?`<li><span class="abw-c-w">und ${L.length-8} weitere</span></li>`:''}</ul>`;
   document.getElementById('abn-pz').innerHTML=days>=ABW_PAUSE?'Verletzt oder ganz weg? Als <button type="button" class="pst-link" onclick="abnPause()">Pause</button> zählen die Termine gar nicht in seine Statistik.':'';
 }
 function abnPause(){
@@ -28099,7 +28293,7 @@ function wtOf(s,D,team,season){
 }
 // The Bewertungsthema of a match: its own, else its week's
 function evtOf(s,D,team,season){
-  if(!s||s.type!=='match'||s.evtOff)return '';
+  if(!s||s.type!=='match'||s.evtOff||_isTur(s))return '';
   if(s.evalTopic)return s.evalTopic;
   return wtOf(s,D,team,season);
 }
@@ -28330,7 +28524,7 @@ function ssAttRender(){
   const si=_ssAttSi;
   // Goals only make sense for a match that has been played.
   const _ssD=cd();const _ssS=_ssD&&_ssD.sessions&&_ssD.sessions[si];
-  const _ssAttGoalsOn=!!(_ssS&&_ssS.type==='match'&&canEdit()
+  const _ssAttGoalsOn=!!(_ssS&&_ssS.type==='match'&&!_isTur(_ssS)&&canEdit()
     &&(typeof sessTookPlace!=='function'||sessTookPlace(_ssS,UI.currentSeason)));
   const body=document.getElementById('ss-att-body');
   const ttl=document.getElementById('ss-att-title');
@@ -28558,9 +28752,9 @@ function rcOpen(si){
   ov.classList.add('open');
   if(typeof setPresenceContext==='function')setPresenceContext('\u2705 Anwesenheit erfassen '+(s.date||''));
   document.getElementById('rc-date').textContent=s.date||'';
-  {const k=document.getElementById('rc-kind');if(k)k.textContent=s.type==='match'?'Spiel':'Training';}
+  {const k=document.getElementById('rc-kind');if(k)k.textContent=_evW(s);}
   document.getElementById('rc-sub').textContent=
-    [s.type==='match'?(s.label?'gegen '+s.label:''):_focTxt(s),s.time||''].filter(Boolean).join(' \u00b7 ');
+    [_isTur(s)?s.label:s.type==='match'?(s.label?'gegen '+s.label:''):_focTxt(s),s.time||''].filter(Boolean).join(' \u00b7 ');
   const f=document.getElementById('rc-filter');
   if(f)f.classList.remove('on');
   rcRender();
@@ -28682,7 +28876,7 @@ function _luStarters(si){
   return st.length?new Set(st):null;
 }
 function _rcSubHtml(si,s,here,name){
-  if(!s||s.type!=='match')return '';
+  if(!s||s.type!=='match'||_isTur(s))return '';
   const st=_luStarters(si);
   if(!st)return '<div class="rc-legend">Ohne gespeicherte Aufstellung lässt sich nicht erfassen, wer eingewechselt wurde.</div>';
   const bench=here.filter(x=>!st.has(x.pi));
@@ -28785,7 +28979,7 @@ function openSessStats(si){
   _pnavOpen('s',si);
   // Update presence: show others what we're viewing
   if(typeof setPresenceContext==='function'){
-    setPresenceContext((s.type==='match'?'⚽ ':'🏃 ')+s.date);
+    setPresenceContext(_evIc(s)+' '+s.date);
   }
   // Render inline "X is here too" indicator
   if(typeof updateInlinePresence==='function'){
@@ -28799,7 +28993,7 @@ function openSessStats(si){
   // "Termin" is the generic word the app uses for a slot in the week; the
   // window should say which kind it is looking at.
   const kindEl=document.getElementById('ss-kind');
-  if(kindEl)kindEl.textContent=isMat?'Spiel':'Training';
+  if(kindEl)kindEl.textContent=_evW(s);
   _ssMeta(si);
   try{renderEvalTopicRow(si);}catch(e){console.error('evalTopic:',e);}
   // Roll-call entry point: trainers only, and only once the session is
@@ -28824,7 +29018,7 @@ function openSessStats(si){
   //   • past match without saved lineup → no button (nothing to look at)
   const lbw=document.getElementById('ss-lineup-btn-wrap');
   const lvw=document.getElementById('ss-lineup-view-wrap');
-  const isMatchSess=(s.type==='match');
+  const isMatchSess=(s.type==='match'&&!_isTur(s));   // a tournament has no line-up
   const isUpcoming=(typeof dispToSortKey==='function'&&typeof todaySK==='function')
     ?dispToSortKey(s.date)>=todaySK():true;
   let hasSavedLineup=false;
@@ -28847,6 +29041,7 @@ function openSessStats(si){
   try{_ssShowCard();}catch(e){}
   if(canEdit()){
     if(ssDelBtn)ssDelBtn.style.display='';
+    const tur=_isTur(s);
     const _fo=cur=>(cur&&!foc.includes(cur)?foc.concat(cur):foc).map(f=>`<option value="${escapeHtml(f)}"${f===cur?' selected':''}>${escapeHtml(f)}</option>`).join('');
     const focOpts=_fo(s.focus);
     ssEdit.innerHTML=`
@@ -28857,7 +29052,7 @@ function openSessStats(si){
         <div class="tp-row"><span class="tp-l">Uhrzeit</span>
           <input type="time" id="ss-e-time" value="${s.time||''}" class="tp-in" ${_dateOn(`updSessTime(${si},this.value)`)}/></div>
         <div class="tp-row"><span class="tp-l">Dauer (Min.)</span>
-          <input type="number" id="ss-e-dur" min="15" max="240" step="5" value="${rpeSessionMinutes(s,null,si)}" class="tp-in" onchange="sessSetDuration(${si},this.value)"/></div>
+          <input type="number" id="ss-e-dur" min="15" max="${tur?TUR_MAX:240}" step="5" value="${rpeSessionMinutes(s,null,si)}" class="tp-in" onchange="sessSetDuration(${si},this.value)"/></div>
         <div class="tp-row"><span class="tp-l">Ort</span>
           <div class="tp-in-wrap">${locSelectHtml(s.location||'',`locHandleSelect(${si},this.value,this)`,'ss-e-loc')}</div></div>
         <!-- Lost when this panel was rebuilt into sections: the setter and every
@@ -28868,10 +29063,10 @@ function openSessStats(si){
             title="Leer lassen = keine Frist" ${_dateOn(`updSessRsvp(${si},this.value)`)}/></div>
       </div>
       <div class="tp-sec">
-        <div class="tp-sec-h">${isMat?'Spiel':'Training'}</div>
+        <div class="tp-sec-h">${_evW(s)}</div>
         ${isMat?`
-        <div class="tp-row"><span class="tp-l">Gegner</span>
-          <input type="text" id="ss-e-lbl" value="${escapeHtml(s.label||'')}" class="tp-in" placeholder="z.B. SV Musterstadt" onchange="updSessLabel(${si},this.value)"/></div>
+        <div class="tp-row"><span class="tp-l">${tur?'Name':'Gegner'}</span>
+          <input type="text" id="ss-e-lbl" value="${escapeHtml(s.label||'')}" class="tp-in" placeholder="${tur?'z.B. Hallencup Musterstadt':'z.B. SV Musterstadt'}" onchange="updSessLabel(${si},this.value)"/></div>
         <div class="tp-row"><span class="tp-l">Heim / Ausw\u00e4rts</span>
           <select id="ss-e-ha" class="tp-in" onchange="updSessHA(${si},this.value)">
             <option value="home"${s.homeAway!=='away'?' selected':''}>Heim</option>
@@ -28879,10 +29074,11 @@ function openSessStats(si){
           </select></div>
         <div class="tp-row"><span class="tp-l">Art</span>
           <select id="ss-e-mk" class="tp-in" onchange="updSessKind(${si},this.value)">
-            <option value="liga"${_mkOf(si)!=='test'?' selected':''}>Meisterschaft</option>
+            <option value="liga"${_mkOf(si)==='meisterschaft'?' selected':''}>Meisterschaft</option>
             <option value="test"${_mkOf(si)==='test'?' selected':''}>Testspiel</option>
+            <option value="tur"${tur?' selected':''}>Turnier</option>
           </select></div>
-        ${_evtFormRow(si)}`:`
+        ${tur?'':_evtFormRow(si)}`:`
         <div class="tp-row"><span class="tp-l" title="Prim\u00e4rer Schwerpunkt">Schwerpunkt 1</span>
           <select id="ss-e-foc" class="tp-in" onchange="updSessFoc(${si},this.value)">
             <option value="">\u2013 Kein \u2013</option>${focOpts}
@@ -28893,8 +29089,8 @@ function openSessStats(si){
           </select></div>
         ${_wtFormRow(si)}`}
         <div class="tp-row"><span class="tp-l">Physio dabei</span>
-          <label class="ss-e-check"><input type="checkbox" id="ss-e-physio" ${sessPhysioOn(s)?'checked':''} onchange="sessSetPhysio(${si},this.checked)"><span>${isMat?'am Spieltag':'am Trainingstag'} verf\u00fcgbar</span></label></div>
-        <div class="tp-row"><span class="tp-l">${isMat?'Link zum Spiel':'Trainingsplan'}</span>
+          <label class="ss-e-check"><input type="checkbox" id="ss-e-physio" ${sessPhysioOn(s)?'checked':''} onchange="sessSetPhysio(${si},this.checked)"><span>${tur?'am Turniertag':isMat?'am Spieltag':'am Trainingstag'} verf\u00fcgbar</span></label></div>
+        <div class="tp-row"><span class="tp-l">${tur?'Link zum Turnier':isMat?'Link zum Spiel':'Trainingsplan'}</span>
           <input type="url" id="ss-e-link" value="${escapeHtml(s.planLink||'')}" class="tp-in" placeholder="https://..." onchange="updSessLink(${si},this.value)"/></div>
       </div>
       <div class="tp-sec">
@@ -28902,7 +29098,7 @@ function openSessStats(si){
         <textarea id="ss-e-note" class="tp-in" rows="3" placeholder="z.B. Verletzungsstand, Besonderheiten..." oninput="updSessNote(${si},this.value,this)" onblur="this._sn=0">${escapeHtml(s.note||'')}</textarea>
       </div>
       <div class="tp-sec">
-        <button class="btn bd" id="ss-del" onclick="delCurrSess()" style="font-size:.76rem;">\ud83d\uddd1 ${isMat?'Spiel':'Training'} l\u00f6schen</button>
+        <button class="btn bd" id="ss-del" onclick="delCurrSess()" style="font-size:.76rem;">\ud83d\uddd1 ${_evW(s)} l\u00f6schen</button>
       </div>`;
   }else{if(ssDelBtn)ssDelBtn.style.display='none';if(document.getElementById('ss-edit-toggle'))document.getElementById('ss-edit-toggle').style.display='none';}
   // Template and Duplicate buttons removed from this modal (unused); templates
@@ -28916,7 +29112,7 @@ function buildSessAtt(si){
   // Show plan link if exists
   const sl=D.sessions[si]?.planLink;
   const slEl=document.getElementById('ss-plan-link');
-  if(slEl){if(sl){const linkLabel=D.sessions[si]?.type==='match'?'Link zum Spiel':'Trainingsplan öffnen';
+  if(slEl){if(sl){const linkLabel=_isTur(D.sessions[si])?'Link zum Turnier':D.sessions[si]?.type==='match'?'Link zum Spiel':'Trainingsplan öffnen';
   slEl.innerHTML=`🔗 <a href="${/^https?:\/\//i.test(sl)?escapeHtml(sl):'#'}" target="_blank" rel="noopener" style="color:var(--bm);font-weight:600;">${linkLabel}</a>`;slEl.style.display='block';}else{slEl.style.display='none';}}
   try{_ssHxAttRender(si);}catch(e){console.error('ssHxAtt:',e);}
   // Comments section
@@ -28998,7 +29194,7 @@ function _ssHxAttRender(si){
   {const pz=ed?_pzAt(D,s,season):[];
    if(pz.length)h+=`<div class="ssx-grp ssx-pz"><div class="ssx-gh"><i class="s-nk"></i>In Pause <b>${pz.length}</b></div><div class="ssx-chips">${pz.map(({p,pi})=>
      `<button type="button" class="ssx-chip" onclick="pzBack(${pi},${si})" title="${e(_pzTxt(p,s,season))} – antippen: ${roll?'war da':'ist wieder dabei'}"><b>${e(String(p.nr||'–'))}</b>${e((getDisplayName?getDisplayName(p):p.name)||'')}<span class="ssx-pzt">${roll?'war da?':'wieder dabei?'}</span></button>`).join('')}</div></div>`;}
-  if(roll&&s.type==='match'&&ed&&(typeof sessTookPlace!=='function'||sessTookPlace(s,season)))
+  if(roll&&s.type==='match'&&!_isTur(s)&&ed&&(typeof sessTookPlace!=='function'||sessTookPlace(s,season)))
     h+=`<button type="button" class="ssx-more" onclick="ssAttOpen(${si},1)">${astOn()?'Tore und Vorlagen eintragen':'Tore eintragen'}</button>`;
   el.innerHTML=h;
 }
@@ -29072,7 +29268,7 @@ function ssRemindOpen(si){
   const open=(D.players||[]).filter(p=>p&&(typeof _sessAfterJoin!=='function'||_sessCounts(p,s,season))&&(((p.s&&si<p.s.length)?p.s[si]:3)===3));
   if(!open.length){alert('Alle haben geantwortet.');return;}
   const push=open.filter(p=>p.push&&p.push.t).length,rest=open.length-push;
-  const what=s.type==='match'?('das Spiel'+(s.label?' gegen '+s.label:'')):'das Training';
+  const what=_isTur(s)?'das Turnier'+(s.label?' „'+s.label+'“':''):s.type==='match'?('das Spiel'+(s.label?' gegen '+s.label:'')):'das Training';
   const dl=typeof _amSessionDeadline==='function'?_amSessionDeadline(si):null;
   let head='';
   if(push){
@@ -29375,7 +29571,7 @@ function _ssMeta(si){
   const bits=[];
   const dur=(typeof rpeSessionMinutes==='function')?rpeSessionMinutes(s,null,si):null;
   // "18:30 – 20:00" instead of "18:30 · 90 Min." — one fact, once
-  if(s.time)bits.push(s.type==='match'?'Ansto\u00df '+escapeHtml(s.time):escapeHtml(s.time)+(dur?' \u2013 '+_hxEnd(s.time,dur):''));
+  if(s.time)bits.push(s.type==='match'?(_isTur(s)?'Beginn ':'Ansto\u00df ')+escapeHtml(s.time):escapeHtml(s.time)+(dur?' \u2013 '+_hxEnd(s.time,dur):''));
   if(_isTest(s))bits.push('Testspiel');
   if(s.type==='match')bits.push(s.homeAway==='home'?'Heim':'Ausw\u00e4rts');
   else{
@@ -29585,7 +29781,7 @@ async function delCurrSess(){
   const imp=_impactSession(si);
   if(!imp)return;
   const sess=imp.sess;
-  const sLabel=sess?(sess.date+' '+(sess.type==='match'?'(Spiel)':'(Training)')):'?';
+  const sLabel=sess?sess.date+' ('+_evW(sess)+')':'?';
   const itemsHtml=_impactRowsHtml([
     {label:'Anwesenheits-Markierungen',value:imp.attendanceMarked,icon:'📊'},
     {label:'Notizen',value:imp.notes,icon:'💬'},
@@ -30041,7 +30237,7 @@ function _calCollect(){
     if(!s||!s.date)return;
     const k=dispToSortKey(s.date);if(!k||k>=99999999)return;
     const m=s.type==='match';
-    add(k,{kind:m?'m':'t',si,time:s.time||'',title:m?(s.label||''):(s.focus||s.focus2||''),t2:(!m&&s.focus&&s.focus2)?s.focus2:'',loc:String(s.location||'').trim(),att:_hxSessAtt(si)});
+    add(k,{kind:m?'m':'t',w:_evW(s),si,time:s.time||'',title:m?(s.label||''):(s.focus||s.focus2||''),t2:(!m&&s.focus&&s.focus2)?s.focus2:'',loc:String(s.location||'').trim(),att:_hxSessAtt(si)});
   });
   (typeof getCalEvents==='function'?getCalEvents():[]).forEach(ev=>{
     if(!ev||!ev.date)return;
@@ -30075,7 +30271,7 @@ function _calEntry(e,past){
     const t=e.nm+(e.age!=null?' ('+e.age+')':'');
     return `<button type="button" class="calx-e b" onclick="event.stopPropagation();${_calOpen(e)}" title="Geburtstag: ${esc(t)}">${_calSvg('cake',13)}<span>${esc(t)}</span></button>`;
   }
-  const kind=e.kind==='m'?'Spiel':e.kind==='e'?'Termin':'Training';
+  const kind=e.kind==='e'?'Termin':e.w;
   const what=e.title;
   const tip=[e.time,kind,what+(e.t2?' + '+e.t2:''),e.loc,e.att?e.att+' anwesend':''].filter(Boolean).join(' · ');
   return `<button type="button" class="calx-e ${e.kind}${what?' has2':''}${past?' past':''}" onclick="event.stopPropagation();${_calOpen(e)}" title="${esc(tip)}">`
@@ -30135,8 +30331,8 @@ function renderCalendarMobile(el){
           return;
         }
         const m=e.kind==='m',ev=e.kind==='e';
-        const t=e.title||(m?'Spiel':ev?'Termin':'Training');
-        const sub=[m?'Spiel':ev?'Termin':(e.title?'Training':''),e.time,ev?e.note.slice(0,40):e.loc].filter(Boolean).join(' · ');
+        const t=e.title||(ev?'Termin':e.w);
+        const sub=[m?e.w:ev?'Termin':(e.title?'Training':''),e.time,ev?e.note.slice(0,40):e.loc].filter(Boolean).join(' · ');
         h+=`<button type="button" class="hx-day calm-r${isT?' today':''}${isP&&!isT?' past':''}" onclick="${_calOpen(e)}"><span class="hx-day-d">${dd}</span><span class="hx-day-x"><span class="hx-day-t">${esc(t)}</span>${e.t2?'<span class="hx-day-f2">+ '+esc(e.t2)+'</span>':''}${sub?`<span class="hx-day-s${m?' m':ev?' e':''}">${esc(sub)}</span>`:''}</span>${e.att?`<span class="hx-day-n calm-n" title="${esc(e.att)} anwesend">${esc(e.att)}</span>`:''}</button>`;
       });
     });
@@ -30876,7 +31072,7 @@ function _pnavName(x){
   const D=cd();
   if(x.k==='p'){const p=D&&D.players&&D.players[x.i];return p?{t:((typeof getDisplayName==='function'?getDisplayName(p):p.name)||p.name||'?'),s:'#'+(p.nr||'–')}:{t:'?',s:''};}
   if(x.k==='s'){const s=D&&D.sessions&&D.sessions[x.i];if(!s)return {t:'?',s:''};
-    const m=s.type==='match';return {t:m?(s.label||'Spiel'):(s.focus||'Training'),s:s.date+(s.time?' · '+s.time:'')+(m?' · Spiel':'')};}
+    const m=s.type==='match';return {t:m?(s.label||_evW(s)):(s.focus||'Training'),s:s.date+(s.time?' · '+s.time:'')+(m?' · '+_evW(s):'')};}
   const t=G.trainers&&G.trainers[x.i];return {t:t?t.name:'?',s:''};
 }
 const PNAV_IC={l:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
@@ -31119,6 +31315,7 @@ function hxOpenLineup(){hxSpieltag();}
 function hxSpieltag(){
   // 1.2.155: for „Nur ansehen“ too (read only); the board only says „no match ahead“
   const mi=findNextMatchIdx();
+  if(mi>=0&&_isTur(cd().sessions[mi])){openSpieltagKader(mi);return;}
   if(mi>=0&&typeof openLineupPlanner==='function'){openLineupPlanner(mi);document.getElementById('moLineup')?.classList.add('hx-vianav');hxSyncNav();return;}
   openSpieltagKader();
 }
@@ -31243,8 +31440,8 @@ function _hxRel(skv){
   if(n===-1)return 'gestern';
   return 'vor '+(-n)+' Tagen';
 }
-function _hxTag(isM,title,skv){
-  const kind=isM?'Spiel':'Training',when=_hxRel(skv);
+function _hxTag(isM,title,skv,w){
+  const kind=w||(isM?'Spiel':'Training'),when=_hxRel(skv);
   return title===kind?when.charAt(0).toUpperCase()+when.slice(1):kind+' · '+when;
 }
 // Segmented attendance bar: parts [[cls,n,…],…] of a squad of `total`
@@ -31315,13 +31512,13 @@ function _hxOver(s){
 //   after a match   Spielbericht, then the load
 //   afterwards      Belastung abfragen (yellow until the group was asked), Anwesenheit
 function _hxNextBtns(D,s,si,season,c){
-  const isM=s.type==='match',left=_hxLeft(c)>0,over=_hxOver(s);
+  const isM=s.type==='match',tur=_isTur(s),left=_hxLeft(c)>0,over=_hxOver(s);
   const b=(txt,on,pri,ic)=>`<button type="button" class="hx-btn${pri?' primary':''}" onclick="${on}">${ic?hxIcon(ic):''}<span>${txt}</span></button>`;
   const att=pri=>b('Anwesenheit<span class="hx-opt"> '+(left?'erfassen':'ändern')+'</span>',`rcOpen(${si})`,pri,left?'check':'');
-  if(!over)return att(left);
-  const rep=isM&&!sbResult(s);let ask=null;
+  if(!over)return att(left)+(tur?b('Ergebnisse',`sbOpen(${si})`,!left):'');   // between two games of a tournament
+  const rep=isM&&!(tur?_turSum(s):sbResult(s));let ask=null;
   try{const g=_rpeSessGroups(D,s,si,season);if(g.open.length&&_rpeSessWindowOpen(s,si,season))ask={r:g.rated.length,n:g.rated.length+g.open.length,sent:!!(s.rpeGrp&&s.rpeGrp.t)};}catch(e){}
-  const load=pri=>b(ask.sent?'Belastung '+ask.r+'/'+ask.n:pri?'Belastung abfragen':'Belastung<span class="hx-opt"> abfragen</span>',`rpeOpenFromHome(${si})`,pri),report=pri=>b('Spielbericht',`sbOpen(${si})`,pri);
+  const load=pri=>b(ask.sent?'Belastung '+ask.r+'/'+ask.n:pri?'Belastung abfragen':'Belastung<span class="hx-opt"> abfragen</span>',`rpeOpenFromHome(${si})`,pri),report=pri=>b(tur?'Ergebnisse':'Spielbericht',`sbOpen(${si})`,pri);
   if(rep)return report(true)+(left?att(false):ask?load(false):att(false));
   if(left)return att(true)+(ask?load(false):isM?report(false):'');
   if(ask)return load(!ask.sent)+(isM?report(false):att(false));
@@ -31392,9 +31589,9 @@ function hxRender(){
     const k=li>=0?sk(S[li]):0;
     if(li>=0&&li!==fi&&k<b.mondayYSK&&Math.round((_hxDate(today)-_hxDate(k))/86400000)<=3){
       const s=S[li],c=_hxCounts(D,li,season),isM=s.type==='match';
-      const t=isM?(s.label||'Spiel'):(s.focus||'Training');
-      const res=isM&&typeof sbResult==='function'?sbResult(s):null;
-      let bel='';try{const g=_rpeSessGroups(D,s,li,season),n=g.rated.length+g.open.length;if(n)bel='Belastung '+g.rated.length+'/'+n;}catch(e){}
+      const t=isM?(s.label||_evW(s)):(s.focus||'Training');
+      const res=isM&&typeof sbResult==='function'?(_isTur(s)?(q=>q&&{txt:q.plT||q.rec})(_turSum(s)):sbResult(s)):null;
+      let bel='';if(!_isTur(s))try{const g=_rpeSessGroups(D,s,li,season),n=g.rated.length+g.open.length;if(n)bel='Belastung '+g.rated.length+'/'+n;}catch(e){}
       const rest=[res?res.txt:'',bel].filter(Boolean).join(' · ');
       const todo=c.present===0,n=(todo?'–':c.present)+'/'+c.total;
       const tip=todo?'Anwesenheit noch nicht erfasst':c.present+' von '+c.total+' anwesend';
@@ -31407,28 +31604,29 @@ function hxRender(){
   }else{
     const s=S[fi],c=_hxCounts(D,fi,season);
     const isM=s.type==='match';
-    const roll=_isSessRollCallTime(fi);
-    const title=isM?(s.label||'Spiel'):(s.focus||'Training');
+    const roll=_isSessRollCallTime(fi),tur=_isTur(s);
+    const title=isM?(s.label||_evW(s)):(s.focus||'Training');
     const meta=[];
     // A match has a break: "13:00 – 14:30" was never true. Kick-off, and the meeting point once it is out
     if(isM){const q=_sqOf(s);if(q&&q.meet)meta.push('Treffpunkt '+q.meet);}
-    if(s.time)meta.push(isM?'Anstoß '+s.time:s.time+(_hxEnd(s.time,s.duration)?' – '+_hxEnd(s.time,s.duration):''));
+    if(s.time)meta.push(isM?(tur?'Beginn ':'Anstoß ')+s.time:s.time+(_hxEnd(s.time,s.duration)?' – '+_hxEnd(s.time,s.duration):''));
     if(isM&&_isTest(s))meta.push('Testspiel');
-    if(isM&&s.homeAway)meta.push(s.homeAway==='home'?(_isTest(s)?'Heim':'Heimspiel'):'Auswärts');
+    if(isM&&s.homeAway)meta.push(s.homeAway==='home'?(tur||_isTest(s)?'Heim':'Heimspiel'):'Auswärts');
     if(s.location)meta.push(s.location);
     // The time range already says how long it is
     if(s.duration&&!s.time)meta.push(s.duration+' Minuten');
     const att=_hxAttHtml(c,roll,fi,'');
     let btns=roll?_hxNextBtns(D,s,fi,season,c):`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${fi})">Wer kommt?</button>`;
     if(!_hxOver(s)){
-      if(isM)btns+=`<button type="button" class="hx-btn" onclick="openLineupPlanner(${fi})" title="Aufstellung planen">Aufstellung<span class="hx-opt"> planen</span></button>`;
+      if(tur){if(!_sqStarted(s,season)&&canEdit())btns+=`<button type="button" class="hx-btn" onclick="squadOpen(${fi})"><span>Kader<span class="hx-opt"> ${_sqOf(s)?'ändern':'festlegen'}</span></span></button>`;}
+      else if(isM)btns+=`<button type="button" class="hx-btn" onclick="openLineupPlanner(${fi})" title="Aufstellung planen">Aufstellung<span class="hx-opt"> planen</span></button>`;
       else if(s.planLink)btns+=`<a class="hx-btn" href="${esc(s.planLink)}" target="_blank" rel="noopener">Trainingsplan</a>`;
       if(!isM&&typeof _tplHomeBtn==='function')btns+=_tplHomeBtn(fi);
     }
     html+=`<section class="hx-card hx-a-hero" aria-label="Nächster Termin">
       <div class="hx-hero-head">${_hxDateTile(sk(s),isM)}
         <div class="hx-hero-tx">
-          <span class="hx-tag${isM?' match':''}">${esc(_hxTag(isM,title,sk(s)))}</span>
+          <span class="hx-tag${isM?' match':''}">${esc(_hxTag(isM,title,sk(s),_evW(s)))}</span>
           <h2 class="hx-focus-title">${esc(title)}${_f2Html(s,esc)}</h2>
           <div class="hx-meta">${esc(meta.join(' · '))}</div>
         </div>
@@ -31447,17 +31645,17 @@ function hxRender(){
   // ── Second row: next match (or the session after) + last week ──
   const si2=(mi>=0&&mi!==fi)?mi:(()=>{for(let i=fi+1;i<S.length;i++)if(S[i]&&S[i].date&&sk(S[i])>=today)return i;return -1;})();
   if(si2>=0){
-    const s=S[si2],c=_hxCounts(D,si2,season),isM=s.type==='match';
+    const s=S[si2],c=_hxCounts(D,si2,season),isM=s.type==='match',tur=_isTur(s);
     const w=_hxWhen(sk(s));
     // Navy means "match": the training that follows (weekend, when the match
     // is already the hero) gets a light card with quiet buttons
-    html+=`<section class="hx-card${isM?' hx-dark':' hx-next'} hx-a-match" aria-label="${isM?'Nächstes Spiel':'Danach'}">
-      <span class="hx-meta"><span class="hx-mpre">${isM?'Nächstes Spiel':'Danach'} · </span>${esc(w.charAt(0).toUpperCase()+w.slice(1))}${s.time?', '+esc(s.time):''}${isM&&_isTest(s)?' · Testspiel':isM&&s.homeAway?' · '+(s.homeAway==='home'?'Heimspiel':'auswärts'):''}</span>
-      <h3 class="hx-h2 hx-match-t">${esc(isM?(s.label||'Spiel'):(s.focus||s.focus2||'Training'))}${_f2Html(s,esc)}</h3>
+    html+=`<section class="hx-card${isM?' hx-dark':' hx-next'} hx-a-match" aria-label="${isM?'Nächstes '+_evW(s):'Danach'}">
+      <span class="hx-meta"><span class="hx-mpre">${isM?'Nächstes '+_evW(s):'Danach'} · </span>${esc(w.charAt(0).toUpperCase()+w.slice(1))}${s.time?', '+esc(s.time):''}${isM&&_isTest(s)?' · Testspiel':isM&&s.homeAway?' · '+(s.homeAway==='home'?(tur?'Heim':'Heimspiel'):'auswärts'):''}</span>
+      <h3 class="hx-h2 hx-match-t">${esc(isM?(s.label||_evW(s)):(s.focus||s.focus2||'Training'))}${_f2Html(s,esc)}</h3>
       ${_hxAttHtml(c,_isSessRollCallTime(si2),si2,isM?'dark':'')}
-      ${isM?(()=>{let has=false;try{const k=_mlKey(UI.currentTeam,season,si2);const lu=G.matchLineups&&G.matchLineups[k];has=!!(lu&&lu.slots&&Object.values(lu.slots).some(v=>v!=null&&v!==''));}catch(e){}
+      ${tur?`<div class="hx-lu${_sqOf(s)?' on':''}">${_sqOf(s)?'Kader steht':'Noch kein Kader'}</div>`:isM?(()=>{let has=false;try{const k=_mlKey(UI.currentTeam,season,si2);const lu=G.matchLineups&&G.matchLineups[k];has=!!(lu&&lu.slots&&Object.values(lu.slots).some(v=>v!=null&&v!==''));}catch(e){}
         return `<div class="hx-lu${has?' on':''}">${has?'Aufstellung steht':'Noch keine Aufstellung'}</div>`;})():''}
-      <div class="hx-btns">${isM?`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${si2})">Wer kommt?</button><button type="button" class="hx-btn dark ghost" onclick="openLineupPlanner(${si2})" title="Aufstellung planen">Aufstellung</button>`:`<button type="button" class="hx-btn" onclick="openSessFromMain(${si2})">Wer kommt?</button>${typeof _tplHomeBtn==='function'?_tplHomeBtn(si2):''}`}</div>
+      <div class="hx-btns">${isM?`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${si2})">Wer kommt?</button>${!tur?`<button type="button" class="hx-btn dark ghost" onclick="openLineupPlanner(${si2})" title="Aufstellung planen">Aufstellung</button>`:canEdit()&&!_sqStarted(s,season)?`<button type="button" class="hx-btn dark ghost" onclick="squadOpen(${si2})">Kader</button>`:''}`:`<button type="button" class="hx-btn" onclick="openSessFromMain(${si2})">Wer kommt?</button>${typeof _tplHomeBtn==='function'?_tplHomeBtn(si2):''}`}</div>
     </section>`;
   }
   try{
@@ -31498,7 +31696,7 @@ function hxRender(){
       const s=S[si],c=_hxCounts(D,si,season),held=sessTookPlace(s,season);
       // The specific part is the title (topic / opponent) — a narrow column
       // used to cut it off after "Training ·"; kind and time go below
-      const isM=s.type==='match',kind=isM?'Spiel':'Training';
+      const isM=s.type==='match',kind=_evW(s);
       const t=isM?(s.label||kind):(s.focus||kind);
       // a training is the default and needs no word; a match says so (orange)
       const sub=[isM?kind:'',s.time||'',isT?'heute':''].filter(Boolean).join(' · ');
@@ -31519,7 +31717,7 @@ function hxRender(){
   try{_sbFlags(D,season).forEach(f=>flags.push(f));}catch(e){}
   try{
     _rcMissing(D,season).forEach(x=>flags.push({lv:1,due:_rpeStartMs(x.s),dot:'#C9373E',who:'Anwesenheit fehlt',
-      what:(x.s.type==='match'?'Spiel':'Training')+' vom '+x.s.date+(x.there?': '+x.open+' Spieler ohne Eintrag':' ist noch nicht erfasst'),on:`rcOpen(${x.si})`}));
+      what:_evW(x.s)+' vom '+x.s.date+(x.there?': '+x.open+' Spieler ohne Eintrag':' ist noch nicht erfasst'),on:`rcOpen(${x.si})`}));
   }catch(e){}
   const t0=_hxDate(today);
   const inDays=(s,a,bb)=>{const d=Math.round((_hxDate(sk(s))-t0)/86400000);return d>=a&&d<=bb;};
@@ -32404,11 +32602,11 @@ function kbRender(){
   const word=roll?'da':(q?'im Kader':_ywFor(s));
   // Date strip
   const days=ups.map(x=>{const d=_hxDate(x.k);const m=x.s.type==='match';
-    return `<button type="button" class="kb-day${x.i===si?' on':''}${m?' m':''}" onclick="kbPick(${x.i})" aria-pressed="${x.i===si}"><span>${KB_WD[d.getDay()]}</span><b>${d.getDate()}</b><i>${m?'Spiel':e(x.s.time||'Training')}</i></button>`;}).join('');
+    return `<button type="button" class="kb-day${x.i===si?' on':''}${m?' m':''}" onclick="kbPick(${x.i})" aria-pressed="${x.i===si}"><span>${KB_WD[d.getDay()]}</span><b>${d.getDate()}</b><i>${m?_evW(x.s):e(x.s.time||'Training')}</i></button>`;}).join('');
   let head='';
   if(s){
     const d=_hxDate(_dbSortKey(s.date,season));const m=s.type==='match';
-    const what=m?(s.label?'Spiel gegen '+s.label:'Spiel'):(_focTxt(s)?'Training · '+_focTxt(s):'Training');
+    const what=m?_evN(s):(_focTxt(s)?'Training · '+_focTxt(s):'Training');
     const when=[KB_WD[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.',s.time||'',s.location||''].filter(Boolean).join(' · ');
     const c=_hxCounts(D,si,season);
     const parts=roll?[['ok',c.present,'da'],['bad',c.no,'fehlen'],['warn',c.exc,'entschuldigt'],['open',c.open,'offen']]
@@ -32424,9 +32622,9 @@ function kbRender(){
     // First the squad, then the lineup: the yellow button is the next step
     let acts='';
     if(m&&ed){
-      const lu=`<button type="button" class="kb-lu${sqOn&&!q?' alt':''}" onclick="kbLineup()">${q?'Aufstellung aus dem Kader':'Aufstellung aus Zusagen'}</button>`;
+      const lu=_isTur(s)?'':`<button type="button" class="kb-lu${sqOn&&!q?' alt':''}" onclick="kbLineup()">${q?'Aufstellung aus dem Kader':'Aufstellung aus Zusagen'}</button>`;
       const sq=sqOn?`<button type="button" class="kb-lu${q?' alt':''}" onclick="squadOpen(${si})">${q?'Kader ändern':'Kader festlegen'}</button>`:'';
-      acts=`<div class="kb-acts">${sqOn&&!q?sq+lu:lu+sq}</div>`;
+      if(lu||sq)acts=`<div class="kb-acts">${sqOn&&!q?sq+lu:lu+sq}</div>`;
     }
     head=`<div class="kb-head"><div class="kb-ttl">${e(what)}</div><div class="kb-meta">${e(when)}</div>
       <div class="kb-leg">${parts.filter(p=>p[1]).map(p=>`<span><i class="${p[0]}"></i><b>${p[1]}</b> ${p[2]}</span>`).join('')}</div>${sqL}</div>
@@ -32592,7 +32790,7 @@ function lpErsPick(slotId,pi){
 }
 function kbLineup(){
   const D=cd();const si=KB.si;const s=D&&D.sessions&&D.sessions[si];
-  if(!s||s.type!=='match'||!(typeof canEdit==='function'&&canEdit()))return;
+  if(!s||s.type!=='match'||_isTur(s)||!(typeof canEdit==='function'&&canEdit()))return;
   const season=UI.currentSeason;
   const join=(p,ss)=>typeof _sessAfterJoin!=='function'||_sessAfterJoin(p,ss,season);
   const rollNow=typeof _isSessRollCallTime==='function'&&_isSessRollCallTime(si);
@@ -33213,7 +33411,7 @@ function _stPc(a,n,pct,what){
 // saved for this date. st = numbers of the players, lu = that lineup.
 function _elevenAt(team,season,si){
   const D=G.db&&G.db[team+'__'+season],s=D&&D.sessions&&D.sessions[si];
-  if(!s||s.type!=='match')return null;
+  if(!s||s.type!=='match'||_isTur(s))return null;
   let lu=(G.matchLineups&&G.matchLineups[_mlKey(team,season,si)])||null;
   if(lu&&lu.sessDate&&lu.sessDate!==s.date)lu=null;
   const st=new Set();
@@ -33228,7 +33426,7 @@ function _statsPlayerTable(D,opts){
   const _isPast=si=>{const s=ss[si];return s&&sessTookPlace(s);};
   // Spieler des Spiels per match: the stored winners, else the closed vote
   const mvpW=ss.map(s=>{
-    if(!s||s.type!=='match')return null;
+    if(!s||s.type!=='match'||_isTur(s))return null;
     if(Array.isArray(s.mvpWin))return s.mvpWin;
     try{const r=mvpResult(s);return r?r.winners:null;}catch(e){return null;}
   });
@@ -33255,7 +33453,8 @@ function _statsPlayerTable(D,opts){
     const perfAvg=perfVals.length?(perfVals.reduce((s,v)=>s+v,0)/perfVals.length):null;
     // Goals and assists from the matches he played, Spieler des Spiels
     const num=(arr,i)=>(Array.isArray(arr)&&+arr[i]>0)?+arr[i]:0;
-    const goals=mIdx.reduce((t,i)=>t+num(p.goals,i),0),assists=astOn()?mIdx.reduce((t,i)=>t+num(p.assists,i),0):0;
+    const mReal=mIdx.filter(i=>!_isTur(ss[i]));
+    const goals=mReal.reduce((t,i)=>t+num(p.goals,i),0),assists=astOn()?mReal.reduce((t,i)=>t+num(p.assists,i),0):0;
     const mvp=mIdx.filter(i=>mvpW[i]&&mvpW[i].includes(p.name)).length;
     const _pi=D.players.indexOf(p);
     const stIn=mIdx.filter(i=>luAt[i]&&luAt[i].has(_pi)).length;
@@ -33537,7 +33736,7 @@ function _trashSnapSession(si){
     teamSeason,
     teamName:team,
     seasonName:teamSeason.split('__')[1],
-    label:sess.date+' '+(sess.type==='match'?(sess.label||'Spiel'):(_focTxt(sess)||'Training')),
+    label:sess.date+' '+(sess.type==='match'?(sess.label||_evW(sess)):(_focTxt(sess)||'Training')),
     payload:{
       session:JSON.parse(JSON.stringify(sess)),
       attendanceByName:attMap,
@@ -34084,7 +34283,7 @@ function _collectTeamOpponents(){
     const block=G.db[team+'__'+season];
     if(!block||!Array.isArray(block.sessions))return;
     block.sessions.forEach(s=>{
-      if(!s||s.type!=='match')return;
+      if(!s||s.type!=='match'||_isTur(s))return;
       const lbl=(s.label||'').trim();
       if(!lbl)return;
       const key=lbl.toLowerCase();
@@ -34324,15 +34523,15 @@ function addMatch(){
   const mLocEl=document.getElementById('newMatchLoc');
   const mLoc=mLocEl?String(mLocEl.value||'').trim():'';
   const mDurEl=document.getElementById('newMatchDur');
-  const mDur=mDurEl?Math.max(15,Math.min(240,parseInt(mDurEl.value,10)||matchMin())):matchMin();
+  const tur=newMatchMK==='tur',mDur=mDurEl?Math.max(15,Math.min(tur?TUR_MAX:240,parseInt(mDurEl.value,10)||(tur?TUR_MIN:matchMin()))):matchMin();
   snap();
   if(mLoc&&mLoc!=='__new__')rememberLocation(mLoc);
   insertSorted(ensureCd(),{date:disp,month:moFromDisp(disp),type:'match',homeAway:newMatchHA,label,time:time||'15:00',
     duration:mDur,location:(mLoc&&mLoc!=='__new__')?mLoc:undefined,mk:newMatchMK});
-  const mkT=newMatchMK==='test';setMK('liga');
+  const mkT=newMatchMK==='test',away=newMatchHA!=='home';setMK('liga');
   saveG();render();closeM('moMatch');document.getElementById('newMatchDate').value='';document.getElementById('newMatchLabel').value='';
   if(document.getElementById('moCalendar')?.classList.contains('open'))renderCalendar();
-  logAudit('Spiel erstellt',disp,(time||'15:00')+(label?' · '+label:'')+(newMatchHA==='home'?' · Heim':' · Auswärts')+(mkT?' · Testspiel':''));
+  logAudit(tur?'Turnier erstellt':'Spiel erstellt',disp,(time||'15:00')+(label?' · '+label:'')+(away?' · Auswärts':' · Heim')+(mkT?' · Testspiel':''));
 }
 async function delSess(si){
   if(!canEdit())return;
@@ -34340,7 +34539,7 @@ async function delSess(si){
   const imp=_impactSession(si);
   if(!imp)return;
   const sess=imp.sess;
-  const sLabel=sess?(sess.date+' '+(sess.type==='match'?'(Spiel)':'(Training)')):'?';
+  const sLabel=sess?sess.date+' ('+_evW(sess)+')':'?';
   const itemsHtml=_impactRowsHtml([
     {label:'Anwesenheits-Markierungen',value:imp.attendanceMarked,icon:'📊'},
     {label:'Notizen',value:imp.notes,icon:'💬'},
@@ -35860,7 +36059,7 @@ function openM(id){
     _populateDatalist('gegner-list');
     // The team's match length. One typed for the last match stays, as the time does
     const du=document.getElementById('newMatchDur'),dk=UI.currentTeam+'|'+matchMin();
-    if(du&&du._def!==dk){du._def=dk;du.value=matchMin();}
+    if(du&&du._def!==dk){du._def=dk;du.value=newMatchMK==='tur'?TUR_MIN:matchMin();}
   }
   if(id==='moSeason'){
     const yr=new Date().getFullYear();
@@ -36956,9 +37155,9 @@ function _somCands(D,season,ym){
   const mk=+ym.slice(0,4)*100+(+ym.slice(5,7));
   const SI=[];
   (D.sessions||[]).forEach((s,si)=>{if(s&&s.date&&(s.type==='training'||s.type==='match')&&sessTookPlace(s,season)&&Math.floor(_dbSortKey(s.date,season)/100)===mk)SI.push(si);});
-  const nT=SI.filter(si=>D.sessions[si].type==='training').length,nS=SI.length-nT;
+  const nT=SI.filter(si=>D.sessions[si].type==='training').length,nS=SI.filter(si=>D.sessions[si].type==='match'&&!_isTur(D.sessions[si])).length;
   const wins={};
-  SI.forEach(si=>{const s=D.sessions[si];if(s.type!=='match')return;
+  SI.forEach(si=>{const s=D.sessions[si];if(s.type!=='match'||_isTur(s))return;
     let w=Array.isArray(s.mvpWin)?s.mvpWin:null;
     if(!w){try{const r=mvpResult(s);w=r&&r.winners;}catch(e){}}
     (w||[]).forEach(n=>{wins[n]=(wins[n]||0)+1;});});
@@ -36969,7 +37168,7 @@ function _somCands(D,season,ym){
     SI.forEach(si=>{
       const s=D.sessions[si];if(!_sessCounts(p,s,season))return;cnt++;
       const v=Array.isArray(p.s)?p.s[si]:null,pf=(perfOn()&&Array.isArray(p.perf))?p.perf[si]:null;
-      if(s.type==='match'){if(v===1)sa++;}
+      if(s.type==='match'){if(v===1&&!_isTur(s))sa++;}
       else if(v===1||v===0||v===2){t++;if(v===1)ta++;}
       if(pf===1)up++;else if(pf===3)dn++;
     });
@@ -37440,7 +37639,7 @@ function updateInlinePresence(){
     const D=cd();
     const s=D&&D.sessions&&D.sessions[currentSI];
     if(s){
-      renderInlinePresence('ss-presence-inline',(s.type==='match'?'⚽ ':'🏃 ')+s.date);
+      renderInlinePresence('ss-presence-inline',_evIc(s)+' '+s.date);
     } else clear('ss-presence-inline');
   } else clear('ss-presence-inline');
   // ── Lineup planner (moLineup) ──
@@ -37811,7 +38010,7 @@ function _lpBanTxt(pi,si){const b=_lpBanAt(pi,si);return b?sbBanText(b,cd()):'';
 // a friendly without one counted as a league match. Trainers only, it is in no player's slice.
 function _mkOf(si,team,season){
   const t=team||UI.currentTeam,y=season||UI.currentSeason,B=G&&G.db&&G.db[t+'__'+y],s=B&&B.sessions&&B.sessions[si];
-  if(s&&(s.mk==='test'||s.mk==='liga'))return s.mk==='test'?'test':'meisterschaft';
+  if(s&&(s.mk==='test'||s.mk==='liga'||s.mk==='tur'))return s.mk==='liga'?'meisterschaft':s.mk;   // 'tur': a tournament (1.2.192)
   const ml=G&&G.matchLineups&&G.matchLineups[_mlKey(t,y,si)];
   return (ml&&ml.matchKind)||'meisterschaft';
 }
@@ -37824,22 +38023,55 @@ function _isTest(s){
   if(s.mk)return s.mk==='test';
   const D=cd(),i=D&&D.sessions?D.sessions.indexOf(s):-1;return i>=0&&_mkOf(i)==='test';
 }
+// ══ Turnier (1.2.192, Artem 31.12.) ══
+// Several short games on one day are ONE event: a match with s.mk 'tur' and the tournament's name as its
+// label. The players get it like a match – answer, squad, meeting time, reminders –, but it is no game
+// against somebody: no line-up, no question about the load (games spread over the day: the number would be
+// wrong, 22.12.), no Spieler des Spiels, nothing for balance, goals, minutes and suspensions.
+//   s.tur = {g: [{k: created, o: opponent, f: ours, a: theirs, sc: [names]}], pl: place, of: teams, t, by}
+// The players see the games and the place, never who scored (as with a match).
+function _isTur(s){return !!(s&&s.type==='match'&&s.mk==='tur');}
+// "Hallencup Dortmund" says it itself, "TuS Musterstadt" becomes "Turnier TuS Musterstadt"
+function _turNm(s){const l=String((s&&s.label)||'').trim();return !l?'Turnier':/turnier|cup|pokal|masters|trophy|meisterschaft/i.test(l)?l:'Turnier '+l;}
+// Training, Spiel, Turnier · "Spiel gegen SV Musterstadt", "Hallencup Dortmund", "Training"
+function _evW(s){return s&&s.type==='match'?(_isTur(s)?'Turnier':'Spiel'):'Training';}
+function _evN(s){return _isTur(s)?_turNm(s):s&&s.type==='match'?'Spiel'+(s.label?' gegen '+s.label:''):'Training';}
+function _evIc(s){return s&&s.type==='match'?(_isTur(s)?'\ud83c\udfc6':'\u26bd'):'\ud83c\udfc3';}
+const TUR_MIN=240;   // a new tournament lasts four hours, until somebody says otherwise
+function _turG(t){return (t&&Array.isArray(t.g)?t.g:[]).filter(x=>x&&typeof x==='object').sort((a,b)=>(+a.k||0)-(+b.k||0));}
+// The games that have a score, the balance and the place; null = nothing entered yet
+function _turSum(s){
+  if(!_isTur(s)||!s.tur||typeof s.tur!=='object')return null;
+  const g=_turG(s.tur).filter(x=>typeof x.f==='number'&&typeof x.a==='number'),pl=+s.tur.pl>0?+s.tur.pl:0,of=+s.tur.of>0?+s.tur.of:0;
+  if(!g.length&&!pl)return null;
+  const c={w:0,d:0,l:0};let f=0,a=0;g.forEach(x=>{c[x.f>x.a?'w':x.f<x.a?'l':'d']++;f+=x.f;a+=x.a;});
+  const _='\u00a0',plT=pl?'Platz'+_+pl+(of>=pl?_+'von'+_+of:''):'';
+  const rec=[c.w&&c.w+_+(c.w===1?'Sieg':'Siege'),c.d&&c.d+_+'Unentschieden',c.l&&c.l+_+(c.l===1?'Niederlage':'Niederlagen')].filter(Boolean).join(', ');
+  return {g,c,f,a,pl,of,plT,rec,txt:[plT,rec].filter(Boolean).join(' \u00b7 ')};
+}
 function _mkSet(si,kind){
   if(!canEdit())return false;
-  const s=cd().sessions[si],to=kind==='test'?'test':'liga';if(!s||s.type!=='match'||(_mkOf(si)==='test')===(to==='test'))return false;
-  snap();s.mk=to;saveG();logAudit('Spiel geändert',s.date+(s.label?' · '+s.label:''),to==='test'?'Testspiel':'Meisterschaft');
+  const s=cd().sessions[si],to=kind==='test'||kind==='tur'?kind:'liga';if(!s||s.type!=='match')return false;
+  const was=_mkOf(si);if(was===(to==='liga'?'meisterschaft':to))return false;
+  snap();s.mk=to;
+  // The length goes with it, unless somebody chose one: a tournament is not over after 90 minutes
+  if(to==='tur'){if((+s.duration||matchMin())===matchMin())s.duration=TUR_MIN;}else if(was==='tur'&&s.duration===TUR_MIN)s.duration=matchMin();
+  saveG();logAudit('Spiel geändert',s.date+(s.label?' · '+s.label:''),{liga:'Meisterschaft',test:'Testspiel',tur:'Turnier'}[to]);
   return true;
 }
 function updSessKind(si,v){
+  const tur=_isTur(cd().sessions[si]);
   if(!_mkSet(si,v))return;
   if(lpState&&lpState.sessIdx===si){lpState.matchKind=v==='test'?'test':'meisterschaft';try{lpSyncKindBtns();}catch(e){}}
   try{_ssMeta(si);render();}catch(e){}
+  // a tournament has other fields and other cards: the window once more, still in "Bearbeiten"
+  if(tur!==(v==='tur')&&document.getElementById('moSession2').classList.contains('open')){openSessStats(si);toggleSessEdit();const f=document.getElementById('ss-e-mk');if(f)f.focus({preventScroll:true});}
 }
 function _lpNoSb(pi,si){
   if(typeof pi!=='number')return false;
   const D=cd();si=(si===undefined)?lpState.sessIdx:si;
   const p=D&&D.players&&D.players[pi],s=p&&si!=null&&D.sessions?D.sessions[si]:null;
-  if(!s||s.type!=='match'||!p.noSb||_mKindOf(si)==='test')return false;
+  if(!s||s.type!=='match'||!p.noSb||_mKindOf(si)!=='meisterschaft')return false;   // a tournament: as in a friendly the club decides
   return !playerSb(p,_dbSortKey(s.date,UI.currentSeason));
 }
 function _lpNoSbTxt(pi){const p=cd().players[pi],d=_sbAbDisp(p);return d?'erst ab '+d+' spielberechtigt':'noch nicht spielberechtigt';}
@@ -41103,6 +41335,7 @@ function tplMoreDo(fn){const m=document.getElementById('tplMoreMenu');if(m)m.hid
 function openLineupPlanner(sessIdx){
   const el=document.getElementById('moLineup');
   if(!el)return;
+  {const D0=cd();if(sessIdx!=null&&D0&&D0.sessions&&_isTur(D0.sessions[sessIdx])){openSpieltagKader(sessIdx);return;}}   // a tournament: who is there, no pitch
   lpState.openSlot=null;lpState.selectedSlot=null;lpState.selectedBench=null;
   _lvView=null;_lvMarkCache=null;el.classList.remove('lp-ro');
   lpState.sessIdx=(sessIdx!==undefined&&sessIdx!==null)?sessIdx:null;
@@ -41409,7 +41642,7 @@ function _lpGameCard(){
     if(gk){gk.innerHTML=lk;gk.hidden=!lk;}
   }
   if(dd){const ups=_kbList(D,season,true);if(!ups.some(x=>x.i===si))ups.unshift({s,i:si,k:_dbSortKey(s.date,season)});
-    dd.innerHTML=ups.length>1?ups.map(x=>{const q=_hxDate(x.k);return `<button type="button" class="kb-day m${x.i===si?' on':''}" onclick="lpPickGame(${x.i})" aria-pressed="${x.i===si}"><span>${KB_WD[q.getDay()]}</span><b>${q.getDate()}</b><i>Spiel</i></button>`;}).join(''):'';
+    dd.innerHTML=ups.length>1?ups.map(x=>{const q=_hxDate(x.k);return `<button type="button" class="kb-day m${x.i===si?' on':''}" onclick="lpPickGame(${x.i})" aria-pressed="${x.i===si}"><span>${KB_WD[q.getDay()]}</span><b>${q.getDate()}</b><i>${_evW(x.s)}</i></button>`;}).join(''):'';
     dd.hidden=ups.length<2;}
 }
 // Another match from the game card: leave this one through its own check
@@ -41417,7 +41650,8 @@ function lpPickGame(si){
   if(si===lpState.sessIdx)return;
   const lp=document.getElementById('moLineup'),via=lp&&lp.classList.contains('hx-vianav');
   closeLineupPlanner();if(lp&&lp.classList.contains('open'))return;
-  KB.si=si;openLineupPlanner(si);if(via)lp.classList.add('hx-vianav');
+  KB.si=si;if(_isTur(cd().sessions[si])){openSpieltagKader(si);return;}
+  openLineupPlanner(si);if(via)lp.classList.add('hx-vianav');
   if(typeof hxSyncNav==='function')hxSyncNav();
 }
 // Sidebar: one's own variant – title, save button, state, "festlegen"
@@ -41577,7 +41811,7 @@ function _lpLastWeekAttendance(pi){
     const ts=new Date(y,mo-1,day).getTime();
     if(ts<windowStart||ts>matchTs)return;
     if(!_sessAfterJoin(p,s))return; // before he was on the team
-    entries.push({si,type:s.type,status:p.s[si]});
+    entries.push({si,type:s.type,mk:s.mk,status:p.s[si]});
   });
   if(!entries.length)return '';
   const dots=entries.map(e=>{
@@ -41586,7 +41820,7 @@ function _lpLastWeekAttendance(pi){
     if(v===1){ch='\u2713';col='#4caf50';title='Anwesend';}
     else if(v===0){ch='\u2715';col='#e57373';title='Fehlend';}
     else if(v===2){ch='\u2022';col='#ffb74d';title='Entschuldigt';}
-    const typeLbl=e.type==='match'?'Spiel':'Training';
+    const typeLbl=_evW(e);
     return `<span title="${typeLbl}: ${title}" style="color:${col};font-weight:700;margin-right:1px;">${ch}</span>`;
   }).join('');
   const attended=entries.filter(e=>e.status===1).length;
@@ -44769,7 +45003,7 @@ _pubCleanupSchedule();
   <div class="rc-head">
     <div class="rc-head-top">
       <div class="rc-title">
-        <div class="rc-kind">Spielbericht</div>
+        <div class="rc-kind" id="sb-kind">Spielbericht</div>
         <div class="rc-date" id="sb-date">–</div>
         <div class="sb-hsub" id="sb-sub"></div>
       </div>
@@ -45082,12 +45316,12 @@ _pubCleanupSchedule();
     <button onclick="chooseEventType('match')" style="display:flex;align-items:center;gap:12px;padding:14px;background:rgba(217,122,0,.08);border:2px solid rgba(217,122,0,.3);border-radius:10px;cursor:pointer;font-family:'Barlow',sans-serif;text-align:left;transition:all .15s;" onmouseenter="this.style.background='rgba(217,122,0,.16)';" onmouseleave="this.style.background='rgba(217,122,0,.08)';">
       <span class="etc-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18"/><circle cx="12" cy="12" r="3"/></svg></span>
       <div><div style="font-weight:700;color:#7a3a00;font-size:.95rem;">Spiel</div>
-      <div style="font-size:.7rem;color:var(--gm);">Meisterschaft oder Testspiel</div></div>
+      <div style="font-size:.7rem;color:var(--gm);">Meisterschaft, Testspiel oder Turnier</div></div>
     </button>
     <button onclick="chooseEventType('termin')" style="display:flex;align-items:center;gap:12px;padding:14px;background:rgba(26,140,74,.08);border:2px solid rgba(26,140,74,.3);border-radius:10px;cursor:pointer;font-family:'Barlow',sans-serif;text-align:left;transition:all .15s;" onmouseenter="this.style.background='rgba(26,140,74,.16)';" onmouseleave="this.style.background='rgba(26,140,74,.08)';">
       <span class="etc-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
       <div><div style="font-weight:700;color:#0a4d2c;font-size:.95rem;">Termin</div>
-      <div style="font-size:.7rem;color:var(--gm);">Sonstiges (Mannschaftsabend, Turnier ...)</div></div>
+      <div style="font-size:.7rem;color:var(--gm);">Nur für euch Trainer: Besprechung, Elternabend …</div></div>
     </button>
   </div>
 </div></div>

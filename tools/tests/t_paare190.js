@@ -8,7 +8,10 @@ const {chromium}=require('playwright');const {open}=require('./winter.js');const
 let fails=0;const say=L=>L.forEach(x=>{const good=/^ok/.test(x);console.log((good?'ok   ':'FAIL ')+x.replace(/^(ok|FAIL) +/,''));if(!good)fails++;});
 (async()=>{const b=await chromium.launch();const p=await open(b,'2027-01-08T17:00:00+01:00',{w:1366,h:768});await p.evaluate(INV);
  const r1=await p.evaluate(()=>{const out=[],J=JSON.stringify,C=x=>JSON.parse(J(x)),k='U19__2026/27',S='2026/27';_uqOn=()=>true;saveG=()=>{};logAudit=()=>{};
-  _ayApplyAll();const D0=G.db[k],ms=D0.sessions.map((s,i)=>s.type==='match'?i:-1).filter(i=>i>=0),fut=ms.filter(i=>_rpeStartMs(D0.sessions[i])>Date.now()),past=ms.filter(i=>!fut.includes(i)),nm=i=>D0.players[i].name;
+  _ayApplyAll();const D0=G.db[k];
+  // a tournament (1.2.192): two games, in the second one player 5 has scored
+  insertSorted(D0,{date:'So 03.01',month:moFromDisp('So 03.01'),type:'match',mk:'tur',homeAway:'away',label:'Hallencup Lindenau',time:'10:00',duration:240,comments:[],tur:{g:[{k:1,o:'Erster',f:1,a:0},{k:2,o:'Zweiter',f:2,a:2,sc:[D0.players[5].name,D0.players[3].name]}],t:1,by:'Ole'}});
+  const ms=D0.sessions.map((s,i)=>s.type==='match'&&s.mk!=='tur'?i:-1).filter(i=>i>=0),fut=ms.filter(i=>_rpeStartMs(D0.sessions[i])>Date.now()),past=ms.filter(i=>!fut.includes(i)),nm=i=>D0.players[i].name;
   G.matchLineups={};[...past.slice(-2),...fut.slice(0,2)].forEach((i,n)=>{G.matchLineups[_mlKey('U19',S,i)]={sessDate:D0.sessions[i].date,formation:'4-4-2',slots:{tw:0,iv1:3+n,iv2:5,zm1:9},subs:[11,12],guests:[13],vars:{Ole:{formation:'4-3-3',slots:{tw:0,iv1:5},subs:[7],by:'Ole',t:1}}};});
   D0.sessions[fut[0]].squad={p:[0,3,5,9,11,12].map(nm),out:[nm(7)],t:1,by:'Ole'};D0.sessions[past[past.length-1]].mvp={c:{[nm(5)]:4,[nm(3)]:2},n:6};D0.sessions[past[past.length-1]].mvpWin=[nm(5)];
   G.db['U19__som']={'2026-11':{n:nm(5),why:'immer da',t:1,by:'Ole'}};G.seasonLineups=[{id:'sp1',teamSeason:k,name:'Plan',slots:{a:[5,9],b:[3]}}];G.slpConfirmations={[k]:{confirmed:{5:true,9:true}}};G.calEvents={[k]:[{id:'c1',date:'Mi 13.01',name:'Essen',players:[3,5,9]}]};
@@ -23,6 +26,7 @@ let fails=0;const say=L=>L.forEach(x=>{const good=/^ok/.test(x);console.log((goo
    'neuer Termin davor, Name berichtigt, Haken':D=>{insertSorted(D,{date:'Mi 13.01',month:'Januar',type:'training',focus:'x',time:'10:00',duration:60,comments:[]});_plRename(D.players[5].name,D.players[5].birthdate||'','Anders Geschrieben');D.players[5].s[D.sessions.findIndex(s=>s.date==='Mi 13.01')]=2;},
    'Kader neu festgelegt':D=>{D.sessions[fut[0]].squad={p:[0,1,2].map(i=>D.players[i].name),out:[],t:2,by:'Kai'};},
    'Bericht: Tore und Wechsel':D=>{const s=D.sessions[past[past.length-1]];s.rep=Object.assign({},s.rep,{f:4,sub:[...((s.rep||{}).sub||[]),{m:80,i:D.players[7].name,o:D.players[3].name}]});D.players[7].goals[past[past.length-1]]=2;},
+   'Turnier: noch ein Spiel, eines berichtigt, der Platz':D=>{const t=D.sessions.find(s=>s.mk==='tur').tur;t.g.push({k:3,o:'Dritter',f:0,a:1});t.g[0].f=4;t.g[0].sc=[D.players[9].name];t.pl=3;t.of=8;t.t=2;t.by='Kai';},
    'Plan der Saison geändert':D=>{G.seasonLineups[0].slots={a:[5],c:[9,3]};},
    'bestätigt und zurückgenommen':D=>{delete G.slpConfirmations[k].confirmed[5];G.slpConfirmations[k].confirmed[3]=true;},
    'Ende im Verein, Pause, Probetraining':D=>{D.players[5].leftDate='2027-01-07';D.players[7].pauses=[{f:'2027-01-08',t:'2027-01-20'}];D.players[9].joinDate='2026-10-01';}};
@@ -37,7 +41,9 @@ let fails=0;const say=L=>L.forEach(x=>{const good=/^ok/.test(x);console.log((goo
   return out;});
  say(r1);
  const q=await open(b,'2027-01-08T17:00:00+01:00',{w:1366,h:768});await q.evaluate(INV);
- const r2=await q.evaluate(()=>{const out=[];_uqOn=()=>true;const J=JSON.stringify,C=x=>JSON.parse(J(x));_ayApplyAll();G=_padPlayerArrays(sanitizeG(C(G)));const G0=C(G);
+ const r2=await q.evaluate(()=>{const out=[];_uqOn=()=>true;const J=JSON.stringify,C=x=>JSON.parse(J(x));_ayApplyAll();
+  insertSorted(cd(),{date:'So 03.01',month:moFromDisp('So 03.01'),type:'match',mk:'tur',homeAway:'away',label:'Hallencup Lindenau',time:'10:00',duration:240,comments:[],tur:{g:[{k:1,o:'Erster',f:1,a:0}],t:1,by:'Ole'}});
+  G=_padPlayerArrays(sanitizeG(C(G)));const G0=C(G),T=D=>D.sessions.find(s=>s.mk==='tur').tur,og=D=>_turG(T(D)).map(x=>x.o+' '+x.f+':'+x.a).join(', ');
   const name=i=>G.db['U19__2026/27'].players[i].name;
   const t=(n,mine,theirs,want)=>{G=C(G0);delete G.db['U19__gegner'];delete G.db['U19__som'];try{theirs(G.db['U19__2026/27']);}catch(e){out.push('FEHLER ihre '+n+': '+e.message);}const data=fbDecode(C(fbEncode(G)));
    G=C(G0);delete G.db['U19__gegner'];delete G.db['U19__som'];_fbBase=fbEncode(C(G));_uqE={};try{mine(cd());_ayApplyAll();}catch(e){out.push('FEHLER meine '+n+': '+e.message);}
@@ -64,6 +70,9 @@ let fails=0;const say=L=>L.forEach(x=>{const good=/^ok/.test(x);console.log((goo
   t('neue Saison, sie ein Spieler',D=>{G.seasonList.push('2027/28');G.db['U19__2027/28']={sessions:[],players:[{name:'Z',nr:1,s:[]}]};},D=>add(D,'Ihr Neuer'),D=>!!G.db['U19__2027/28']&&G.seasonList.includes('2027/28')&&has(D,'Ihr Neuer')||'falsch');
   t('beide die erste Notiz zum selben Gegner, sie noch ein Spieler',D=>{G.db['U19__gegner']={o:{x:{n:'X',platz:'eng',t:5,by:'Ole'}}};add(D,'Mein Neuer');},D=>{G.db['U19__gegner']={o:{x:{n:'X',wie:'tief',t:4,by:'Kai'}}};add(D,'Ihr Neuer');},D=>{const g=G.db['U19__gegner'].o.x;return g.wie==='tief'&&g.platz==='eng'&&has(D,'Ihr Neuer')||'falsch '+J(g);});
   t('beide ein Spieler des Monats, verschiedene Monate, dazu ein Termin',D=>{G.db['U19__som']={'2026-12':{n:'A',t:1,by:'Ole'}};ev(D,'Mi 13.01','10:00');},D=>{G.db['U19__som']={'2026-11':{n:'B',t:1,by:'Kai'}};},D=>!!(G.db['U19__som']['2026-12']&&G.db['U19__som']['2026-11'])||'falsch '+J(G.db['U19__som']));
+  t('Turnier: jeder trägt ein anderes Spiel ein',D=>{T(D).g.push({k:20,o:'Mein',f:2,a:0});},D=>{T(D).g.push({k:10,o:'Ihr',f:0,a:3});},D=>og(D)==='Erster 1:0, Ihr 0:3, Mein 2:0'||'falsch '+og(D));
+  t('Turnier: ich berichtige das erste, sie tragen das zweite ein',D=>{T(D).g[0].f=2;},D=>{T(D).g.push({k:10,o:'Ihr',f:0,a:3});},D=>og(D)==='Erster 2:0, Ihr 0:3'||'falsch '+og(D));
+  t('Turnier: ich den Platz, sie ein Spiel',D=>{T(D).pl=3;T(D).of=8;},D=>{T(D).g.push({k:10,o:'Ihr',f:0,a:3});},D=>T(D).pl===3&&T(D).of===8&&og(D)==='Erster 1:0, Ihr 0:3'||'falsch '+J(T(D)));
   t('nur Haken auf beiden Seiten',D=>{D.players[5].s[3]=2;},D=>{D.players[6].s[3]=0;},D=>D.players[pi(D,n5)].s[3]===2&&D.players[6].s[3]===0||'falsch');
   t('beide tragen dasselbe neue Training ein',D=>ev(D,'Mi 13.01','10:00'),D=>ev(D,'Mi 13.01','10:00'),D=>D.sessions.filter(s=>s.date==='Mi 13.01').length===1||'falsch '+D.sessions.filter(s=>s.date==='Mi 13.01').length);
   t('beide denselben neuen Spieler',D=>add(D,'Der Neue'),D=>add(D,'Der Neue'),D=>has(D,'Der Neue')||'falsch');

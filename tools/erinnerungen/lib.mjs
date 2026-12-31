@@ -138,7 +138,12 @@ export const notUsed = (s, p, si) => {
 const minutes = (s, p, si) => (Array.isArray(p.rpeMin) && typeof p.rpeMin[si] === 'number') ? p.rpeMin[si]
   : (typeof s.duration === 'number' && s.duration > 0) ? s.duration : RPE_DEFAULT_MIN;
 const hhmm = s => String(s.time || '').trim();
-const against = s => s.label ? 'gegen ' + s.label : '';
+// A tournament (app 1.2.192: _isTur, _turNm, _evW, _evN) is a match with mk 'tur' and its name as the
+// label: answer, squad and meeting time as for a match, no question about the load, no vote
+export const isTur = s => !!(s && s.type === 'match' && s.mk === 'tur');
+export const turName = s => { const l = String((s && s.label) || '').trim(); return !l ? 'Turnier' : /turnier|cup|pokal|masters|trophy|meisterschaft/i.test(l) ? l : 'Turnier ' + l; };
+export const evtWord = s => s.type === 'match' ? (isTur(s) ? 'Turnier' : 'Spiel') : 'Training';
+export const evtName = s => isTur(s) ? turName(s) : s.type === 'match' ? 'Spiel' + (s.label ? ' gegen ' + s.label : '') : 'Training';
 
 // Is anything possibly due in this block now? Lets the job skip the players.
 export function anyDue(sessions, season, now, cfg) {
@@ -147,8 +152,8 @@ export function anyDue(sessions, season, now, cfg) {
   return (sessions || []).some(s => {
     if (!s || !s.date) return false;
     const k = sortKey(s.date, season), sm = startMin(s);
-    if (on(cfg, 'rpe') && k === today && sm != null && now.min >= sm + (s.duration > 0 ? s.duration : RPE_DEFAULT_MIN) + RPE_AFTER - 30) return true;
-    if (on(cfg, 'vote') && s.type === 'match' && k === yest && now.min >= VOTE_FROM) return true;
+    if (on(cfg, 'rpe') && !isTur(s) && k === today && sm != null && now.min >= sm + (s.duration > 0 ? s.duration : RPE_DEFAULT_MIN) + RPE_AFTER - 30) return true;
+    if (on(cfg, 'vote') && s.type === 'match' && !isTur(s) && k === yest && now.min >= VOTE_FROM) return true;
     if (on(cfg, 'rsvp') && k === tom && now.min >= RSVP_FROM) return true;
     if (asked(s, now)) return true;
     return false;
@@ -177,7 +182,7 @@ export function plan({ sessions, players, season, team, now, cfg, owners, sent }
       const k = sortKey(s.date, season), key = metaKey(s), v = st(p, si), sm = startMin(s);
       if (!key) return;
       // Belastung: this session today, over for RPE_AFTER minutes, not answered
-      if (on(cfg, 'rpe') && k === today && sm != null && v !== 0 && v !== 2 && !outOfSquad(p, s, v) && !notUsed(s, p, si)
+      if (on(cfg, 'rpe') && !isTur(s) && k === today && sm != null && v !== 0 && v !== 2 && !outOfSquad(p, s, v) && !notUsed(s, p, si)
         && now.min >= sm + minutes(s, p, si) + RPE_AFTER
         && !rated(p, si) && !notThere(p, s) && !was('rpe', key, owner)) {
         out.push({ owner, pi, kind: 'rpe', key, ttl: ttlToMidnight(now), payload: {
@@ -188,7 +193,7 @@ export function plan({ sessions, players, season, team, now, cfg, owners, sent }
       }
       // Spieler des Spiels: yesterday's match, rated, not voted (vote closes tonight).
       // Who was never on the pitch is not asked for a rating and votes without one (1.2.169)
-      if (on(cfg, 'vote') && s.type === 'match' && k === yest && now.min >= VOTE_FROM
+      if (on(cfg, 'vote') && s.type === 'match' && !isTur(s) && k === yest && now.min >= VOTE_FROM
         && v !== 0 && v !== 2 && !outOfSquad(p, s, v) && (rated(p, si) || notUsed(s, p, si)) && !voted(p, s) && !was('vote', key, owner)) {
         out.push({ owner, pi, kind: 'vote', key, ttl: ttlToMidnight(now), payload: {
           title: 'Spieler des Spiels',
@@ -201,7 +206,7 @@ export function plan({ sessions, players, season, team, now, cfg, owners, sent }
         && !(typeof s.rsvpUntil === 'number' && now.ts > s.rsvpUntil)) {
         const rk = key + '-' + s.remind.t;
         if (!was('ask', rk, owner)) out.push({ owner, pi, kind: 'ask', key: rk, ttl: ttlToMidnight(now) + 12 * 3600, payload: {
-          title: (s.type === 'match' ? 'Spiel' + (s.label ? ' ' + against(s) : '') : 'Training') + ' '
+          title: evtName(s) + ' '
             + (k === today ? 'heute' : k === tom ? 'morgen' : 'am ' + s.date) + (hhmm(s) ? ', ' + hhmm(s) : ''),
           body: 'Kommst du? Sag kurz zu oder ab.',
           url: link('&do=week'), tag: 'ask-' + key } });
@@ -210,7 +215,7 @@ export function plan({ sessions, players, season, team, now, cfg, owners, sent }
       if (on(cfg, 'rsvp') && k === tom && now.min >= RSVP_FROM && v === 3
         && !(typeof s.rsvpUntil === 'number' && now.ts > s.rsvpUntil) && !was('rsvp', key, owner)) {
         out.push({ owner, pi, kind: 'rsvp', key, ttl: ttlToMidnight(now) + 12 * 3600, payload: {
-          title: 'Morgen ' + (s.type === 'match' ? 'Spiel' + (s.label ? ' ' + against(s) : '') : 'Training') + (hhmm(s) ? ', ' + hhmm(s) : ''),
+          title: 'Morgen ' + evtName(s) + (hhmm(s) ? ', ' + hhmm(s) : ''),
           body: 'Bist du dabei? Sag kurz zu oder ab.',
           url: link('&do=week'), tag: 'rsvp-' + key } });
       }
@@ -302,7 +307,8 @@ export function planSquad({ sessions, players, season, now, owners, told }) {
     if (!key) return;
     const k = sortKey(s.date, season), f = forWord(k, now.day, s.date), next = nextTraining(sessions, season, k);
     const inB = 'Treffpunkt ' + q.meet + (q.where ? ', ' + q.where : '') + '.'
-      + (s.time ? ' Anstoß ' + s.time + (s.label ? ' gegen ' + s.label : '') + '.' : (s.label ? ' Gegen ' + s.label + '.' : ''));
+      + (isTur(s) ? (s.time ? ' Beginn ' + s.time + (s.label ? ', ' + turName(s) : '') + '.' : ' ' + turName(s) + '.')
+        : s.time ? ' Anstoß ' + s.time + (s.label ? ' gegen ' + s.label : '') + '.' : (s.label ? ' Gegen ' + s.label + '.' : ''));
     const outB = (pre) => pre + (next ? ' Nächstes Training ' + next + '.' : '');
     const sm = startMin(s);
     const ttl = Math.max(600, (dayDiff(k, now.day) * 1440 + (sm != null ? sm : 24 * 60) - now.min) * 60);
@@ -343,7 +349,7 @@ export function lastSession({ sessions, players, season, now }) {
     if (k > bk || (k === bk && m >= bm)) { bk = k; bm = m; si = i; }
   });
   if (si < 0) return null;
-  const s = sessions[si], c = { si, date: s.date, time: s.time || '', match: s.type === 'match',
+  const s = sessions[si], c = { si, date: s.date, time: s.time || '', match: s.type === 'match', tur: isTur(s),
     n: 0, a: 0, f: 0, e: 0, nk: 0, open: 0, rated: 0, self: 0, coach: 0, nd: 0, push: 0, seen: 0, pa: 0 };
   const y = Math.floor(bk / 10000), mo = Math.floor(bk / 100) % 100 - 1, d = bk % 100;
   const off = (berlin(Date.UTC(y, mo, d, 12)).min - 720) * 60e3;          // Berlin's offset that day
