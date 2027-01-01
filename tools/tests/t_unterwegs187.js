@@ -55,7 +55,9 @@ const boot=p=>p.evaluate(()=>document.body.classList.contains('fl-boot-late')?do
  const pl=()=>{const v=S.get(DB+'players/v')||{};return Object.values(v).find(p=>p&&p.name==='Neu Hier');};
  ok(nW===2&&await upTo(async()=>pl()&&(pl().s.v||{})[s2]===1),'ein neuer Spieler und sein Tipp kommen auch an ('+nW+' Einträge)');
  // ── signing out ──
- await w(1500);await off(S,A);await A.evaluate(s=>{maSetStatus(13,s,0);window.__dl.length=0;},s2);await w(300);await A.evaluate(()=>{_acctLoginOpen=()=>{};confirmLogout();});await w(300);
- ok(/1 Eintrag ist noch nicht gesendet/.test(await A.evaluate(()=>window.__dl.join('|')))&&await store(A)==='','Abmelden mit Ungesendetem: die App fragt, danach liegt nichts mehr auf dem Gerät');
+ await w(1500);await off(S,A);await A.evaluate(s=>{maSetStatus(13,s,0);window.__dl.length=0;},s2);await w(300);
+ // since 1.2.197 the page is loaded anew after that: what the app asked is read before
+ const q=await A.evaluate(()=>{window.__vorher=1;confirmLogout();return window.__dl.join('|');});await A.waitForFunction(()=>!window.__vorher&&typeof CU!=='undefined',null,{timeout:9000}).catch(()=>{});await w(300);
+ ok(/1 Eintrag ist noch nicht gesendet/.test(q)&&await store(A)==='','Abmelden mit Ungesendetem: die App fragt, danach liegt nichts mehr auf dem Gerät');
  ok(!A.errs.length&&!B.errs.length,'keine Fehler '+[...A.errs,...B.errs].join(' | '));
  await b.close();console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0);})().catch(e=>{console.log('FAIL '+e.message);process.exit(1);});

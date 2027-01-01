@@ -102,6 +102,14 @@ await cannot('только что приглашённому тренеру со
 // ── managing ──
 await can('админу изменить роль (uNeu становится админом)', req('PUT', 'fcf_invites/OPENCODE000000000001/role', 'admin', 'uAdmin'));
 await can('новый админ читает участников', req('GET', 'fcf_members', undefined, 'uNeu'));
+// 1.2.197: «Administrator» в профиле тренера – роль на его приглашении, туда и обратно
+await can('новый админ создаёт приглашение', req('PUT', 'fcf_invites/NEUMADE0000000000003', inv({ name: 'Y', by: 'uNeu' }), 'uNeu'));
+await cannot('админу записать роль, которой нет', req('PUT', 'fcf_invites/OPENCODE000000000001/role', 'chef', 'uAdmin'));
+await can('админу вернуть ему роль тренера', req('PUT', 'fcf_invites/OPENCODE000000000001/role', 'trainer', 'uAdmin'));
+await cannot('после этого он не читает участников', req('GET', 'fcf_members', undefined, 'uNeu'));
+await cannot('и сам себе роль не вернёт', req('PUT', 'fcf_invites/OPENCODE000000000001/role', 'admin', 'uNeu'));
+await can('но данные команды читает как тренер', req('GET', 'fcf_data', undefined, 'uNeu'));
+await can('и снова админ', req('PUT', 'fcf_invites/OPENCODE000000000001/role', 'admin', 'uAdmin'));
 await can('админу отозвать доступ', req('PUT', 'fcf_invites/OPENCODE000000000001/revoked', Date.now(), 'uAdmin'));
 await cannot('после этого uNeu больше не админ', req('GET', 'fcf_members', undefined, 'uNeu'));
 await cannot('после этого uNeu не создаёт приглашений', req('PUT', 'fcf_invites/NEUMADE0000000000002', inv({ name: 'X' }), 'uNeu'));

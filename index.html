@@ -600,6 +600,8 @@ html:has(body.player-mode){background:#080f22;}
 .setting-slider::before{content:'';position:absolute;height:16px;width:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.18s;}
 .setting-switch input:checked + .setting-slider{background:var(--ac);}
 .setting-switch input:checked + .setting-slider::before{transform:translateX(20px);}
+.setting-switch input:disabled + .setting-slider{opacity:.45;cursor:default;}
+.setting-switch input:disabled{opacity:0 !important;}
 
 /* Appearance: animations off */
 body.no-anim *,body.no-anim *::before,body.no-anim *::after{transition:none !important;animation:none !important;}
@@ -8086,12 +8088,12 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.196'; // v1.2.196: Wer nicht mehr dabei ist, hat im Kalender keinen Geburtstag mehr; das eigene Foto unten im Menü; „Wechsel“ beim Turnier auch ohne feste Paare.
-const APP_VERSION_LABEL='1.2.196';
+const APP_VERSION='1.2.197'; // v1.2.197: Ein Trainer kann Administrator sein (Profil → Rechte), mit einem Konto für alles; nach dem Abmelden beginnt die App von vorn.
+const APP_VERSION_LABEL='1.2.197';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
-const APP_RELEASE_TS=1798825378505; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
+const APP_RELEASE_TS=1798835740485; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
 // ── Neu in Flutlicht (1.2.63) ──────────────────────────────────
 // News for the trainers, newest first. Rules (Artem 27./28.10.):
 // - only what changes their routine or a new tool they will use — not small
@@ -11426,7 +11428,7 @@ function startFbListener(){
     const raw=snap.val();
     const data=raw?fbDecode(raw):null;
     // Always mark initial load complete (even if we skip adoption below)
-    if(!_fbInitialLoaded){_fbInitialLoaded=true;_fbProof=Date.now();}
+    if(!_fbInitialLoaded){_fbInitialLoaded=true;_fbProof=Date.now();setTimeout(_tidyOnce,25000);}
     if(wasInitialLoad){_uqFirst=true;try{_firstStart(data);}catch(e){}}
     try{_bootSync();}catch(e){}
     // ── INITIAL SNAPSHOT ALWAYS WINS ──────────────────────────────
@@ -11963,7 +11965,7 @@ function initAuth(){
           localStorage.removeItem(AUTH_SK);
           if(u.acct)_acctSignOutQuiet();
         } else if((u.role==='trainer'||u.role==='admin')&&u.acct&&u.acct.uid){
-          if(u.role==='trainer'){
+          if(u.name!=='Admin'){
             const t=(G.trainers||[]).find(x=>x&&String(x.name||'').toLowerCase()===String(u.name||'').toLowerCase());
             if(t)u.teams=[...(t.teams||[])];
           }
@@ -12019,6 +12021,7 @@ async function _acctReady(){
     fbAuth.onAuthStateChanged(u=>{
       _acctUser=u||null;_acctKnown=true;
       const w=_acctWait;_acctWait=[];w.forEach(f=>f(_acctUser));
+      try{_acctFollow();}catch(e){}
       try{_acctOnState();}catch(e){}
     });
   }
@@ -12071,17 +12074,19 @@ function _acctTrainer(mem,list){
 function _acctVia(u){
   return ((u&&u.providerData)||[]).some(p=>p&&p.providerId==='google.com')?'google':'mail';
 }
-// Admins stay "Admin" as with the old login (hidden from presence, the
-// trainers' notifications and the job key off that name)
+// An administrator who is a trainer (1.2.197, Artem 01.01.: „можно ли сделать тренера админом?“) is that trainer, with
+// his name, photo, lineups and messages, and may do everything. Without a trainer – the account made by the setup
+// job – he stays "Admin", the spare key (hidden from presence; what is his is kept under that name)
 function _acctCU(mem,user,list){
-  const acct={uid:user.uid,email:String(user.email||''),via:_acctVia(user)};
-  if(mem.role==='admin')return {name:'Admin',role:'admin',teams:[],acct,loginAt:Date.now()};
-  const t=_acctTrainer(mem,list);
+  const acct={uid:user.uid,email:String(user.email||''),via:_acctVia(user)},adm=mem.role==='admin';
+  const t=adm&&!mem.trainerId?null:_acctTrainer(mem,list);
+  if(adm&&!t)return {name:'Admin',role:'admin',teams:[],acct,loginAt:Date.now()};
   if(!t)return null;
-  return {name:t.name,role:'trainer',teams:[...(t.teams||[])],acct,loginAt:Date.now()};
+  return {name:t.name,role:adm?'admin':'trainer',teams:[...(t.teams||[])],acct,loginAt:Date.now()};
 }
+const _acctByList=m=>m.role!=='admin'||!!m.trainerId;   // the list of trainers is needed to say who he is
 function _acctEnter(cu,how){
-  CU=cu;
+  CU=cu;_acctSeen=(cu.acct&&cu.acct.uid)||'';
   try{sessionStorage.removeItem(AUTH_SK);localStorage.setItem(AUTH_SK,JSON.stringify(CU));}catch(e){}
   _invClose();
   document.getElementById('authOverlay').classList.remove('open');
@@ -12118,13 +12123,19 @@ async function _acctVerify(){
   if(CU!==u0)return;
   if(!mem){_acctEnd('Dein Zugang wurde beendet. Bei Fragen wende dich an den Admin.');return;}
   await _acctData();
-  const cu=_acctCU(mem,user);
+  // Without the list there is no verdict (1.2.197): on a slow line, on a new device, the session would have ended
+  let list=_fbInitialLoaded&&G&&Array.isArray(G.trainers)?G.trainers:null;
+  if(!list&&_acctByList(mem))try{const raw=(await fbDb.ref('fcf_data/trainers').once('value')).val();list=raw?fbDecodeValue(raw):null;}catch(e){}
+  if(CU!==u0||(_acctByList(mem)&&!Array.isArray(list)))return;
+  const cu=_acctCU(mem,user,(list||[]).filter(Boolean));
   if(!cu){_acctEnd('Dein Zugang passt zu keinem Trainer mehr. Bitte wende dich an den Admin.');return;}
   // Role, name or teams changed meanwhile: carry them over
   if(cu.role!==u0.role||cu.name!==u0.name||(cu.teams||[]).join()!==(u0.teams||[]).join()||cu.acct.email!==u0.acct.email||cu.acct.via!==u0.acct.via){
     CU.role=cu.role;CU.name=cu.name;CU.teams=cu.teams;CU.acct=cu.acct;
     try{localStorage.setItem(AUTH_SK,JSON.stringify(CU));}catch(e){}
     try{applyRoleUI();renderUserPill();render();}catch(e){}
+    // Einstellungen stand open with the rights of before
+    try{const m=document.getElementById('moSettings');if(m&&m.classList.contains('open')){const on=m.querySelector('.set-sec.on'),s=on&&on.dataset.sec;_setFill();settingsShow(s&&_setVisible(s)?s:_setPhone()?'':'konto');}}catch(e){}
   }
 }
 function _acctErrText(e){
@@ -12160,6 +12171,28 @@ function _acctLoginOpen(){
   if(msg)_acctSet('acctErr',msg);
   if(info){_acctSet('acctNote',info);const n=document.getElementById('acctNote');if(n)n.classList.add('info');}
   _acctReady().catch(()=>{});
+}
+// A browser knows one account for all its windows (1.2.197). Signed out in another one, or in with another account, this
+// one would go on under the old name with the rights of the new one. So it starts anew, too. (At the start it is
+// _acctVerify that decides: only once the page has seen its own account.)
+let _acctSeen='',_acctFollows=false;
+function _acctFollow(){
+  const mine=CU&&CU.acct&&CU.acct.uid,now=(_acctUser&&_acctUser.uid)||'';
+  if(!mine||_outBusy||_acctBusy||_acctFollows)return;
+  if(now===mine){_acctSeen=mine;return;}
+  if(_acctSeen!==mine)return;
+  // No account any more, but the session is still on the device: nobody signed out. That stays for the next start
+  const has=k=>{try{return !!localStorage.getItem(k);}catch(e){return true;}};
+  if(!now&&(has(AUTH_SK)||has(AUTH_SK+'_parked')))return;
+  _acctFollows=true;
+  const t0=Date.now();
+  (function go(){
+    let s=null;try{s=JSON.parse(localStorage.getItem(AUTH_SK)||'null');}catch(e){}
+    // The other window writes its session down a moment after the sign-in
+    if(!now)_localWipe();   // its copy of the team's data goes too, as in the other window
+    if(!now||(s&&s.acct&&s.acct.uid===now)||Date.now()-t0>8000){location.reload();return;}
+    setTimeout(go,300);
+  })();
 }
 function _acctOnState(){
   const ov=document.getElementById('authOverlay');
@@ -12212,7 +12245,7 @@ async function _acctLoginWith(user){
   try{mem=await _acctMember(user.uid);}catch(e){_acctMem[user.uid]={err:_acctErrText(e)};_acctRenderLogin();return;}
   _acctMem[user.uid]=mem;
   if(!mem){_acctRenderLogin();return;}
-  const cu=_acctCU(mem,user,mem.role==='admin'?null:await _acctTrainersLoad());
+  const cu=_acctCU(mem,user,_acctByList(mem)?await _acctTrainersLoad():null);
   if(!cu){_acctSet('acctErr','Dein Zugang passt zu keinem Trainer mehr. Bitte wende dich an den Admin.');_acctRenderLogin();return;}
   _acctEnter(cu,'login');
 }
@@ -12415,10 +12448,10 @@ async function invAccept(user){
     if(_inv&&_inv.state==='open')_acctSet('invErr',_acctErrText(e));
     return;
   }
-  const cu=_acctCU({code:I.code,role:v.role,name:v.name,trainerId:v.trainerId||''},user,v.role==='admin'?null:await _acctTrainersLoad());
+  const me2={code:I.code,role:v.role,name:v.name,trainerId:v.trainerId||''},cu=_acctCU(me2,user,_acctByList(me2)?await _acctTrainersLoad():null);
   if(!cu){_acctSet('invErr','Dein Konto ist verbunden, aber der Trainer dazu fehlt in der App. Bitte melde dich beim Admin.');return;}
   _invDropParam();
-  const first=String(v.role==='admin'?((G&&G.adminAuth&&G.adminAuth.firstName)||v.name):cu.name).split(' ')[0];
+  const first=String(cu.name==='Admin'?((G&&G.adminAuth&&G.adminAuth.firstName)||v.name):cu.name).split(' ')[0];
   _acctEnter(cu,'invite');
   setTimeout(()=>{try{showSaveFlash('👋 Willkommen, '+first);}catch(e){}},900);
 }
@@ -12478,11 +12511,42 @@ function _tpRightsHtml(gi){
   const sub=on?e(first)+' erstellt und ändert Trainingspläne, Übungen, Vorlagen und den Standardablauf.'
     :(TPL_VIEW_ALL?'Ohne Freigabe öffnet '+e(first)+' Pläne nur zum Ansehen: Ablauf, Gruppen, Auf dem Platz, Drucken.'
       :'Ohne Freigabe sieht '+e(first)+' den Trainingsplaner nicht.');
-  return `<div class="tp-sec tp-rights"><div class="tp-sec-h">Rechte</div>
-    <div class="tpr-row"><div class="tpr-t"><b>Trainingspläne erstellen und ändern</b><small>${sub}</small></div>
-    <label class="setting-switch"><input type="checkbox"${on?' checked':''} onchange="tpPlanSet(${gi},this.checked)" aria-label="Trainingspläne erstellen und ändern"><span class="setting-slider"></span></label></div>
-    <div class="tpr-row"><div class="tpr-t"><b>Mannschaft verwalten</b><small>${msub}</small></div>
-    <label class="setting-switch"><input type="checkbox"${mg?' checked':''} onchange="tpMgrSet(${gi},this.checked)" aria-label="Mannschaft verwalten"><span class="setting-slider"></span></label></div></div>`;
+  const A=_tpAdm(t),all='alles im Verein: Mannschaften und Saisons, Trainer und ihre Rechte, Vereinsdaten, Sicherungen.';
+  const asub=A.st==='self'?'Das bist du. Abgeben kannst du es nur mit Hilfe eines anderen Administrators.'
+    :A.st==='on'?e(first)+' darf '+all:A.st==='off'?'Damit darf '+e(first)+' '+all
+    :A.st==='none'?'Geht erst mit eigenem Konto – einladen kannst du '+e(first)+' unter „Zugang“.':A.st==='load'?'Wird geladen …':'Der Zugang ließ sich nicht laden.';
+  const row=(h,s,c,dis,fn)=>`<div class="tpr-row"><div class="tpr-t"><b>${h}</b><small>${s}</small></div>
+    <label class="setting-switch"><input type="checkbox"${c?' checked':''}${dis?' disabled':''} onchange="${fn}(${gi},this.checked)" aria-label="${h}"><span class="setting-slider"></span></label></div>`;
+  return `<div class="tp-sec tp-rights"><div class="tp-sec-h">Rechte</div>${row('Trainingspläne erstellen und ändern',A.adm?'Gehört zum Administrator.':sub,on||A.adm,A.adm,'tpPlanSet')}
+    ${row('Mannschaft verwalten',A.adm?'Gehört zum Administrator.':msub,mg||A.adm,A.adm,'tpMgrSet')}
+    ${row('Administrator',asub,A.adm,A.st!=='on'&&A.st!=='off','tpAdmSet')}</div>`;
+}
+// Is this trainer an administrator? (1.2.197) The right is not in his entry but on his account: the role in the
+// invitation he accepted, which only an administrator can write (database rules)
+function _tpAdm(t){
+  if(!_acctAdmOn())return {st:'err'};
+  if(!_acctAdm.inv){if(_acctAdm.err)return {st:'err'};_acctAdmKick();return {st:'load'};}
+  const s=_acctStateOf(t);
+  if(s.st!=='linked'||!s.v.trainerId)return {st:'none'};   // without trainerId: the account „Admin“, known by its name only
+  const adm=s.v.role==='admin';
+  return {st:adm?(s.v.used===CU.acct.uid?'self':'on'):'off',adm,code:s.code};
+}
+async function tpAdmSet(gi,on){
+  const t=G.trainers&&G.trainers[gi];if(!t)return;
+  const back=()=>{try{const m=document.getElementById('moTrainerProfile');if(m&&m.classList.contains('open')&&!_tpEditing)renderTrainerProfile();}catch(e){}};
+  if(!_acctAdmOn()||!_needLine('Dieses Recht')){back();return;}
+  const first=String(t.name||'').split(' ')[0]||'Er';
+  if(!confirm(on?'„'+t.name+'“ zum Administrator machen?\n\n'+first+' darf dann alles: Mannschaften und Saisons anlegen und löschen, Trainer einladen und entfernen, Rechte vergeben, Sicherungen zurückspielen.'
+    :'„'+t.name+'“ das Recht „Administrator“ nehmen?\n\n'+first+' bleibt Trainer und arbeitet weiter wie die anderen.')){back();return;}
+  await _acctAdmLoad(true);
+  const A=_tpAdm(t);
+  if(A.st!=='on'&&A.st!=='off'){if(_acctAdm.err)alert(_acctAdm.err);back();return;}
+  if((A.st==='on')===!!on){back();return;}
+  try{await fbDb.ref('fcf_invites/'+A.code+'/role').set(on?'admin':'trainer');}
+  catch(e){alert('Das hat nicht geklappt: '+_acctErrText(e));back();return;}
+  logAudit('Administrator',t.name||'?',on?'darf alles im Verein':'ist kein Administrator mehr');saveG();
+  await _acctAdmLoad(true);_acctAdmRedraw();
+  if(typeof showSaveFlash==='function')showSaveFlash('✓ '+first+(on?' ist jetzt Administrator':' ist kein Administrator mehr')+' – gilt, sobald die App neu geöffnet wird');
 }
 function tpMgrSet(gi,on){
   if(!(typeof isAdmin==='function'&&isAdmin()))return;
@@ -12538,6 +12602,7 @@ async function _planMirror(force){
 }
 function _tpPlanChip(t){
   if(!(t&&typeof isAdmin==='function'&&isAdmin()))return '';
+  if(_acctAdm.inv&&_tpAdm(t).adm)return '<span class="acc-chip tpr-chip" title="Darf alles im Verein">Administrator</span>';
   return (t.plan===true?'<span class="acc-chip tpr-chip" title="Darf Trainingspläne erstellen und ändern">plant mit</span>':'')
     +(t.mgr===true?'<span class="acc-chip tpr-chip" title="Darf die Einstellungen der Mannschaft ändern">verwaltet</span>':'');
 }
@@ -12559,7 +12624,7 @@ function _acctSecHtml(gi){
     const s=_acctStateOf(t);
     if(s.st==='linked'){
       const self=s.v.used===CU.acct.uid;
-      body=row('ok',self?'Dein Konto':'Hat ein eigenes Konto',esc((s.m&&s.m.email)||'ohne E-Mail')+' · seit '+esc(_invDate(s.v.usedAt||s.m.t||s.v.t))+(s.v.role==='admin'?' · Admin':''))
+      body=row('ok',self?'Dein Konto':'Hat ein eigenes Konto',esc((s.m&&s.m.email)||'ohne E-Mail')+' · seit '+esc(_invDate(s.v.usedAt||s.m.t||s.v.t))+(s.v.role==='admin'?' · Administrator':''))
         +(self?'':`<div class="acc-acts"><button type="button" class="btn bs acc-b" onclick="acctRevoke(${gi},'${esc(s.code)}')">Zugang entziehen</button></div>`);
     }else if(s.st==='open'){
       body=row('wait','Eingeladen','Link gültig bis '+esc(_invDate(s.v.exp))+' · noch nicht angenommen')
@@ -12654,7 +12719,7 @@ function _acctKontoHtml(){
 // Fills the Konto section from the current user's auth record. Called on open
 // and after every change, so the section shows the new state in place.
 function saveAdminFirstName(){
-  if(!CU||CU.role!=='admin')return;
+  if(!CU||CU.role!=='admin'||CU.name!=='Admin')return;
   const v=String((document.getElementById('konto-firstname')||{}).value||'').trim().slice(0,30);
   if(!G.adminAuth)G.adminAuth={};
   if(v)G.adminAuth.firstName=v;else delete G.adminAuth.firstName;
@@ -12667,7 +12732,7 @@ function _kontoFill(){
   {const ab=document.getElementById('konto-acct-box');if(ab)ab.innerHTML=_acctKontoHtml();}
   const nb=document.getElementById('konto-name-box');
   if(nb){
-    nb.style.display=CU.role==='admin'?'':'none';
+    nb.style.display=CU.role==='admin'&&CU.name==='Admin'?'':'none';   // a trainer has his name in his profile
     const fi=document.getElementById('konto-firstname');
     if(fi)fi.value=(G&&G.adminAuth&&G.adminAuth.firstName)||'';
   }
@@ -13327,9 +13392,17 @@ function setUserPref(key,val){
   prefs[key]=val;
   localStorage.setItem(k,JSON.stringify(prefs));
 }
-function confirmLogout(){
-  closeUserMenu();
-  const _n=_uqLeft();
+// Whoever signs in next starts from the beginning (1.2.197). Until then the page stayed as it was: a trainer had signed out
+// on Einstellungen → Mannschaft, where he only reads, the admin signed in, and nothing could be changed there (Artem 01.01.);
+// the other way round the admin's page stood open for the trainer. Rights, open windows, „Rückgängig“ and the data in memory
+// all belong to the one before, so the page is loaded anew.
+let _outBusy=false;
+function confirmLogout(){closeUserMenu();if(_outBusy)return;_outBusy=true;_logout().catch(e=>console.warn('[Abmelden]',e)).then(()=>{_outBusy=false;});}
+async function _logout(){
+  const on=()=>!!fbRef&&_fbInitialLoaded&&!_lineDown&&navigator.onLine!==false,wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const send=ms=>{clearTimeout(_fbDebounce);_fbDebounce=null;return Promise.race([Promise.resolve().then(_fbSend).catch(()=>{}),wait(ms)]);};
+  let _n=_uqLeft();
+  if(_n&&on()){await send(2500);_n=_uqLeft();}   // entered a moment ago: it goes out first
   if(!confirm(_n?(_n===1?'1 Eintrag ist':_n+' Einträge sind')+' noch nicht gesendet.\n\nBeim Abmelden '+(_n===1?'geht er':'gehen sie')+' verloren. Trotzdem abmelden?':'Wirklich abmelden?'))return;
   // Stop background timers
   if(typeof stopPresence==='function')stopPresence();
@@ -13337,18 +13410,17 @@ function confirmLogout(){
   if(CU&&CU.role!=='player')logAudit('Abmeldung','','');
   if(typeof saveG==='function')saveG();
   localStorage.removeItem(AUTH_SK);sessionStorage.removeItem(AUTH_SK);
+  document.body.insertAdjacentHTML('beforeend','<div id="outVeil" style="position:fixed;inset:0;z-index:100001;background:#0E2350;"></div>');
+  if(on())await send(2000);   // the line in the journal too
   _localWipe();
   CU=null;
-  // The account too, or the login would offer "Weiter" right away
-  if(fbAuth)fbAuth.signOut().catch(()=>{});
-  {const ab=document.getElementById('authAcctIn');if(ab)ab.dataset.st='';}
-  if(typeof _updateAppTitle==='function')_updateAppTitle();
-  // The team data only with an account: the listener stops, the next sign-in waits again
+  // The team data only with an account: the listener stops
   try{stopFbListener();}catch(e){}
   _fbAuthOk=false;
-  document.getElementById('authOverlay').classList.add('open');
-  if(typeof _bootVeilHide==='function')_bootVeilHide();
-  _acctLoginOpen();
+  // The account too, or the login would offer "Weiter" right away
+  if(fbAuth)await Promise.race([fbAuth.signOut().catch(()=>{}),wait(2500)]);
+  if(window.FL_DEMO)location.href=location.pathname;   // out of the demo; his real session, if he has one, was never touched
+  else location.reload();
 }
 async function manualSyncSave(){
   if(!fbRef)return alert('Keine Firebase-Verbindung.');
@@ -17866,7 +17938,9 @@ async function _pvWriteBlock(b){
     const text=JSON.stringify(x.obj),h=(await _pvHex(_pvHashText(x.obj))).slice(0,24);
     if(await _pvChanged('fcf_pv/'+pk,h))upd['fcf_pv/'+pk]={t:now,h,j:text};
   }
-  for(const tok of (gone||[])){
+  // Deleted, so in the bin: his link stops too. Brought back, his part is written again
+  const all=Object.values(G.db||{}),del=(Array.isArray(G.trash)?G.trash:[]).filter(t=>t&&t.kind==='player'&&t.teamSeason===key&&t.payload).map(t=>t.payload.confirmToken).filter(k=>k&&!all.some(D=>D&&Array.isArray(D.players)&&D.players.some(p=>p&&p.confirmToken===k)));
+  for(const tok of (gone||[]).concat(del)){
     const pk=await pvKeyOf(tok);
     if(await _pvChanged('fcf_pv/'+pk,''))upd['fcf_pv/'+pk]=null;
   }
@@ -28086,6 +28160,26 @@ function togglePlayerEdit(){
 // teammates ("Immer dabei") see initials. No: it is deleted from the app.
 // He changes his answer under "Datenschutz" — as easily as he gave it.
 function fotoShared(p){return !!(p&&p.fotoOk&&p.fotoOk.v===1);}
+// This device keeps the photos it has loaded. Those of people who are gone for
+// good go here too (1.2.197; in the database the nightly job does it, tools/
+// sicherung/fotos.mjs). Decided by what the data point to, never by what the
+// server has: a photo that is still on its way up must not get lost.
+function _mediaPrune(){
+  const ids=new Set(),val=new Set();let n=0;
+  const walk=o=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){const v=o[k];
+    if(typeof v!=='string'){walk(v);continue;}
+    if(v&&k.startsWith('_mid_'))ids.add(v);else if(v&&(k==='photo'||k==='clubLogo'||k==='heroPhoto'))val.add(v);}};
+  walk(G);
+  if(!ids.size)return 0;
+  for(const id of Object.keys(MEDIA.photos)){if(ids.has(id)||_mediaDirty[id]||val.has(MEDIA.photos[id]))continue;delete MEDIA.photos[id];delete MEDIA.rev[id];n++;}
+  if(n)_mediaSaveLS();
+  return n;
+}
+// An id without its picture: somebody is back (a copy was loaded) whose photo is not on this device any more
+function _mediaGap(){
+  const walk=o=>!!o&&typeof o==='object'&&(['photo','clubLogo','heroPhoto'].some(k=>o['_mid_'+k]&&!o[k])||Object.keys(o).some(k=>walk(o[k])));
+  return walk(G);
+}
 // The image itself out of fcf_media (a stale cache would bring it back)
 function _photoDropMedia(id){
   if(!id||typeof id!=='string')return;
@@ -31841,7 +31935,7 @@ function _hxNextBtns(D,s,si,season,c){
 // no person behind its name — its first name is set in Einstellungen → Konto.
 function _hxFirstName(){
   if(!CU)return '';
-  if(CU.role==='admin')return String((G&&G.adminAuth&&G.adminAuth.firstName)||'').trim();
+  if(CU.name==='Admin')return String((G&&G.adminAuth&&G.adminAuth.firstName)||'').trim();
   return String(CU.name||'').trim().split(/\s+/)[0]||'';
 }
 function _hxGreeting(){
@@ -33596,9 +33690,21 @@ async function delTrainer(i){
   const tr=G.trainers[i];
   if(!tr)return;
   if(!_guardDestructive())return;
-  if(!confirm(`Trainer „${tr.name}" entfernen?`))return;
+  // His account (1.2.197): the app no longer knew him, but the database still let him in
+  let a=null;
+  if(_acctAdmOn()){
+    await _acctAdmLoad(true);
+    if(_acctAdm.err){alert(_acctAdm.err);return;}
+    const s=_acctStateOf(tr);if(s.v&&s.v.trainerId&&(s.st==='linked'||s.st==='open'))a=s;
+    if(a&&a.v.used===CU.acct.uid){alert('Das bist du selbst. Entfernen kann dich nur ein anderer Administrator.');return;}
+    if(G.trainers[i]!==tr){i=G.trainers.findIndex(x=>x&&(tr.id?x.id===tr.id:x.name===tr.name));if(i<0)return;}
+  }
+  if(!confirm(`Trainer „${tr.name}" entfernen?`+(a&&a.st==='linked'?'\n\nSein Zugang endet damit auch.':'')))return;
+  if(a)try{await fbDb.ref().update(Object.assign({['fcf_invites/'+a.code+'/revoked']:Date.now()},a.st==='linked'?{['fcf_members/'+a.v.used]:null}:{}));}
+    catch(e){alert('Das hat nicht geklappt: '+_acctErrText(e));return;}
   snap();G.trainers.splice(i,1);saveG();renderMgrTrainers();renderTeamBar();
-  logAudit('Trainer entfernt',tr.name||'?');
+  logAudit('Trainer entfernt',tr.name||'?',a&&a.st==='linked'?'mit seinem Zugang':'');
+  if(a)_acctAdmLoad(true).catch(()=>{});
 }
 
 // Focuses
@@ -37433,6 +37539,7 @@ async function restoreBackup(i){
     // Photo-stripped backups (new format) carry _mid_* ids — fill the actual
     // images back in from the media cache before saving/rendering.
     if(typeof _mediaReinject==='function')_mediaReinject(G);
+    try{if(_mediaGap())_mediaRefetchAll();}catch(e){}
     saveG();render();
     alert('✅ Backup wiederhergestellt.');
     logAudit('Backup wiederhergestellt',b.label||'?',_statsRow(newStats));
@@ -38019,6 +38126,23 @@ async function _pubCleanup(){
   console.log('[Aufräumen] '+(keys.length-failed)+' alte veröffentlichte Berichte entfernt');
   return true;
 }
+// The bin keeps 30 days (1.2.197). Until then an entry past that stayed – with
+// name, birthday and photo – until somebody deleted the next thing. Now the
+// first trainer of the day clears it, a while after the start.
+let _tidyDone=false;
+async function _tidyOnce(){
+  if(_tidyDone||window.FL_DEMO||!CU||CU.role==='player'||isPlayerMode()||!fbDb||!_fbInitialLoaded||!G||G.__sanitized||!canEdit())return;
+  _tidyDone=true;
+  const old=()=>Array.isArray(G.trash)&&G.trash.some(t=>!t||!(t.deletedAt>Date.now()-TRASH_MAX_AGE_MS));
+  if(old()){
+    // A device whose clock runs ahead must not empty the bin
+    let off=null;try{off=(await fbDb.ref('.info/serverTimeOffset').once('value')).val();}catch(e){}
+    if(typeof off==='number'&&Math.abs(off)<36e5&&CU&&old()){_trashCleanup();_systemWrite=true;try{saveG(false);}catch(e){}finally{_systemWrite=false;}}
+  }
+  if(CU)try{_mediaPrune();}catch(e){}
+  // The nightly job puts such a photo back: look once a day
+  try{const d=new Date().toDateString();if(CU&&_mediaGap()&&localStorage.getItem('fcf_media_gap')!==d){localStorage.setItem('fcf_media_gap',d);_mediaRefetchAll();}}catch(e){}
+}
 // Guest access was removed: drop the stored guest links once (admin client).
 function _guestCleanup(){
   if(!G||!G.guestAccess||!CU||CU.role!=='admin')return;
@@ -38533,7 +38657,7 @@ function _tplAllowed(){
 // Profil → Rechte). The others open existing plans and use them (Ablauf, Gruppen,
 // Auf dem Platz, Drucken) — read-only.
 function _myTrainer(){
-  if(!CU||CU.role!=='trainer'||!G||!Array.isArray(G.trainers))return null;
+  if(!CU||(CU.role!=='trainer'&&CU.role!=='admin')||!G||!Array.isArray(G.trainers))return null;   // „Admin“ is none of them
   const lc=x=>String(x||'').trim().toLowerCase();
   return G.trainers.find(t=>t&&lc(t.name)===lc(CU.name))||null;
 }
@@ -41795,8 +41919,8 @@ function _mlParts(lu){
 }
 function _lvMe(){
   if(!CU)return null;
-  if(CU.role==='admin')return {k:'admin',by:'Admin'};
-  if(CU.role!=='trainer')return null;
+  if(CU.role==='admin'&&CU.name==='Admin')return {k:'admin',by:'Admin'};
+  if(CU.role!=='trainer'&&CU.role!=='admin')return null;
   const n=String(CU.name||'').trim();if(!n)return null;
   return {k:'t_'+(n.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'x'),by:n.slice(0,60)};
 }
