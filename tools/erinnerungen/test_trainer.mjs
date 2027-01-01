@@ -94,6 +94,15 @@ ok(JSON.stringify(kindsOf(null)) === JSON.stringify(TKINDS) && kindsOf({ bday: f
   const c = await run(db, at(21, 8, 7));
   ok(B(c).map(x => x.to).sort().join(',') === 'artem' && B(c)[0].p.body === 'Ali Kaya (18) und Tom Berg (17) haben heute Geburtstag.', 'two at once, Kai switched birthdays off: ' + B(c).map(x => x.to).sort().join(',') + ' ' + (B(c)[0] || { p: {} }).p.body);
 }
+// who has left has no birthday here any more – until the day he leaves he has (1.2.196, Artem 01.01.)
+{
+  let { db } = world(W => { W.players[1].birthdate = '2008-10-22'; W.players[1].gone = '2026-10-10'; W.players[2].birthdate = '2009-10-22'; W.players[2].gone = '2026-10-22'; W.players[3].birthdate = '2009-10-22'; W.players[3].gone = '2026-10-23'; });
+  let c = await run(db, at(21, 18, 7));
+  ok(B(c).length === 2 && B(c)[0].p.body.startsWith('Jonas Weber wird 17.') && !/Ali Kaya|Tom Berg/.test(B(c)[0].p.body), 'who has left is not in the birthday note, who leaves the day after is: ' + (B(c)[0] || { p: {} }).p.body);
+  ({ db } = world(W => { W.players[1].birthdate = '2008-10-22'; W.players[1].gone = '2026-10-10'; }));
+  c = await run(db, at(22, 8, 7));
+  ok(!B(c).length, 'only somebody who has left: no note at all');
+}
 // ── roll call missing: training Tue 20.10 ──
 {
   const { db, si } = world(W => { const i = W.sess.findIndex(s => s.date === 'Di 20.10'); W.players.forEach(p => { p.s[i] = 4; }); W.players[5].s[i] = 2; });

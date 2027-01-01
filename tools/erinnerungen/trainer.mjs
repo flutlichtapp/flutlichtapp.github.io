@@ -68,7 +68,7 @@ export function birthdays(b, now, eve) {
   const mo = Math.floor(day / 100) % 100, d = day % 100, y = Math.floor(day / 10000);
   const who = [];
   (b.players || []).forEach((p, pi) => {
-    if (!p || !p.name) return;
+    if (!p || !p.name || (p.gone && day >= isoKey(p.gone))) return;   // not there any more: no birthday either (1.2.196)
     const bd = parseBirth(p.birthdate);
     if (bd && bd.m === mo && bd.d === d) who.push({ pi, name: p.name, age: y - bd.y });
   });
