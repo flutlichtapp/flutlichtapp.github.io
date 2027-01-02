@@ -9014,12 +9014,12 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.202'; // v1.2.202: Gastspieler: auch auf die Bank, im Kader-Text und im Spielbericht.
-const APP_VERSION_LABEL='1.2.202';
+const APP_VERSION='1.2.203'; // v1.2.203: Nach dem Abmelden bleibt sicher nichts Ungesendetes auf dem Gerät.
+const APP_VERSION_LABEL='1.2.203';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
-const APP_RELEASE_TS=1798897288092; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
+const APP_RELEASE_TS=1798900014758; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
 // ── Neu in Flutlicht (1.2.63) ──────────────────────────────────
 // News for the trainers, newest first. Rules (Artem 27./28.10.):
 // - only what changes their routine or a new tool they will use — not small
@@ -12778,6 +12778,9 @@ function teamFoc(t){t=t||UI.currentTeam;const f=G.db[t+'__focuses'];if(!Array.is
 //  AUTH
 // ══════════════════════════════
 function initAuth(){
+  // Signed out a moment ago: some browsers give the page that starts anew its storage from just before, and an unsent
+  // entry (a name, a tick) was on the device again. Nobody is signed in now, so nothing of it is needed.
+  try{if(sessionStorage.getItem('fcf_out')){sessionStorage.removeItem('fcf_out');_localWipe();}}catch(e){console.warn('[Abmelden]',e);}
   if(window.FL_DEMO){_demoStart();return;}
   // Init Firebase early so we can fetch trainer list for auth
   const fbCfg=loadFbConfig();
@@ -14328,6 +14331,7 @@ async function _logout(){
   document.body.insertAdjacentHTML('beforeend','<div id="outVeil" style="position:fixed;inset:0;z-index:100001;background:#0E2350;"></div>');
   if(on())await send(2000);   // the line in the journal too
   _localWipe();
+  try{sessionStorage.setItem('fcf_out','1');}catch(e){}   // and once more after the restart (1.2.203)
   CU=null;
   // The team data only with an account: the listener stops
   try{stopFbListener();}catch(e){}
@@ -36601,7 +36605,7 @@ function _chgEnd(){
   _chgOpen(si,w);
 }
 // a place or a time entered for the first time is no change
-function _chgWhat(s,w){return {d:s.date!==w.d,t:!!w.t&&(s.time||'')!==w.t,l:!!w.l&&_chgLoc(s)!==w.l};}
+function _chgWhat(s,w){return {d:s.date!==w.d,t:!!w.t&&!!s.time&&s.time!==w.t,l:!!w.l&&_chgLoc(s)!==w.l};}
 function _chgTexts(s,season,w,q){
   const c=_chgWhat(s,w),n=_evN(s),a=_offDay(s,season),b=_offDay({date:w.d},season),u=x=>x?x+' Uhr':'',l=_chgLoc(s);
   let title,body;
