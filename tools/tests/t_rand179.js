@@ -30,7 +30,7 @@ const win=id=>{const m=document.querySelector('#'+id+' > .mob');if(!m||!document
    if(ph)await p.addStyleTag({content:'.mob::-webkit-scrollbar{width:0 !important}.mob{scrollbar-gutter:auto !important}'});
    let r=await p.evaluate(()=>({a:_all(),c:document.body.classList.contains('compact')}));
    ok(r.c===compact&&r.a.length>=20,tag+r.a.length+' Fenster mit angehefteter erster Zeile, Ansicht '+(r.c?'kompakt':'normal'));
-   const bad=r.a.filter(x=>Math.abs(x.pl-x.ml)>0.5||Math.abs(x.pr-x.mr)>0.5||Math.abs(x.fl-x.pl)>0.5);
+   const bad=r.a.filter(x=>Math.abs(x.pl-x.ml)>0.5||Math.abs(x.pr-x.mr)>0.5||(x.pl>0&&Math.abs(x.fl-x.pl)>0.5));   // a window with its own head (1.2.198) has no edge: the head spans it all
    ok(!bad.length,tag+'die Zeile ragt genau so weit wie der Rand des Fensters ('+[...new Set(r.a.map(x=>x.pl))].join('/')+' px)'+(bad.length?' – nicht bei: '+bad.map(x=>x.mo+' '+x.pl+'≠'+x.ml).join(', '):''));
    // the windows Artem means, opened for real
    const si=await p.evaluate(()=>cd().sessions.findIndex(s=>s.date==='Di 03.11'));

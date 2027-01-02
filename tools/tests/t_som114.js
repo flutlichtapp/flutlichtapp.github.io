@@ -52,8 +52,8 @@ function october(){
  await d.evaluate(()=>{hxGo('stats');});await d.waitForTimeout(400);
  const card=await txt(d,'#db-content .som-card');
  ok(/Spieler des Monats/.test(card)&&/November\s*noch nicht gewählt/.test(card)&&/Oktober\s*noch nicht gewählt/.test(card)&&/wählen/.test(card),'Statistik: Karte mit den letzten Monaten und dem Knopf');
- const order=await d.evaluate(()=>{const h=[...document.querySelectorAll('#db-content > *')].map(x=>x.className);return [h.findIndex(c=>/sbi-top/.test(c)),h.findIndex(c=>/som-card/.test(c)),h.findIndex(c=>/db-alltab/.test(c))];});
- ok(order[0]>=0&&order[0]<order[1]&&order[1]<order[2],'Statistik: unter der oberen Reihe, über „Alle Spieler“');
+ const order=await d.evaluate(()=>{const y=q=>{const e=document.querySelector('#db-content '+q);return e&&e.getClientRects().length?e.getBoundingClientRect().top:null;};return [y('.sbi-top'),y('.som-card'),y('.db-alltab')];});
+ ok(order[0]!=null&&order[0]<order[1]&&order[2]===null,'Statistik: im Überblick unter der oberen Reihe („Alle Spieler“ ist seit 1.2.199 ein eigener Teil)');
  // the dialog
  await d.click('.som-go');await d.waitForTimeout(200);
  ok(await d.evaluate(()=>document.getElementById('som-m').value)==='2026-10','Dialog öffnet auf Oktober (der letzte fertige Monat ohne Wahl)');
@@ -155,7 +155,7 @@ function october(){
  ok(/Du bist Spieler des Monats Oktober! 🎉/.test(h)&&/„Bei jedem Training da/.test(h),'der Gewählte: „Du bist Spieler des Monats Oktober! 🎉“ mit dem Satz');
  if(out)await p.screenshot({path:out+'/p_som_selbst.png'});
  await p.evaluate(()=>{window._hubAction='card';renderPlayerMode();});await p.waitForTimeout(400);
- ok(/🏆 Spieler des Monats: Oktober 2026/.test(await txt(p,'.mk-som')),'Meine Karte: „🏆 Spieler des Monats: Oktober 2026“');
+ ok(/^Spieler des Monats: Oktober 2026/.test((await txt(p,'.mk-som')).trim()),'Meine Karte: „Spieler des Monats: Oktober 2026“');
  if(out){const el=await p.$('.mk-som');if(el){await el.scrollIntoViewIfNeeded();await p.screenshot({path:out+'/p_som_karte.png'});}}
  // after two weeks: gone from the overview, stays on the card
  await p.evaluate(()=>{G.db['U19__som']['2026-10'].t=Date.now()-15*864e5;window._hubAction=null;renderPlayerMode();});await p.waitForTimeout(200);

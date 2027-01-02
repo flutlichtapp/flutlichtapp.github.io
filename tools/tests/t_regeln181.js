@@ -61,7 +61,7 @@ const J=JSON.stringify;
   let C=await card();
   ok(C.sel==='a'&&C.opt.length===8&&C.opt[0]==='Herren / Frauen'&&J(C.v)===J(['90','7','10'])&&C.order[0]==='akBox','C: Karte „Altersklasse und Spiele“ zuerst: '+C.opt[1]+', '+C.v.join(' / '));
   ok(/am Namen der Mannschaft erkannt/i.test(C.txt)&&/Spieldauer neuer Spiele und bei Junioren die Mindestsperren nach Rot/.test(C.txt),'C: woher die Klasse kommt und wofür sie zählt');
-  const al=await p.evaluate(()=>['ak-sel','ak-dur','ak-bm','ak-bt','meet-h','cr-y','st-probe'].map(id=>{const e=document.getElementById(id).getBoundingClientRect(),r=document.getElementById(id).closest('.setting-row').getBoundingClientRect();return Math.abs(e.top+e.height/2-r.top-r.height/2);}));
+  const al=await p.evaluate(()=>['ak-sel','ak-dur','ak-bm','ak-bt','meet-h','cr-y','st-probe'].map(id=>{const e=document.getElementById(id).getBoundingClientRect(),q=document.getElementById(id).closest('.setting-row'),r=q.getBoundingClientRect(),c=getComputedStyle(q);return Math.abs(e.top+e.height/2-(r.top+parseFloat(c.paddingTop)+r.bottom-parseFloat(c.paddingBottom))/2);}));
   ok(al.every(x=>x<=1),'C: Felder in der Mitte ihrer Zeile (vorher 5 px zu hoch): '+al.map(x=>x.toFixed(1)).join(', '));
 
   // ── D: another class — the length, matches still to come only when agreed ──

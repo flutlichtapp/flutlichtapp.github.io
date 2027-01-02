@@ -23,7 +23,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++;
  const none=d=>`(D,at)=>{const i=at('${d}');D.players.forEach(p=>{p.s[i]=4;});}`;
  r=await card('2026-11-10T20:05:00+01:00',none('Di 10.11'));ok(r.btn==='*Anwesenheit erfassen | Belastung abfragen','vorbei, aber nichts erfasst: erst die Anwesenheit ('+r.btn+')');await done(r);
  // a match
- r=await card('2026-11-08T10:00:00+01:00',(D,at)=>{D.sessions[at('So 08.11')].squad={p:D.players.slice(0,14).map(p=>p.name),meet:'11:45',where:'Kunstrasen',t:Date.now()};});ok(/^Treffpunkt 11:45 · Anstoß 13:00 · /.test(r.meta)&&!/14:30/.test(r.meta),'Spieltag: Treffpunkt und Anstoß, kein erfundenes Ende („'+r.meta+'“)');await done(r);
+ r=await card('2026-11-08T10:00:00+01:00',(D,at)=>{D.sessions[at('So 08.11')].squad={p:D.players.slice(0,14).map(p=>p.name),meet:'11:45',where:'Kunstrasen',t:Date.now()};});ok(/^Treffpunkt 11:45\s*Anstoß 13:00/.test(r.meta)&&!/14:30/.test(r.meta),'Spieltag: Treffpunkt und Anstoß, kein erfundenes Ende („'+r.meta+'“)');await done(r);
  r=await card('2026-11-08T14:35:00+01:00');ok(/^\*Anwesenheit erfassen \| Aufstellung/.test(r.btn),'14:35, die zweite Hälfte läuft noch ('+r.btn+')');await done(r);
  r=await card('2026-11-08T14:50:00+01:00',none('So 08.11'));ok(r.btn==='*Spielbericht | Anwesenheit erfassen'&&/^sbOpen,rcOpen$/.test(r.on),'nach dem Spiel: „Spielbericht“ ('+r.btn+')');await done(r);
  const rep=(D,at)=>{const i=at('So 08.11');D.players.forEach(p=>{p.s[i]=1;});D.sessions[i].rep={f:2,a:1,st:D.players.slice(0,11).map(p=>p.name),t:Date.now(),by:'x'};};

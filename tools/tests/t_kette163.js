@@ -56,7 +56,7 @@ const slicesOf=p=>p.evaluate(ids=>{const r=_pvBuildSync('U19','2026/27');const o
   ok(!k.sel.includes(ALI)&&!k.sel.includes(PAUL)&&!k.sel.includes(FINN)&&k.sel.length===12,tag+'A: ohne Aufstellung vorausgewählt: 12 – nicht der Gesperrte, nicht der ohne Spielberechtigung, nicht der Absager ('+k.count+')');
   const gV=k.groups.find(g=>/^Verfügbar/.test(g.h)),gB=k.groups.find(g=>/^Dürfen nicht spielen/.test(g.h));
   ok(gV&&/^Verfügbar 12/.test(gV.h)&&!gV.n.some(n=>/^(Ali|Paul)/.test(n)),tag+'A: „Verfügbar 12“ ohne Ali und Paul');
-  ok(gB&&/Dürfen nicht spielen 2 gesperrt oder nicht spielberechtigt/.test(gB.h)&&gB.n.some(n=>/^Ali ⛔ gesperrt bis 15\.11\. \(Rot am 01\.11\.\)$/.test(n))&&gB.n.some(n=>/^Paul ⚠ spielberechtigt ab 01\.12\.$/.test(n)),tag+'A: eigene Gruppe „Dürfen nicht spielen 2“ – '+(gB?gB.n.join(' | '):'fehlt'));
+  ok(gB&&/Dürfen nicht spielen 2 gesperrt oder nicht spielberechtigt/.test(gB.h)&&gB.n.some(n=>/^Ali ?gesperrt bis 15\.11\. \(Rot am 01\.11\.\)$/.test(n))&&gB.n.some(n=>/^Paul ?spielberechtigt ab 01\.12\.$/.test(n)),tag+'A: eigene Gruppe „Dürfen nicht spielen 2“ – '+(gB?gB.n.join(' | '):'fehlt'));
   ok(/Abgesagt oder entschuldigt: Finn/.test(k.no)&&!k.warn,tag+'A: Finn unter „Abgesagt“, keine Warnung');
   const sum=()=>p.evaluate(()=>[...document.querySelectorAll('#sqPrev .rs-gh')].map(x=>x.innerText.replace(/\s+/g,' ').trim()));
   let sm=await sum();

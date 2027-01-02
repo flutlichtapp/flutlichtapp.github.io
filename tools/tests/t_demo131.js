@@ -53,7 +53,7 @@ srv.listen(0,async()=>{const B='http://localhost:'+srv.address().port;const b=aw
   ok(r.length===1&&/[?&]p=/.test(r[0])&&/preview=1/.test(r[0])&&/demo=1/.test(r[0]),tag+'„So sehen es die Spieler“ öffnet die Spieleransicht in der Demo');
   await tryIt('stats');
   r=await p.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));
-  ok(/Alle Spieler/.test(r),tag+'„Statistik“ öffnet die Statistik');
+  ok(/Saison bisher/.test(r),tag+'„Statistik“ öffnet die Statistik');
   // the demo's own links (demo=1) and the player view: no welcome
   await p.goto(B+'/?demo=1');await p.waitForTimeout(2200);
   ok(!(await open()),tag+'?demo=1 (Links in der Demo): keine Begrüßung');

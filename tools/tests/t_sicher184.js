@@ -24,7 +24,7 @@ const part=x=>!process.argv[3]||process.argv[3].includes(x);let fails=0;const ok
   await p.evaluate(()=>{__FB.tree.__backups=window.__bk;});
   await p.evaluate(()=>openBackupModal());await wait(500);let L=await list(p);
   ok(L.length===6&&/Probe 1/.test(L[0])&&/Probe 6/.test(L[5])&&await p.evaluate(()=>loadBackups().length)===3,'Backups: alle sechs vom Server stehen da, das Gerät merkt sich drei');
-  ok(/Tageskopie Probe 1|Auto.* Probe 1/i.test(L[0])&&/15 Spieler/.test(L[0])&&/12 Spieler/.test(L[4]),'… mit Art, Zeit und Inhalt („'+L[4]+'“)');
+  ok(/Probe 1 Täglich/.test(L[0])&&/15 Spieler/.test(L[0])&&/12 Spieler/.test(L[4]),'… mit Art, Zeit und Inhalt („'+L[4]+'“)');
   // the fifth: note, download
   const btn=(n,t)=>p.locator('#backup-list > div').nth(n-1).locator('button'+t);
   await ans(p,'Vor dem Turnier');await btn(5,'[title^="Notiz"]').click();await wait(200);let B=await bks(p);
@@ -46,7 +46,7 @@ const part=x=>!process.argv[3]||process.argv[3].includes(x);let fails=0;const ok
   // loading a file that is no backup must never replace the team
   const s0=await srv(p);await btn(2,':has-text("Laden")').click();await wait(400);const s1=await srv(p);ok(J(s0)===J(s1)&&s1.pl===15&&(await bks(p)).length===8&&(await q(p)).some(x=>/keine Mannschaft/.test(x)),'„Laden“ bei der fremden Datei: wird abgelehnt, die Mannschaft bleibt ('+J(s1)+')');
   // load: cancel, then for real
-  await ans(p,false);await btn(1,':has-text("Laden")').click();await wait(300);const t0=(await q(p)).join('\n');ok((await srv(p)).pl===15&&/Spieler 15 → 12/.test(t0)&&/Aktueller Stand wird vor dem Laden automatisch gesichert/.test(t0),'„Laden“: sagt vorher, was sich ändert (Spieler 15 → 12), „Abbrechen“ ändert nichts');
+  await ans(p,false);await btn(1,':has-text("Laden")').click();await wait(300);const t0=(await q(p)).join('\n');ok((await srv(p)).pl===15&&/Spieler 15 → 12/.test(t0)&&/Der aktuelle Stand wird vor dem Laden automatisch gesichert/.test(t0),'„Laden“: sagt vorher, was sich ändert (Spieler 15 → 12), „Abbrechen“ ändert nichts');
   await btn(1,':has-text("Laden")').click();await wait(1800);const s2=await srv(p);B=await bks(p);const bef=await p.evaluate(()=>JSON.parse(Object.values(__FB.get('__backups'))[0].data).db['U19__2026/27'].players.length);
   ok(s2.pl===12&&await p.evaluate(()=>cd().players.length===12&&cd().players[3].photo&&cd().players[3].photo.length>4000||cd().players[3].photo===undefined)&&B[0][0]==='pre-restore'&&bef===15,'… geladen: 12 Spieler hier und auf dem Server, der Stand davor liegt als Backup daneben („'+B[0][1]+'“)');
   ok(await p.evaluate(()=>G.auditLog[G.auditLog.length-1].action)==='Backup wiederhergestellt','… und steht im Verlauf');
@@ -67,23 +67,23 @@ const part=x=>!process.argv[3]||process.argv[3].includes(x);let fails=0;const ok
   // undo brings it back and takes the entry out of the bin
   await p.evaluate(()=>undo());await wait(300);const u=await p.evaluate(()=>(G.trash||[]).length);ok(await state()===base&&u===0,'„Rückgängig“: wieder da – und nicht zugleich im Papierkorb ('+u+')');
   await p.evaluate(si=>{delSess(si);},so);await yes();await p.evaluate(()=>openTrash());await wait(300);const tx=await p.evaluate(()=>document.getElementById('trash-list').innerText.replace(/\s+/g,' '));ok(/So 25\.10/.test(tx)&&/Gelöscht von Admin/.test(tx)&&/noch 30 Tage/.test(tx),'… im Papierkorb: was, wer, wie lange noch („'+tx.slice(0,70)+'…“)');
-  await p.locator('#trash-list .bp').first().click();for(let i=0;i<30&&(await srv(p)).trash!==0;i++)await wait(100);ok(await state()===base&&await head()==='Di 10.11'&&(await srv(p)).trash===0,'„Wiederherstellen“: an derselben Stelle, mit Anwesenheit, Aufstellung, Notiz, Bewertung und Toren; die offene Liste bleibt beim 10.11. ('+await head()+')');
+  await p.locator('#trash-list .bp-re').first().click();for(let i=0;i<30&&(await srv(p)).trash!==0;i++)await wait(100);ok(await state()===base&&await head()==='Di 10.11'&&(await srv(p)).trash===0,'„Wiederherstellen“: an derselben Stelle, mit Anwesenheit, Aufstellung, Notiz, Bewertung und Toren; die offene Liste bleibt beim 10.11. ('+await head()+')');
   await p.evaluate(()=>undo());await wait(300);const v=await p.evaluate(()=>[cd().sessions.some(s=>s.date==='So 25.10'),(G.trash||[]).length]);ok(J(v)==='[false,1]','… „Rückgängig“ danach: wieder im Papierkorb und nur dort ('+J(v)+')');await p.evaluate(()=>redo());await wait(200);
   // a player, and trainings that came and went in the meantime
   const pl=await p.evaluate(()=>{const D=cd(),o={};D.sessions.forEach((s,i)=>{o[s.date+s.type]=D.players[3].s[i];});return {n:D.players[3].name,o};});
   await p.evaluate(()=>{delPlayer(3);});await yes();ok(await p.evaluate(()=>cd().players.length)===14&&(await bks(p)).some(x=>/Spieler-Löschung: Max Neumann/.test(x[1])),'Spieler gelöscht: vorher ein Backup');
   await p.evaluate(()=>{const D=cd();insertSorted(D,{date:'Mi 09.09',month:'Sep',type:'training',focus:'',time:'18:30',duration:90});const i=D.sessions.findIndex(s=>s.date==='Fr 02.10');D.sessions.splice(i,1);D.players.forEach(x=>_sessRemoveAt(x,i));saveG();render();openTrash();});await wait(200);
-  await p.locator('#trash-list .bp').first().click();await wait(500);
+  await p.locator('#trash-list .bp-re').first().click();await wait(500);
   const r=await p.evaluate(o=>{const D=cd(),x=D.players[D.players.length-1];return {n:x.name,len:x.s.length===D.sessions.length,bad:D.sessions.filter((s,i)=>s.date!=='Mi 09.09'&&x.s[i]!==o[s.date+s.type]).length,neu:x.s[D.sessions.findIndex(s=>s.date==='Mi 09.09')],rpe:(x.rpe||[])[D.sessions.findIndex(s=>s.date==='So 25.10')],goals:(x.goals||[])[D.sessions.findIndex(s=>s.date==='So 25.10')]};},pl.o);
   ok(r.n===pl.n&&r.len&&r.bad===0&&r.neu===3&&r.rpe===6&&r.goals===2,'… zurück: jeder Eintrag beim richtigen Termin, auch wenn inzwischen einer dazukam und einer wegfiel ('+J(r)+')');
   // twice the same name and number
-  await p.evaluate(()=>{const x=cd().players.find(q=>q.name==='Finn Wolf');_trashAdd(_trashSnapPlayer(x,ck()));saveG(false);renderTrash();});await p.locator('#trash-list .bp').first().click();await wait(400);const nn=await p.evaluate(()=>cd().players.map(x=>x.name).filter(n=>/Finn/.test(n)));ok(J(nn)==='["Finn Wolf","Finn Wolf (wiederhergestellt)"]','ein Name, den es wieder gibt, wird gekennzeichnet');
+  await p.evaluate(()=>{const x=cd().players.find(q=>q.name==='Finn Wolf');_trashAdd(_trashSnapPlayer(x,ck()));saveG(false);renderTrash();});await p.locator('#trash-list .bp-re').first().click();await wait(400);const nn=await p.evaluate(()=>cd().players.map(x=>x.name).filter(n=>/Finn/.test(n)));ok(J(nn)==='["Finn Wolf","Finn Wolf (wiederhergestellt)"]','ein Name, den es wieder gibt, wird gekennzeichnet');
   // for good
   await p.evaluate(()=>{const x=cd().players[0];['A','B','C'].forEach(n=>{const t=_trashSnapPlayer(x,ck());t.label='Probe '+n;_trashAdd(t);});G.trash[G.trash.length-1].deletedAt-=0;saveG(false);renderTrash();});
-  await q(p);await ans(p,false);await p.locator('#trash-list .bd').first().click();await wait(150);const k0=(await srv(p)).trash;await p.locator('#trash-list .bd').first().click();await wait(400);ok(await p.evaluate(()=>G.trash.length)===2&&k0>=0,'„Endgültig löschen“: fragt, nimmt genau einen');
+  await q(p);await ans(p,false);await p.locator('#trash-list .tr-del').first().click();await wait(150);const k0=(await srv(p)).trash;await p.locator('#trash-list .tr-del').first().click();await wait(400);ok(await p.evaluate(()=>G.trash.length)===2&&k0>=0,'„Endgültig löschen“: fragt, nimmt genau einen');
   await p.locator('#set-host-trash button',{hasText:'Alles leeren'}).click();await wait(500);ok(await p.evaluate(()=>G.trash.length)===0&&(await bks(p)).some(x=>/Papierkorb geleert \(2\)/.test(x[1]))&&/Papierkorb ist leer/.test(await p.evaluate(()=>document.getElementById('trash-list').innerText)),'„Alles leeren“: vorher ein Backup, dann leer');
   // 30 days; a team that is gone
-  await p.evaluate(()=>{const x=cd().players[0],t=_trashSnapPlayer(x,'Alte U17__2025/26');_trashAdd(_trashSnapPlayer(x,ck()));G.trash[0].deletedAt=Date.now()-31*864e5;_trashAdd(t);openTrash();});await wait(200);const n30=await p.evaluate(()=>G.trash.map(t=>t.teamName).join());await q(p);const n0=await p.evaluate(()=>cd().players.length);await p.locator('#trash-list .bp').first().click();await wait(250);
+  await p.evaluate(()=>{const x=cd().players[0],t=_trashSnapPlayer(x,'Alte U17__2025/26');_trashAdd(_trashSnapPlayer(x,ck()));G.trash[0].deletedAt=Date.now()-31*864e5;_trashAdd(t);openTrash();});await wait(200);const n30=await p.evaluate(()=>G.trash.map(t=>t.teamName).join());await q(p);const n0=await p.evaluate(()=>cd().players.length);await p.locator('#trash-list .bp-re').first().click();await wait(250);
   ok(n30==='Alte U17'&&(await q(p)).some(x=>/existiert nicht mehr/.test(x))&&await p.evaluate(()=>G.trash.length)===1&&await p.evaluate(()=>cd().players.length)===n0,'nach 30 Tagen weg; gibt es die Mannschaft nicht mehr, bleibt der Eintrag liegen');
   ok(!p.errs.length,'Papierkorb: keine Fehler '+p.errs.join(' | '));await c.close();}
 

@@ -44,7 +44,7 @@ const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect(),c=getComputed
     try{closeM('moPlayerStatsExt');}catch(e){}
     try{closeM('moPlayer');}catch(e){}
     // statistics: table, topic card, attention
-    o.col=/⭐ Einsatz/.test(_statsPlayerTable(D,{noHead:true}));
+    o.col=/>Einsatz\b/.test(_statsPlayerTable(D,{noHead:true}));
     o.topic=dbRenderTopicCard({team:'U19',season:UI.currentSeason,block:D,sessions:S,players:D.players})!=='';
     o.att=_attCompute(D,UI.currentSeason).rows.some(r=>(r.group&&r.group.length?r.group:[r]).some(g=>(g.why||[]).some(w=>w.k==='perf')));
     o.get=getPerf(3,f);o.grade=canGradeSession(f);
@@ -57,7 +57,7 @@ const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect(),c=getComputed
   ok(!s.rcTab,'A: „Anwesenheit erfassen“ ohne Reiter „Einsatz“');
   ok(s.btn===0,'A: im Termin keine ▲/▼-Knöpfe ('+s.btn+')');
   ok(!s.prof&&!s.card,'A: im Profil und unter „Alle Statistiken“ nichts von Einsatz');
-  ok(!s.col&&!s.topic,'A: Statistik ohne Spalte „⭐ Einsatz“ und ohne Karte „Spiel-Themen“');
+  ok(!s.col&&!s.topic,'A: Statistik ohne Spalte „Einsatz“ und ohne Karte „Spiel-Themen“');
   ok(!s.att,'A: „Wer braucht Aufmerksamkeit?“ ohne „schwacher Einsatz“');
   ok(s.get===null&&!s.grade,'A: getPerf/canGradeSession geben nichts');
   ok(s.same,'A: die eingetragenen Bewertungen sind unverändert in den Daten');

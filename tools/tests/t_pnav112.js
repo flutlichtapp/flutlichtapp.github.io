@@ -111,7 +111,7 @@ const st=p=>p.evaluate(()=>{const k=PNAV.k;const el=document.getElementById('pna
   await p.evaluate(()=>{G.trainers.push({name:'Uwe Test',teams:['U19'],role:'Trainer'});openTrainerProfile(0);});await p.waitForTimeout(300);
   let s=await st(p);ok(s.k==='t'&&s.label==='Trainer'&&s.n==='1/2','Trainerprofil: „Trainer 1/2“');
   await p.click('#pnav-t .pnav-a:last-child');await p.waitForTimeout(250);
-  ok(/Uwe Test/.test(await p.evaluate(()=>document.getElementById('tp-content').innerText)),'› : der zweite Trainer');
+  ok(/Uwe Test/.test(await p.evaluate(()=>document.getElementById('tp-id').innerText)),'› : der zweite Trainer');
   // nur ein Trainer: keine Pfeile
   await p.evaluate(()=>{tpCloseGuard();G.trainers.pop();openTrainerProfile(0);});await p.waitForTimeout(200);
   ok(await p.evaluate(()=>document.getElementById('pnav-t').innerHTML===''),'ein einziger Trainer: keine Pfeile');

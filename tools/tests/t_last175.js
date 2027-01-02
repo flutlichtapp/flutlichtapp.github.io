@@ -87,7 +87,7 @@ const card=()=>{const b=document.getElementById('moDashboard');const q=s=>[...b.
   await p.evaluate(()=>openDashboard());await p.waitForTimeout(500);
   r=await p.evaluate(()=>Object.assign(_card(),{jonas:_cell(7,45),luca44:_cell(10,44),luca45:_cell(10,45),max45:_cell(3,45),paul:_cell(11,45)}));
   ok(r.jonas.load===1080&&r.jonas.est===2&&r.jonas.miss===0,tag+'Freitag jetzt sechs Bewertungen: Jonas KW 45 = 540 + 540, vollständig');
-  ok(r.warn.length===1&&r.warn[0].includes(N[10])&&/\+100%/.test(r.warn[0])&&/≈540 → ≈1080/.test(r.warn[0]),tag+'„Belastungssprung“: genau Luca (eine Einheit → zwei), „+100% ≈540 → ≈1080“ ['+r.warn.join(' | ')+']');
+  ok(r.warn.length===1&&r.warn[0].includes(N[10])&&/\+100 %/.test(r.warn[0])&&/≈540 → ≈1080/.test(r.warn[0]),tag+'„Belastungssprung“: genau Luca (eine Einheit → zwei), „+100% ≈540 → ≈1080“ ['+r.warn.join(' | ')+']');
   ok(r.max45.load===1080&&r.max45.est===0&&!r.warn.some(w=>w.includes(N[3])),tag+'Max: eigene Bewertungen 540 → 1080 (früher „+100 %“), mit Schätzung 1710 → 1080: kein Sprung');
   const lz=row(r,10)&&row(r,10).c.slice(-1)[0];
   ok(!!lz&&lz.spike&&lz.est&&lz.t==='≈1080',tag+'Lucas Zelle KW 45: Rahmen und „≈1080“');
@@ -109,9 +109,9 @@ const card=()=>{const b=document.getElementById('moDashboard');const q=s=>[...b.
     return {flags:t('.wr2-flags > *'),rows:[...b.querySelectorAll('.wr2-lrow')].map(x=>({n:x.querySelector('.wr2-lnm').textContent,v:x.querySelector('.wr2-lv').textContent,ch:x.querySelector('.wr2-lch').textContent,est:!!x.querySelector('.wr2-lbar .est')})),
       note:t('.wr2s-load .wr2-muted').join(' | ')};});
   const wl=n=>r.rows.find(x=>x.n===n);
-  ok(r.flags.some(f=>f.includes(N[10])&&/Belastung \+100% zur Vorwoche/.test(f))&&!r.flags.some(f=>f.includes(N[3])&&/Belastung \+/.test(f)),tag+'Wochenbericht „Auffällig“: Luca „Belastung +100% zur Vorwoche“, Max nicht');
+  ok(r.flags.some(f=>f.includes(N[10])&&/Belastung \+100 % zur Vorwoche/.test(f))&&!r.flags.some(f=>f.includes(N[3])&&/Belastung \+/.test(f)),tag+'Wochenbericht „Auffällig“: Luca „Belastung +100% zur Vorwoche“, Max nicht');
   ok(!!wl(N[7])&&wl(N[7]).v==='≈1080'&&wl(N[7]).est&&!!wl(N[3])&&wl(N[3]).v==='1080'&&!wl(N[3]).est,tag+'Wochenbericht Belastung: Jonas „≈1080“ (heller), Max „1080“');
-  ok(!!wl(N[3])&&wl(N[3]).ch===''&&!!wl(N[10])&&wl(N[10]).ch==='+100%',tag+'Veränderung: Luca +100 %; Max ohne Prozentzahl – sein Spiel in KW 44 ist geschätzt (1.2.176)');
+  ok(!!wl(N[3])&&wl(N[3]).ch===''&&!!wl(N[10])&&wl(N[10]).ch==='+100 %',tag+'Veränderung: Luca +100 %; Max ohne Prozentzahl – sein Spiel in KW 44 ist geschätzt (1.2.176)');
   ok(/Nicht bewertet:/.test(r.note)&&/≈ = teils geschätzt: Median der Einheit × Minuten/.test(r.note),tag+'Wochenbericht nennt weiter „Nicht bewertet: …“ und erklärt „≈“');
   if(out){await p.evaluate(()=>{const e=document.querySelector('#wr-content .wr2s-load');if(e)e.scrollIntoView({block:'center'});});await p.waitForTimeout(200);await p.screenshot({path:out+'/last175_wb_'+vp.width+'.png'});}
   // ── nothing stored: Statistik and Wochenbericht only compute ──
@@ -127,10 +127,10 @@ const card=()=>{const b=document.getElementById('moDashboard');const q=s=>[...b.
   await p.evaluate(()=>{const P=cd().players,m=_si('So 01.11');P[10].rpe[m]=8;closeM('moDashboard');openDashboard();});await p.waitForTimeout(500);
   r=await p.evaluate(()=>Object.assign(_card(),{c:_cell(10,44)}));
   lu=row(r,10)&&row(r,10).c.slice(-2);
-  ok(r.c.load===620&&r.c.estM===0&&r.c.est===1&&r.warn.length===1&&r.warn[0].includes(N[10])&&/\+74%/.test(r.warn[0])&&!!lu&&lu[1].spike,tag+'Luca bewertet das Spiel selbst (8 × 10 Min.): „Belastungssprung +74%“ ['+r.warn.join(' | ')+']');
+  ok(r.c.load===620&&r.c.estM===0&&r.c.est===1&&r.warn.length===1&&r.warn[0].includes(N[10])&&/\+74 %/.test(r.warn[0])&&!!lu&&lu[1].spike,tag+'Luca bewertet das Spiel selbst (8 × 10 Min.): „Belastungssprung +74%“ ['+r.warn.join(' | ')+']');
   await p.evaluate(()=>{closeM('moDashboard');_dbState.weekReportOffset=0;renderWeekReportModal();openM('moWeekReport');});await p.waitForTimeout(400);
   r=await p.evaluate(()=>[...document.querySelectorAll('#wr-content .wr2-flags > *')].map(x=>x.textContent.replace(/\s+/g,' ').trim()));
-  ok(r.some(f=>f.includes(N[10])&&/Belastung \+74% zur Vorwoche/.test(f)),tag+'Wochenbericht: Luca „Belastung +74% zur Vorwoche“ mit eigener Spielbewertung');
+  ok(r.some(f=>f.includes(N[10])&&/Belastung \+74 % zur Vorwoche/.test(f)),tag+'Wochenbericht: Luca „Belastung +74% zur Vorwoche“ mit eigener Spielbewertung');
   await p.evaluate(()=>{const P=cd().players,m=_si('So 01.11');delete P[10].rpe[m];renderWeekReportModal();});await p.waitForTimeout(300);
   r=await p.evaluate(()=>[...document.querySelectorAll('#wr-content .wr2-flags > *')].map(x=>x.textContent.replace(/\s+/g,' ').trim()));
   ok(!r.some(f=>f.includes(N[10])&&/Belastung \+/.test(f)),tag+'Wochenbericht: ohne eigene Spielbewertung kein „Belastung +…“ für Luca');
@@ -150,7 +150,7 @@ const card=()=>{const b=document.getElementById('moDashboard');const q=s=>[...b.
   await p.clock.setSystemTime(NOW);
   await p.evaluate(()=>openDashboard());await p.waitForTimeout(500);
   r=await p.evaluate(()=>Object.assign(_card(),{nEv:computeLoadMatrix(dbGetData(),6).nEv.slice(-2),mika:_cell(14,45)}));
-  ok(r.nEv.join()==='3,2'&&r.mika.load===1440&&r.warn.length===1&&r.warn[0].includes(N[14])&&/\+167%/.test(r.warn[0]),tag+'Sa 07.11. (zwei Einheiten in KW 45): Mika 540 → ≈1440, „Belastungssprung +167%“ ['+r.warn.join(' | ')+']');
+  ok(r.nEv.join()==='3,2'&&r.mika.load===1440&&r.warn.length===1&&r.warn[0].includes(N[14])&&/\+167 %/.test(r.warn[0]),tag+'Sa 07.11. (zwei Einheiten in KW 45): Mika 540 → ≈1440, „Belastungssprung +167%“ ['+r.warn.join(' | ')+']');
   ok(r.quiet.length===2&&!r.quiet.some(q=>q.startsWith(N[2]+' ')),tag+'„unter dem Team-Median“ wieder wie vorher (Paul, Ben), Tom mit 180 + 540 nicht');
   await p.evaluate(()=>closeM('moDashboard'));
   ok(!errs.length,tag+'keine Fehler'+(errs.length?': '+errs[0]:''));

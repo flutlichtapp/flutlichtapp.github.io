@@ -94,7 +94,7 @@ const txt=(d,sel)=>d.evaluate(s=>{const e=document.querySelector(s);return e?e.i
  const si3=await d.evaluate(()=>{const D=cd();const i=D.sessions.findIndex(s=>s.date==='Di 03.11');D.sessions[i].focus2='Umschalten';
    const j=D.sessions.findIndex(s=>s.date==='Di 10.11');D.sessions[j].focus2='Standards';return i;});
  await d.evaluate(si=>openSessStats(si),si3);await d.waitForTimeout(200);
- const meta=await txt(d,'#ss-meta');
+ const meta=await txt(d,'#ss-name')+' · '+await txt(d,'#ss-meta');
  ok(/Woche: Breite/.test(meta)&&/Pressing \+ Umschalten/.test(meta),'training window: '+meta);
  await d.evaluate(()=>toggleSessEdit());
  const wo=await d.evaluate(()=>{const s=document.getElementById('ss-e-wt');return s?[...s.options].map(o=>(o.selected?'*':'')+o.value).join('|'):'';});
@@ -104,7 +104,7 @@ const txt=(d,sel)=>d.evaluate(s=>{const e=document.querySelector(s);return e?e.i
  m=await map();
  ok(m[20261102]==='Tiefe*'&&m[20261109]==='Breite','changed week: the next follow it: '+JSON.stringify(m));
  await d.evaluate(si=>updSessFoc2(si,'Standards'),si3);
- ok(/Pressing \+ Standards/.test(await txt(d,'#ss-meta')),'Schwerpunkt 2 changed: the line follows at once');
+ ok(/Pressing \+ Standards/.test(await txt(d,'#ss-name')),'Schwerpunkt 2 changed: the title follows at once');
  await d.evaluate(si=>{wtSetForSess(si,'Breite');updSessFoc2(si,'Umschalten');},si3);
  await d.evaluate(()=>closeM('moSession2'));
 
@@ -119,7 +119,7 @@ const txt=(d,sel)=>d.evaluate(s=>{const e=document.querySelector(s);return e?e.i
 
  // ── week report (trainers) ──
  const wr=await d.evaluate(()=>{const D=cd();return dbRenderWeekReportSection({team:'U19',season:'2026/27',block:D,sessions:D.sessions,players:D.players});});
- ok(/Thema der Woche: <b>Breite<\/b>/.test(wr),'week report: Thema der Woche');
+ ok(/Thema: <b>Breite<\/b>/.test(wr),'week report: Thema der Woche');
 
  // ── calendar ──
  await d.evaluate(()=>{_calCur={y:2026,m:11};hxGo('cal');});await d.waitForTimeout(250);

@@ -34,7 +34,7 @@ const wrong=t=>(t.match(/gegen (Hallencup|Turnier)[^|]{0,20}|Anstoß 10:00|Anpfi
   const si=await p.evaluate(()=>cd().sessions.findIndex(x=>x.mk==='tur'));
   // ── the pages before it: right words, no line-up ──
   await p.evaluate(()=>{closeM('moMatch');hxGo('home');render();});await w(400);const home=await txt(p,'#hxHome');
-  ok(/Turnier · übermorgen Hallencup Lindenau Beginn 10:00 · Auswärts/.test(home)&&/Kader/.test(home)&&!/Aufstellung/.test(home.split('Pressing')[0])&&!wrong(home).length,'Übersicht: '+(home.match(/Turnier · .{0,60}/)||[''])[0]);
+  ok(/Turnier · übermorgen Hallencup Lindenau Beginn 10:00 Auswärts/.test(home)&&/Kader/.test(home)&&!/Aufstellung/.test(home.split('Pressing')[0])&&!wrong(home).length,'Übersicht: '+(home.match(/Turnier · .{0,60}/)||[''])[0]);
   ok(/Turnier Sonntag · Hallencup Lindenau Kader und Treffpunkt noch nicht/.test(home),'„Im Blick behalten“ erinnert an den Kader');
   await p.evaluate(si=>openSessFromMain(si),si);await w(500);const win=await txt(p,'#moSession2 .mob');
   ok(/^Turnier/.test(win)&&/Beginn 10:00/.test(win)&&/Turnierplan/.test(win)&&!/Aufstellung planen|Notizen zum Gegner|Matchplan/.test(win)&&!wrong(win).length,'im Fenster: Turnier, Beginn, Turnierplan; keine Aufstellung, kein Gegner');
@@ -97,7 +97,7 @@ const wrong=t=>(t.match(/gegen (Hallencup|Turnier)[^|]{0,20}|Anstoß 10:00|Anpfi
    D.players.forEach((q,i)=>{q.s[si]=i<12?4:i===12?2:0;q.ay[si]=null;});D.sessions[si].squad={p:D.players.slice(0,9).map(q=>q.name),out:[],meet:'09:00',where:'Bahnhof',t:Date.now()-36e5,by:'Ole Test'};
    G.matchLineups[_mlKey('U19','2026/27',si)]={sessDate:'So 03.01',formation:'4-2-3-1',slots:{gk:0,lb:4,rb:3,cb1:1,cb2:11},subs:[10]};G=_padPlayerArrays(sanitizeG(JSON.parse(JSON.stringify(G))));hxGo('home');render();return si;});
   const keep=()=>p.evaluate(si=>{const D=cd(),s=D.sessions[si];return JSON.stringify([D.players.map(q=>q.s[si]),s.squad.p,s.squad.meet,s.squad.t,s.label,s.time]);},si),k0=await keep();
-  await p.evaluate(si=>openSessFromMain(si),si);await w(500);ok(/In der Aufstellung, aber nicht im Kader/.test(await txt(p,'#ss-hx-att')),'als Spiel eingetragen: Aufstellung und Kader passen nicht zusammen, das Fenster sagt es');
+  await p.evaluate(si=>openSessFromMain(si),si);await w(500);ok(/In der Aufstellung, aber nicht im Kader/.test(await txt(p,'#ss-sq-wrap')),'als Spiel eingetragen: Aufstellung und Kader passen nicht zusammen, das Fenster sagt es');
   if(o.phone)await p.locator('#ss-edit-toggle').tap();else await p.locator('#ss-edit-toggle').click();await w();await p.selectOption('#ss-e-mk','tur');await w(400);if(o.phone)await p.locator('#ss-edit-toggle').tap();else await p.locator('#ss-edit-toggle').click();await w(400);
   const win=await txt(p,'#moSession2 .mob');ok(await keep()===k0&&await p.evaluate(si=>cd().sessions[si].duration===240,si),'„Bearbeiten“ → Art → Turnier: Antworten, Kader, Treffpunkt und Name bleiben, es dauert vier Stunden');
   ok(/^Turnier/.test(win)&&/Kader · 9 Spieler/.test(win)&&!/In der Aufstellung|Aufstellung planen|Notizen zum Gegner/.test(win)&&!wrong(win).length,'… das Fenster ist das eines Turniers, ohne Hinweis auf die alte Aufstellung');
@@ -130,7 +130,7 @@ const wrong=t=>(t.match(/gegen (Hallencup|Turnier)[^|]{0,20}|Anstoß 10:00|Anpfi
   ok(!p.errs.length,'keine Fehler '+p.errs.join(' | '));await p.context().close();}
  // the bell on Monday
  {const p=await open(b,'2027-01-11T08:00:00+01:00',{w:1366,h:768});await p.evaluate(()=>{insertSorted(cd(),{date:'So 17.01',month:moFromDisp('So 17.01'),type:'match',homeAway:'home',label:'Hallencup Lindenau',time:'10:00',duration:240,mk:'tur',comments:[]});});
-  const n=await p.evaluate(()=>{const x=(typeof computeNotifications==='function'?computeNotifications():[]).find(y=>/^weekly_/.test(y.id));return x?x.title+' | '+x.sub:'';});ok(/^Wochenübersicht: 2 Trainings, 1 Turnier \|/.test(n)&&/🏆 So 17\.01 10:00/.test(n),'Glocke am Montag: '+n);await p.context().close();}
+  const n=await p.evaluate(()=>{const x=(typeof computeNotifications==='function'?computeNotifications():[]).find(y=>/^weekly_/.test(y.id));return x?x.title+' | '+x.sub:'';});ok(/^Wochenübersicht: 2 Trainings, 1 Turnier \|/.test(n)&&/Turnier So 17\.01 10:00/.test(n),'Glocke am Montag: '+n);await p.context().close();}
  // the next thing is a training, after it the tournament: the second card of the overview
  {const p=await open(b,'2027-01-14T12:00:00+01:00',{phone:true});await p.evaluate(()=>{const D=cd();insertSorted(D,{date:'So 17.01',month:moFromDisp('So 17.01'),type:'match',homeAway:'home',label:'Hallencup Lindenau',time:'10:00',duration:240,mk:'tur',comments:[]});hxGo('home');render();});await p.waitForTimeout(400);
   const t=await txt(p,'.hx-a-match');ok(/^Nächstes Turnier · Sonntag, 10:00 · Heim Hallencup Lindenau/.test(t)&&/Noch kein Kader/.test(t)&&/Kader$/.test(t)&&!/Aufstellung/.test(t),'Übersicht, zweite Karte: '+t);

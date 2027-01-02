@@ -38,7 +38,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++;
  await p.evaluate(()=>openPlayerStats(6));await p.waitForTimeout(300);
  const one=await sheet(async()=>{await p.locator('#ps-gb-btn').scrollIntoViewIfNeeded();await p.locator('#ps-gb-btn').click();});ok(one.pages===1&&J(one.n)==='["Leon Schulz"]'&&one.bar&&/Gespräch-Leon-Schulz-2026-27/.test(one.t),'aus dem Profil: ein Blatt, eine Seite ('+one.t+')');
  await p.evaluate(()=>{closeM('moPlayer');openDashboard();});await p.waitForTimeout(500);
- const all=await sheet(()=>p.evaluate(()=>{const d=[...document.querySelectorAll('#db-export-dd div')].find(e=>/Gesprächsbögen/.test(e.textContent));d.click();}));
+ const all=await sheet(()=>p.evaluate(()=>{const d=[...document.querySelectorAll('#db-export-dd button')].find(e=>/Gesprächsbögen/.test(e.textContent));d.click();}));
  ok(all.pages===13&&all.n.length===13&&!all.n.includes('Mika Busch')&&!all.n.includes('Elias Roth')&&all.n[0]==='Jan Hoffstedt'&&/Paul|Mats/.test(all.n[12]),'aus der Statistik: alle 13, eine Seite je Spieler, ohne Probetraining und Abgänge, vom Tor nach vorn');
  // ── very long goals: still one page ──
  await p.evaluate(()=>{const q=cd().players[6];q.name='Leon Maximilian Alexander von Hohenstein-Schulzenburg';q.ziele=[1,2,3,4,5].map(i=>({id:'l'+i,area:'pers',txt:'Sehr langer Text zu einem Ziel, das sich über mehr als eine Zeile zieht und deshalb umbricht '.repeat(2),bis:1,t:1,fb:[{v:2,d:'2026-12-01',c:'Eine lange Rückmeldung mit vielen Worten, wie sie im Alltag vorkommt. '.repeat(3),by:'Kai',t:3}]}));});
