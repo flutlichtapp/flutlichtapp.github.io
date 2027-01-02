@@ -229,7 +229,9 @@ export function plan({ sessions, players, season, team, now, cfg, owners, sent }
 // minutes old (the trainer can take it back until then: off = when) and for a
 // day after — a notice written at night goes out in the morning. log: today's sent log, logY:
 // yesterday's, so a notice sent last evening is not sent again this morning.
+// u (1.2.201): about a single event (fällt aus, verlegt) – of no use once its day is over
 export const newsFresh = (n, now) => !!(n && typeof n.t === 'number' && n.title && !n.off
+  && !(typeof n.u === 'number' && now.day > n.u)
   && now.ts - n.t < NEWS_VALID && now.ts - n.t >= NEWS_DELAY);
 export function planNews({ news, players, now, owners, log, logY }) {
   const out = [];

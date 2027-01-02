@@ -303,6 +303,13 @@ function world() {
   push = makePush();
   await round({ db: db5, push, ts: at + 22 * 60e3, log: q });
   ok(push.calls.length === 0, 'notice taken back: nothing');
+  // about a single event (1.2.201, "fällt aus"): only as long as its day is not over
+  for (const [u, n, what] of [[20261021, 4, 'its day'], [20261020, 0, 'the day after']]) {
+    const db6 = makeDb({ fcf_data: { db: { 'U19__2026__SL__27': { sessions: enc(sess), players: enc(players) }, U19__news: { t: at, title: 'Training heute fällt aus', body: 'Platz gesperrt.', by: 'Kai', u, x: 'off_1' } } }, fcf_push: { subs } });
+    push = makePush();
+    await round({ db: db6, push, ts: at + 22 * 60e3, log: q });
+    ok(push.calls.length === n && push.calls.every(c => c.p.title === 'Training heute fällt aus' && c.p.body === 'Platz gesperrt.'), 'notice about one event, ' + what + ': ' + push.calls.length);
+  }
 }
 // ── Spieltag: Kader und Treffpunkt ──
 {

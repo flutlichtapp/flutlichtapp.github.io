@@ -28,10 +28,10 @@ const geo=p=>p.evaluate(()=>{const o=document.getElementById('homeOverlay').getB
   ok(g1.h===g0.h,'1536: Höhe unverändert, nichts bricht um ('+g0.h+' → '+g1.h+')');
   ok(g1.bs===g0.bs&&g1.bp===g0.bp,'1536: Foto unverändert ('+g1.bs+' '+g1.bp+')');
   if(out)await p.screenshot({path:out+'/pan_1536_spieler.png'});
-  // links bleibt die Übersicht bedienbar: „Wer kommt?“ wechselt das Panel
-  const hit=await p.evaluate(()=>{const bt=document.querySelector('#hxHome .hx-a-hero .hx-btn.primary');const r=bt.getBoundingClientRect();const el=document.elementFromPoint(r.left+10,r.top+r.height/2);return el===bt||bt.contains(el);});
-  ok(hit,'1536: „Wer kommt?“ der nächsten Einheit liegt frei (nicht unter dem Panel)');
-  await p.click('#hxHome .hx-a-hero .hx-btn.primary',{position:{x:10,y:10}});await p.waitForTimeout(500);
+  // links bleibt die Übersicht bedienbar: die Zahl der nächsten Einheit wechselt das Panel (der gelbe Knopf ist seit 1.2.200 am Tag vor dem Spiel „Kader festlegen“)
+  const hit=await p.evaluate(()=>{const bt=document.querySelector('#hxHome .hx-a-hero .hx-att-n');const r=bt.getBoundingClientRect();const el=document.elementFromPoint(r.left+10,r.top+r.height/2);return el===bt||bt.contains(el);});
+  ok(hit,'1536: die Zahl der nächsten Einheit liegt frei (nicht unter dem Panel)');
+  await p.click('#hxHome .hx-a-hero .hx-att-n',{position:{x:10,y:10}});await p.waitForTimeout(500);
   ok(await p.evaluate(()=>document.getElementById('moSession2').classList.contains('open')&&!document.getElementById('moPlayer').classList.contains('open')),'1536: Klick daneben wechselt zum Termin');
   const g2=await geo(p);
   ok(g2.w===g0.w,'1536: auch mit dem Termin bleibt die Übersicht stehen');

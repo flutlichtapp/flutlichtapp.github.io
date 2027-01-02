@@ -8374,6 +8374,26 @@ body.design-heute .tpl-ov .tpl-sub>span{display:block;}
   body.design-heute .tpl-ov .tpl-ttl{gap:0;}
   body.design-heute .tpl-ov .tpl-ttl h2{font-size:1.6rem;line-height:1.1;}
 }
+/* ── Fällt aus (1.2.201) ── */
+.off-why{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px;}
+.off-ch{min-height:44px;padding:0 15px;border:1px solid var(--hx-line,var(--gl));border-radius:12px;background:var(--hx-card,#fff);color:var(--hx-ink,var(--gd));font:600 .95rem 'Barlow',sans-serif;cursor:pointer;}
+.off-ch[aria-pressed="true"]{background:var(--hx-solid,#0E2350);border-color:var(--hx-solid,#0E2350);color:var(--hx-on-solid,#fff);}
+.off-ch:focus-visible{outline:2px solid var(--hx-blue,#1659B8);outline-offset:2px;}
+#moOff [hidden]{display:none !important;}
+body.design-heute .hx-day.off .hx-day-t{color:var(--hx-muted);}
+body.design-heute .hx-day.off .hx-day-s{color:var(--hx-bad,#A52F35);font-weight:600;white-space:normal;}
+.calx-e.off{background:color-mix(in srgb,var(--hx-bad,#A52F35) 10%,var(--hx-card));box-shadow:inset 3px 0 0 var(--hx-bad,#A52F35);}
+.calx-e.off .calx-e1 > span{color:var(--hx-bad,#A52F35);font-weight:600;}
+.calx-e.off .calx-e2,.hx-day.off s{text-decoration:line-through;text-decoration-thickness:1px;}
+.calm-card .hx-day.off .hx-day-s.e{color:var(--hx-bad,#A52F35);}
+.cev-off{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.cev-off .btn{min-height:44px;}
+.cev-by{margin:8px 0 0;font-size:.85rem;color:var(--hx-muted,var(--gm));}
+body.player-mode .fl-off .hub-txt b{text-decoration:line-through;text-decoration-thickness:1px;color:var(--fl-ink2);}
+body.player-mode .pm-off .pm-when{opacity:.75;}
+body.player-mode .pm-off .pm-when :is(b,span){text-decoration:line-through;text-decoration-thickness:1px;}
+body.player-mode .pm-list .pm-state.no{color:var(--fl-no);}
+.wr2-off{margin-top:8px;}
 </style>
 <!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -8747,6 +8767,7 @@ if(window._fbBlocked){
     </div>
     <div id="ss-comm-list"></div>
   </div>
+  <div class="wn-card wn-list" id="ss-off-wrap" style="display:none;"></div>
   </div><!-- /ss-card-view2 -->
 
 </div></div>
@@ -8993,12 +9014,12 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.200'; // v1.2.200: Übersicht vor dem Spiel führt zu Kader und Aufstellung, sagt auch, wer abgesagt hat und noch aufgestellt ist; Probetraining beim Erfassen.
-const APP_VERSION_LABEL='1.2.200';
+const APP_VERSION='1.2.202'; // v1.2.202: Gastspieler: auch auf die Bank, im Kader-Text und im Spielbericht.
+const APP_VERSION_LABEL='1.2.202';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
-const APP_RELEASE_TS=1798891154054; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
+const APP_RELEASE_TS=1798897288092; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
 // ── Neu in Flutlicht (1.2.63) ──────────────────────────────────
 // News for the trainers, newest first. Rules (Artem 27./28.10.):
 // - only what changes their routine or a new tool they will use — not small
@@ -9020,6 +9041,7 @@ const _dotJoin=(...a)=>a.map(x=>String(x||'').trim()).filter(Boolean).join(' \u0
 function _clubSlug(){return (_clubName()||'Flutlicht').replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g,'-').replace(/^-|-$/g,'')||'Flutlicht';}
 function _clubInfo(){const c=(G&&G.club&&typeof G.club==='object')?G.club:{};return {name:_clubName(),resp:String(c.resp||''),addr:String(c.addr||''),mail:String(c.mail||''),dsb:String(c.dsb||'')};}
 const APP_NEWS=[
+  {id:'20270102-2',d:'02.01.',t:'Fällt aus',x:'Platz gesperrt oder der Gegner sagt ab? Im Fenster des Termins steht jetzt ganz unten „Training fällt aus?“. Grund antippen, absagen, fertig: Die Spieler sehen es oben in ihrer App, und der Text für die WhatsApp-Gruppe ist schon geschrieben. Findet es doch statt, holst du den Termin über die Woche oder den Kalender mit allen Antworten zurück. Auch wenn du Uhrzeit, Ort oder Tag änderst, fragt Flutlicht jetzt, ob die Mannschaft Bescheid bekommen soll.',go:['Zum Kalender',"hxGo('cal')"]},
   {id:'20270102-1',d:'02.01.',t:'Neues Aussehen',x:'Termin, Spieler, Kader, Einstellungen, Statistik und Wochenbericht sehen jetzt aus wie der Rest der App. Zum Bearbeiten tippst du überall auf den Stift oben rechts. Im Kader findest du oben „+“ für einen neuen Spieler und den Link an die Mannschaft. Die Statistik hat vier Teile: Überblick, Spieler, Spielzeit und Belastung. Der Wochenbericht nennt jetzt auch das Ergebnis vom Spiel, bei euch und in der App der Spieler.',go:['Zum Kader',"hxGo('team')"]},
   {id:'20261231-7',d:'31.12.',t:'Nachrücker',x:'Sagt jemand ab, der schon im Kader steht, siehst du es jetzt gleich in der Übersicht und beim Kader. Ein Tipp darauf, und du wählst, wer nachrückt.',go:['Zum Kalender',"hxGo('cal')"]},
   {id:'20261231-6',d:'31.12.',t:'Wechselpaare',x:'Wer kommt in der Halle für wen rein? Im Fenster des Turniers legst du es fest: links, wer auf dem Feld steht, rechts sein Partner. Das Format stellst du ein, zum Beispiel 4 + 1 oder 5 + 1. Mit ⇄ wechselt ein Paar, so siehst du immer, wer gerade spielt. Sind es mehr Spieler, kommt einfach ein dritter dazu; ohne feste Paare stellst du nur die linke Seite auf. Das seht nur ihr Trainer.',go:['Zum Kalender',"hxGo('cal')"]},
@@ -18258,7 +18280,7 @@ function _pmSanitizeG(){
   if(G.db[myKey])keepDb[myKey]=G.db[myKey];
   // The team's notice (new training times, a break): title and text only
   const _nw=teamNews(myTeam);
-  if(_nw)keepDb[myTeam+'__news']={t:_nw.t,title:_nw.title,body:_nw.body||''};
+  if(_nw)keepDb[myTeam+'__news']=Object.assign({t:_nw.t,title:_nw.title,body:_nw.body||''},typeof _nw.u==='number'?{u:_nw.u}:{});
   // The Absage-Regel only (1.2.45): his screen explains it
   keepDb[myTeam+'__rules']=Object.assign({abs:pvAbsRule(teamRules(myTeam))},astOn(myTeam)?{ast:true}:{});
   {const v=_vdList(myTeam);if(v.length)keepDb[myTeam+'__vids']=v;}
@@ -18683,11 +18705,11 @@ function _pvBuildSync(team,season){
   const trainers=(Array.isArray(G.trainers)?G.trainers:[]).filter(t=>t&&t.phone&&(!Array.isArray(t.teams)||t.teams.includes(team))&&(t.role||'Trainer')==='Trainer')
     .map(t=>({name:t.name,phone:t.phone,role:'Trainer',teams:[team]}));
   const nw=G.db[team+'__news'];
-  const news=(nw&&typeof nw==='object'&&typeof nw.t==='number'&&nw.title)?{t:nw.t,title:nw.title,body:nw.body||'',off:nw.off||undefined}:null;
+  const news=(nw&&typeof nw==='object'&&typeof nw.t==='number'&&nw.title)?{t:nw.t,title:nw.title,body:nw.body||'',off:nw.off||undefined,u:typeof nw.u==='number'?nw.u:undefined}:null;
   const loc={},la=(G.locationAddr&&typeof G.locationAddr==='object')?G.locationAddr:{};
   sessions.forEach(s=>{if(s&&s.location&&la[s.location])loc[s.location]=la[s.location];});
   const shared={v:PV_V,team,season,club:_clubName(),cinfo:(G.club&&typeof G.club==='object')?{resp:G.club.resp||'',addr:G.club.addr||'',mail:G.club.mail||'',dsb:G.club.dsb||''}:null,sessions:sessions.map((x,si)=>{const o=_pvSess(x,team);const l=_sqListPl(x,players);if(o&&l)o.sql=l;
-    if(o&&x.date&&sessTookPlace(x,season)&&_dbSortKey(x.date,season)>=CARD_RATED_FROM)o.rk=_cardTeamAsked(players,x,si);return o;}),news,trainers,loc,
+    if(o&&x.date&&sessTookPlace(x,season)&&_dbSortKey(x.date,season)>=CARD_RATED_FROM)o.rk=_cardTeamAsked(players,x,si);return o;}),news,cx:(()=>{try{const c=_offShare(team,season);return c.length?c:undefined;}catch(e){return undefined;}})(),trainers,loc,
     roster:{disp,nr,elig},names:[],rep:{},abs:pvAbsRule(teamRules(team)),ast:astOn(team),vids:_vdList(team),som:_somShared(team,players)};
   weeks.forEach(w=>{
     const r=reps[w.wk];if(!r)return;
@@ -18948,6 +18970,7 @@ function _pvAdopt(x,token){
     return o;
   });
   const db={[key]:{sessions,players}};
+  if(Array.isArray(T.cx))db[key].cx=T.cx;   // what does not take place (1.2.201)
   if(T.news)db[P.team+'__news']=T.news;
   if(T.abs||T.ast)db[P.team+'__rules']=Object.assign(T.abs?{abs:T.abs}:{},T.ast===true?{ast:true}:{});
   if(Array.isArray(T.vids)&&T.vids.length)db[P.team+'__vids']=T.vids;
@@ -20369,18 +20392,19 @@ function sbSubSet(k,v){
   if(k==='m')[['sb-sub-i',L.inHtml],['sb-sub-o',L.outHtml]].forEach(([id,html])=>{
     const el=document.getElementById(id);if(el&&el._h!==html){el.innerHTML=html;el._h=html;}
   });
-  ['sb-sub-ok','sb-sub-nx'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=!_sbSubDraft.i;});
+  ['sb-sub-ok','sb-sub-nx'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=!(_sbSubDraft.i||_sbSubDraft.o);});
+  {const oh=document.getElementById('sb-sub-only');if(oh)oh.hidden=!(_sbSubDraft.o&&!_sbSubDraft.i);}
   const nh=document.getElementById('sb-sub-none');if(nh)nh.hidden=!L.empty;
 }
 function sbSubAdd(next){
-  const x=_sbSubDraft;if(!x||!x.i)return;
+  const x=_sbSubDraft;if(!x||!(x.i||x.o))return;
   _sbSubLast={si:_sbSi,m:x.m};
   _sbEdit(r=>{
     const a=Array.isArray(r.sub)?r.sub.slice():[];
-    a.push({m:x.m,i:x.i,o:x.o||''});
+    a.push({m:x.m,i:x.i||'',o:x.o||''});
     a.sort((p,q)=>(+p.m||0)-(+q.m||0));
     r.sub=a;
-  },'Wechsel erfasst',x.m+'. Min.: '+x.i+(x.o?' für '+x.o:''));
+  },'Wechsel erfasst',x.m+'. Min.: '+(x.i?x.i+(x.o?' für '+x.o:''):x.o+' raus'));
   _sbSubDraft=null;
   if(next)sbSubStart();else sbRender();
 }
@@ -20477,9 +20501,10 @@ function sbRender(){
   // ── starting eleven ──
   const lu=_luStarters(si);
   const luBtn=(lu&&!st.length)?`<button type="button" class="sb-lu" onclick="sbStartersFromLineup()">Aus der Aufstellung übernehmen (${lu.size})</button>`:'';
+  const gst=_luGuests(si).st;   // who helps out is no player of the team: he counts to the eleven, his minutes nowhere
   const chip=x=>`<button type="button" class="rc-sc${stSet.has(x.p.name)?' on':''}" aria-pressed="${stSet.has(x.p.name)}" onclick="sbStarter(${x.pi})">${x.p.nr?'<i>'+e(String(x.p.nr))+'</i>':''}${e(nm(x.p))}</button>`;
   const rcHint=all.some(x=>v(x)===1)?'':`<div class="sb-hint">Anwesenheit noch nicht erfasst \u2013 hier steht, wer ${q?'im Kader ist':(_ywFor(s)==='verfügbar'?'nicht abgesagt hat':'zugesagt hat')}. <button type="button" class="sb-more" onclick="rcOpen(${si})">Anwesenheit erfassen</button></div>`;
-  h+=`<section class="sb-sec"><div class="sb-h">Startelf <b class="${st.length===11?'sb-ok':''}">${st.length}</b><span>antippen, wer begonnen hat</span></div>
+  h+=`<section class="sb-sec"><div class="sb-h">Startelf <b class="${st.length&&st.length+gst===11?'sb-ok':''}">${st.length}</b><span>${gst?'+ '+gst+(gst===1?' Gast':' Gäste')+' · ':''}antippen, wer begonnen hat</span></div>
     ${rcHint}${luBtn}<div class="rc-sub-c">${likely.map(chip).join('')}${_sbMore?rest.map(chip).join(''):''}</div>
     ${rest.length?`<button type="button" class="sb-more" onclick="sbToggleMore()">${_sbMore?'Weniger zeigen':'Weitere Spieler ('+rest.length+')'}</button>`:''}
   </section>`;
@@ -20487,7 +20512,7 @@ function sbRender(){
   const subs=(Array.isArray(r.sub)?r.sub:[]).filter(Boolean);
   const dn=n=>byName[n]?nm(byName[n].p):n;
   let sh=subs.map((x,i)=>`<div class="sb-subr"><span class="sb-min">${+x.m||0}′</span>
-    <span class="sb-in"><span class="sb-arr" aria-label="rein">▲</span>${e(dn(x.i))}</span>
+    ${x.i?`<span class="sb-in"><span class="sb-arr" aria-label="rein">▲</span>${e(dn(x.i))}</span>`:'<span class="sb-in sb-none">–</span>'}
     ${x.o?`<span class="sb-out"><span class="sb-arr" aria-label="raus">▼</span>${e(dn(x.o))}</span>`:'<span class="sb-out sb-none">–</span>'}
     <button type="button" class="sb-x" onclick="sbSubDel(${i})" aria-label="Wechsel entfernen">✕</button></div>`).join('');
   if(!st.length)sh+=`<div class="sb-hint">Erst die Startelf wählen – dann lassen sich Wechsel und Minuten erfassen.</div>`;
@@ -20503,7 +20528,8 @@ function sbRender(){
       <label class="sb-f-p"><span><span class="sb-arr">▲</span> Rein</span><select id="sb-sub-i" onchange="sbSubSet('i',this.value)">${L.inHtml}</select></label>
       <label class="sb-f-p"><span><span class="sb-arr sb-arr-o">▼</span> Raus</span><select id="sb-sub-o" onchange="sbSubSet('o',this.value)">${L.outHtml}</select></label>
       <div class="sb-hint" id="sb-sub-none" style="grid-column:1/-1"${L.empty?'':' hidden'}>Niemand auf der Bank: erst die Anwesenheit erfassen \u2013 oder unter Startelf \u201eWeitere Spieler\u201c \u00f6ffnen.</div>
-      <div class="sb-f-b"><button type="button" class="sb-btn sb-btn-p" id="sb-sub-ok" onclick="sbSubAdd()"${x.i?'':' disabled'}>Wechsel speichern</button><button type="button" class="sb-btn" id="sb-sub-nx" onclick="sbSubAdd(true)"${x.i?'':' disabled'}>… und nächster</button><button type="button" class="sb-btn sb-btn-q" onclick="_sbSubDraft=null;sbRender()">Abbrechen</button></div>
+      <div class="sb-hint" id="sb-sub-only" style="grid-column:1/-1"${x.o&&!x.i?'':' hidden'}>Nur „Raus“: Für ihn kommt niemand von euch – verletzt, oder ein Gast übernimmt.</div>
+      <div class="sb-f-b"><button type="button" class="sb-btn sb-btn-p" id="sb-sub-ok" onclick="sbSubAdd()"${x.i||x.o?'':' disabled'}>Wechsel speichern</button><button type="button" class="sb-btn" id="sb-sub-nx" onclick="sbSubAdd(true)"${x.i||x.o?'':' disabled'}>… und nächster</button><button type="button" class="sb-btn sb-btn-q" onclick="_sbSubDraft=null;sbRender()">Abbrechen</button></div>
     </div>`;
   }else sh+=`<button type="button" class="sb-add" onclick="sbSubStart()">+ Wechsel</button>`;
   h+=`<section class="sb-sec"><div class="sb-h">Wechsel <b>${subs.length}</b><span>Minute, wer kam, wer ging</span></div>${sh}</section>`;
@@ -20517,7 +20543,7 @@ function sbRender(){
   all.forEach(x=>{if(!rows.includes(x)&&(val(x.p,'goals')||(astOn()&&val(x.p,'assists'))||card(x.p)))rows.push(x);});
   if(mins)rows.sort((a,b)=>(stSet.has(b.p.name)-stSet.has(a.p.name))||((mins[b.p.name]||0)-(mins[a.p.name]||0)));
   const gSum=rows.reduce((t,x)=>t+val(x.p,'goals'),0);
-  const gHint=(typeof r.f==='number'&&r.f>0)?(gSum===r.f?`Tore ${gSum} von ${r.f} zugeordnet`:gSum<r.f?`Tore ${gSum} von ${r.f} zugeordnet – Rest z. B. Eigentor`:`${gSum} Tore zugeordnet, aber nur ${r.f} geschossen`):'';
+  const gHint=(typeof r.f==='number'&&r.f>0)?(gSum===r.f?`Tore ${gSum} von ${r.f} zugeordnet`:gSum<r.f?`Tore ${gSum} von ${r.f} zugeordnet – Rest z. B. Eigentor${_luGuests(si).all.length?' oder Gast':''}`:`${gSum} Tore zugeordnet, aber nur ${r.f} geschossen`):'';
   const ed=x=>{
     const p=x.p,c=card(p);
     const stp=(f,l)=>`<div class="sb-ed-r"><span>${l}</span><div class="sb-step sb-step-s"><button type="button" onclick="sbStat(${x.pi},'${f}',-1)" aria-label="${l}: eins weniger"${val(p,f)?'':' disabled'}>−</button><b>${val(p,f)}</b><button type="button" onclick="sbStat(${x.pi},'${f}',1)" aria-label="${l}: eins mehr">+</button></div></div>`;
@@ -21451,6 +21477,8 @@ function _sqRenderList(){
   const dr=(_SQ.drop||[]).filter(pi=>D.players[pi]&&!_SQ.sel.has(pi)).map(pi=>nm(D.players[pi]));
   if(dr.length)h=`<div class="sqd-lu no"><b>${e(dr.join(', '))}</b> ${dr.length===1?'hat abgesagt und ist':'haben abgesagt und sind'} nicht mehr im Kader. Wer rückt nach?</div>`+h;
   if(rest.length)h+=`<div class="sqd-no">Abgesagt oder entschuldigt: ${e(rest.map(x=>nm(x.p)).join(', '))}</div>`;
+  const gs=_isTur(s)?[]:_luGuests(si).all;
+  if(gs.length)h+=`<div class="sqd-no sqd-gast">${gs.length===1?'Gast':'Gäste'} in der Aufstellung: ${e(gs.join(', '))} – ${gs.length===1?'steht':'stehen'} auch im Text für die Gruppe.</div>`;
   document.getElementById('sqList').innerHTML=h||'<div class="rs-empty">Noch keine Spieler.</div>';
   _sqRenderSum();
 }
@@ -21604,6 +21632,7 @@ function _sqWaText(D,si,season){
   if(s.time)L.push((tur?'Beginn ':'Anstoß ')+s.time+(loc?', '+loc:''));
   else if(loc)L.push('Spielort: '+loc);
   L.push('',...list.map(nm));
+  if(!tur){const g=_luGuests(si).all;if(g.length)L.push('',(g.length===1?'Gast: ':'Gäste: ')+g.join(', '));}
   return L.join('\n');
 }
 function _sqWaEnsure(){
@@ -21685,6 +21714,8 @@ function _sqFlags(D,season){
     if(no.length)out.push({lv:1,due:0,dot:'#C9373E',who:_sqNames(D,no),what:(one?'hat':'haben')+' für '+_hxWhen(_dbSortKey(s.date,season))+' abgesagt, '+(one?'steht':'stehen')+' aber im Kader',on:`squadOpen(${si},true)`});
     const lu=no.length||d<0||d>2?[]:_luNo(D,si);
     if(lu.length)out.push({lv:1,due:0,dot:'#C9373E',who:_sqNames(D,lu),what:(lu.length===1?'hat':'haben')+' für '+_hxWhen(_dbSortKey(s.date,season))+' abgesagt, '+(lu.length===1?'steht':'stehen')+' aber in der Aufstellung',on:`openLineupPlanner(${si})`});
+    const q=d<0?null:_sqOf(s),mm=q?_sqMin(q.meet):null,ko=_sqMin(s.time);
+    if(mm!=null&&ko!=null&&mm>ko)out.push({lv:1,due:0,dot:'#C9373E',who:_evW(s)+' '+_hxWhen(_dbSortKey(s.date,season))+(s.label?' · '+s.label:''),what:'Treffpunkt '+q.meet+' liegt nach dem '+(_isTur(s)?'Beginn':'Anstoß')+' um '+s.time,on:`squadOpen(${si})`});
     if(_sqOf(s)||d<0||d>2)return;
     out.push({lv:1,due:_rpeStartMs(s),dot:'#1659B8',who:_evW(s)+' '+_hxWhen(_dbSortKey(s.date,season))+(s.label?' · '+s.label:''),what:'Kader und Treffpunkt noch nicht veröffentlicht',on:`squadOpen(${si})`});
   });
@@ -25014,8 +25045,14 @@ function renderHub(){
   // the next match with a squad that concerns him, even when it lies beyond the week
   const sqn=_sqPmNext(D,p);
   if(sqn&&!wk.some(x=>x.si===sqn.si)&&_sessAfterJoin(p,sqn.s))wk.push({s:sqn.s,si:sqn.si,k:dispToSortKey(sqn.s.date)});
+  // what does not take place stands in its place, so that nobody looks for it (1.2.201)
+  _offList().forEach(c=>{const k=dispToSortKey(c.date);if(k>=Math.max(today,weekStart)&&k<=horizon&&_sessAfterJoin(p,{date:c.date,time:c.time,type:c.ty}))wk.push({cx:c,k});});
   wk.sort((a,b)=>a.k-b.k);
-  const wkRows=wk.map(({s,si,k})=>{
+  const wkRows=wk.map(({s,si,k,cx})=>{
+    if(cx){
+      const f=_pmFmtUpcoming({type:cx.ty,time:cx.time,label:cx.l},k);
+      return `<div class="hub-card fl-row fl-ev fl-off"><span class="fl-day"><small>${f.dow}</small><b>${f.day}</b></span><span class="hub-txt"><b>${e([cx.time,cx.mk==='tur'?cx.n:f.isMatch?'gegen '+f.title:'Training'].filter(Boolean).join(' '))}</b>${cx.why?`<span>${e(cx.why)}</span>`:''}</span><span class="fl-chip no">fällt aus</span></div>`;
+    }
     const f=_pmFmtUpcoming(s,k);
     const v=(p.s&&si<p.s.length)?p.s[si]:3;
     const auto=v===4&&Array.isArray(p.ay)&&p.ay[si]===1;
@@ -25094,7 +25131,7 @@ function renderHub(){
     ${sec('Jetzt dran')}${now.length?list(now):list([`<div class="hub-mvp fl-row fl-calm"><span class="hub-ic fl-tile ok">${FL_IC.check}</span><span class="hub-txt"><b>Alles beantwortet</b><span>Danke – gerade wartet nichts auf dich.</span></span></div>`])}
     ${_hubPushCard(false)}
     ${_mpHubHtml(D,p,tok,sec,list,row)}
-    ${wkRows.length?sec(wk.length===1?'Dein n\u00e4chster Termin':(()=>{
+    ${wkRows.length?sec(wk.length===1&&!wk[0].cx?'Dein n\u00e4chster Termin':(()=>{
       const d0=new Date(),sun=new Date(d0);sun.setDate(d0.getDate()+(7-d0.getDay())%7);
       const sunSK=sun.getFullYear()*10000+(sun.getMonth()+1)*100+sun.getDate();
       return wk.every(x=>x.k>sunSK)?'N\u00e4chste Woche':'Diese Woche';
@@ -25443,6 +25480,10 @@ function renderPlayerMode(){
     });
   }
   upcoming.sort((a,b)=>a.sk-b.sk);
+  const offs=_offList().map(c=>({c,sk:dispToSortKey(c.date)})).filter(x=>x.sk>=Math.max(today,weekStart)&&x.sk<=horizon&&_sessAfterJoin(p,{date:x.c.date,time:x.c.time,type:x.c.ty}));
+  const offCard=({c,sk})=>{const f=_pmFmtUpcoming({type:c.ty,time:c.time,label:c.l},sk),E=_amEscapeText;
+    return `<div class="pm-card pm-${f.isMatch?'match':'train'} pm-off"><div class="pm-card-date"><div class="pm-dow">${f.dow}</div><div class="pm-day">${f.day}</div><div class="pm-mo">${f.monName}</div></div>`
+      +`<div class="pm-card-body"><div class="pm-when">${c.time?`<b>${E(c.time)}</b>`:''}<span>${c.mk==='tur'?E(c.n):f.isMatch?'gegen '+E(f.title):'Training'}</span></div><div class="pm-state no">${E(['Fällt aus',c.why].filter(Boolean).join(' · '))}</div></div></div>`;};
   recent.sort((a,b)=>b.sk-a.sk); // newest first
   const stats=_pmCalcStats(p,D);
   const nm=(getDisplayName?getDisplayName(p):p.name)||'?';
@@ -25632,10 +25673,10 @@ function renderPlayerMode(){
     if(_ahead.length)html+=`<div class="pm-rule">${planned?'<b>Du bist eingeplant.</b> ':''}${ruleTxt}</div>`;
     html+=_newsHtml('pm');
     html+='<div class="pm-list">';
-    upcoming.forEach(({s,si,sk})=>{html+=renderCard(s,si,sk);});
+    upcoming.map(x=>({sk:x.sk,h:renderCard(x.s,x.si,x.sk)})).concat(offs.map(x=>({sk:x.sk,h:offCard(x)}))).sort((a,b)=>a.sk-b.sk).forEach(x=>{html+=x.h;});
     html+='</div>';
   } else {
-    html+='<h1 class="fl-title">Deine Woche</h1>'+_newsHtml('pm')+'<div class="pm-empty">Diese Woche sind keine Termine mehr geplant.</div>';
+    html+='<h1 class="fl-title">Deine Woche</h1>'+_newsHtml('pm')+'<div class="pm-empty">Diese Woche sind keine Termine mehr geplant.</div>'+(offs.length?'<div class="pm-list">'+offs.map(offCard).join('')+'</div>':'');
   }
   // Länger nicht da (1.2.105)
   try{html+=_abwWeekHtml(p);}catch(e){console.warn('[Abwesenheit]',e);}
@@ -26680,9 +26721,13 @@ function dbRenderWeekReportSection(data){
     return {l,est,miss,estM};
   };
   const loadOf=(p,list)=>loadInfo(p,list).l;
+  // what did not take place (1.2.201) counts nowhere, but without it a week with one training reads like a forgotten one
+  const offH=(()=>{const b=_dbWeekBounds(offset),t=todaySK(),L=_offList(data.team||UI.currentTeam,season).map(c=>({c,k:_dbSortKey(c.date,season)})).filter(x=>x.k>=b.mondayYSK&&x.k<=b.sundayYSK).sort((x,y)=>x.k-y.k);
+    const g=(l,f)=>{const a=L.filter(f);return a.length?l+': '+a.map(({c})=>esc(c.date+'. '+c.n+(c.why?' ('+c.why+')':''))).join(', '):'';},x=[g('Ausgefallen',z=>z.k<t),g('Fällt aus',z=>z.k>=t)].filter(Boolean).join(' · ');
+    return x?'<div class="wr2-muted wr2-off">'+x+'</div>':'';})();
   let html='<div class="wr2">';
   if(!wk.length){
-    html+='<div class="db-wr-empty">In dieser Woche gibt es keine Termine.</div></div>';
+    html+='<div class="db-wr-empty">In dieser Woche gibt es keine Termine.'+offH+'</div></div>';
     return html;
   }
   // ── 3. Team ──
@@ -26717,7 +26762,7 @@ function dbRenderWeekReportSection(data){
   else html+=`<div class="sbi-big"><b>${allNow} %</b> <span>dabei${allPrev!=null?', Vorwoche '+allPrev+' %':''}</span>${dd?`<span class="wr2-d ${dd>0?'up':'down'}">${dd>0?'▲':'▼'} ${Math.abs(dd)}</span>`:''}</div>`
     +'<div class="sbi-grid">'+(held.some(x=>x.s.type!=='match')?fig('Training',pc(tNow),was(pc(tPrev)))+fig('Ø im Training',avgPresent(held),was(avgPresent(prevHeld))):'')
     +(held.some(x=>x.s.type==='match')?fig(held.filter(x=>x.s.type==='match').every(x=>_isTur(x.s))?'Turnier':'Spiel',pc(mNow),was(pc(teamPct(prevHeld,'match')))):'')+fig('Saison',pc(seasonPct),'bisher')+'</div>';
-  html+='</div>';
+  html+=offH+'</div>';
   html+=matchHtml();
   // ── 2. Attention ──
   const flags=[];
@@ -30064,6 +30109,13 @@ function rcRender(){
 // of the match — its starting eleven is known, and anyone else who was there
 // can have come on. Stored on the match by name (s.subIn), like the squad, so
 // it moves with the session and survives a change of the player order.
+// Guests in the line-up that counts (1.2.202): their names, and how many of them start
+function _luGuests(si){
+  const D=cd(),s=D&&D.sessions&&D.sessions[si],lu=s&&G.matchLineups&&G.matchLineups[_mlKey(UI.currentTeam,UI.currentSeason,si)];
+  if(!lu||typeof lu!=='object'||(lu.sessDate&&lu.sessDate!==s.date)||!Array.isArray(lu.guests))return {all:[],st:0};
+  const sl=Object.values(lu.slots||{}),on=sl.concat(Object.values(lu.subs||{})),g=lu.guests.filter(x=>x&&String(x.name||'').trim()&&on.includes(x.ref));
+  return {all:g.map(x=>String(x.name).trim()),st:g.filter(x=>sl.includes(x.ref)).length};
+}
 function _luStarters(si){
   const D=cd(),s=D&&D.sessions&&D.sessions[si];if(!s)return null;
   const lu=G.matchLineups&&G.matchLineups[_mlKey(UI.currentTeam,UI.currentSeason,si)];
@@ -30169,6 +30221,7 @@ function rcMarkRest(){
 }
 function openSessStats(si){
   _currentSessIdx=si;
+  if(_chgWas&&!(cd().sessions[si]&&_trashSk(cd().sessions[si])===_chgWas.k))_chgWas=null;   // on to another event
   if(typeof _trackSessionModal==='function')_trackSessionModal(si);
   else currentSI=si;
   const D=cd(),s=D.sessions[si],foc=teamFoc();
@@ -30309,6 +30362,7 @@ function buildSessAtt(si){
   if(slEl){if(sl){const linkLabel=_isTur(D.sessions[si])?'Link zum Turnier':D.sessions[si]?.type==='match'?'Link zum Spiel':'Trainingsplan öffnen';
   const host=(()=>{try{return new URL(sl).hostname.replace(/^www\./,'');}catch(e){return '';}})();
   slEl.innerHTML=`<a class="rpe-card" href="${/^https?:\/\//i.test(sl)?escapeHtml(sl):'#'}" target="_blank" rel="noopener"><span class="rpe-card-ic">${hxIcon('links')}</span><span class="rpe-card-txt"><b>${linkLabel}</b>${host?`<span>${escapeHtml(host)}</span>`:''}</span><span class="rpe-card-chev">${hxIcon('out',17)}</span></a>`;slEl.style.display='block';}else{slEl.style.display='none';}}
+  try{renderSessOff(si);}catch(e){console.error('ssOff:',e);}
   try{_ssHxAttRender(si);}catch(e){console.error('ssHxAtt:',e);}
   // Comments section
   renderComments(si);
@@ -30698,7 +30752,7 @@ function updSessDate(si,iso){
   }
   if(!_guardDestructive()){const f=document.getElementById('ss-e-date');if(f)f.value=dispToISO(sess.date);return;}   // moving: only with a connection (1.2.189)
   snap();
-  _sessMoveTo(D,si,disp);
+  _sessMoveTo(D,si,disp);_chgKeep(sess);
   saveG();   // the open panel follows the event to its new number (_idxMove)
   render();
   try{_ssMeta(window._currentSessIdx);}catch(e){}
@@ -30708,7 +30762,7 @@ function updSessTime(si,v){
   snap();
   const D=cd(),s=D.sessions[si];
   const k0=rpeMetaKey(s),start0=_sessStartMs(s,UI.currentSeason);
-  s.time=v;
+  s.time=v;_chgKeep(s);
   _sessShiftDeadline(s,start0,UI.currentSeason);
   rpeMetaRekey(D,k0,rpeMetaKey(s));
   saveG();
@@ -30756,10 +30810,12 @@ function toggleSessEdit(){
     _ssShowCard();
   }
   _wnPen(btn,open);
+  if(open)_chgStart(window._currentSessIdx);
   // „Fertig“: the window shows what was entered. Name, time, place, note and link stood there as before until it was opened anew
   if(!open&&cd().sessions[window._currentSessIdx]){const ip=_navInPop;_navInPop=true;try{openSessStats(window._currentSessIdx);}catch(e){console.error('[Termin]',e);}finally{_navInPop=ip;}}
   const shell=document.querySelector('#moSession2 .mob');
   if(open&&shell)shell.scrollTop=0;
+  if(!open)_chgEnd();
 }
 // The window's line under the title: when, where, theme of the week and both
 // Schwerpunkte (1.2.103: also after Bearbeiten, not only on opening)
@@ -31011,7 +31067,7 @@ async function delCurrSess(){
   ]);
   const ok=await confirmDestructive({
     title:`Sitzung „${sLabel}" löschen?`,
-    subtitle:'Diese Aktion kann mit Strg+Z (Undo) rückgängig gemacht werden.',
+    subtitle:_offCan(cd(),si,UI.currentSeason)==='ahead'?'Nur, wenn der Termin falsch eingetragen ist. Fällt er aus, nimm in seinem Fenster „'+_evW(sess)+' fällt aus?“ – dann erfahren es auch die Spieler.':'Der Termin kommt in den Papierkorb.',
     itemsHtml:(imp.attendanceMarked||imp.notes||imp.lineup)?`<div class="mcd-list-title">Folgende Daten gehen verloren:</div>${itemsHtml}`:'<div class="mcd-row" style="color:var(--gm);">Keine markierte Anwesenheit, keine Notizen, keine Aufstellung.</div>',
     confirmLabel:'Sitzung löschen'
   });
@@ -31362,6 +31418,19 @@ function viewCalEvent(eventId){
   // Show edit/delete only if user is admin or trainer
   const editBtn=document.getElementById('cevEditBtn');
   if(editBtn)editBtn.style.display=canEdit&&canEdit()?'':'none';
+  // does not take place (1.2.201): nothing to edit, but it can come back
+  const ob=document.getElementById('cevOff'),x=ev.x&&typeof ev.x==='object'?ev.x:null;
+  if(ob){
+    ob.hidden=!x;ob.innerHTML='';
+    if(x){
+      const s=_offSess(ev),w=_evW(s),id=String(ev.id).replace(/'/g,''),ahead=!sessTookPlace(s,UI.currentSeason),k=dispToSortKey(ev.date);
+      document.getElementById('cevTitle').textContent=(x.n||w)+' '+_offWord(k);
+      if(editBtn)editBtn.style.display='none';
+      const d=new Date(x.t||ev.createdAt||0),by=[x.by?'eingetragen von '+x.by:'',x.t?String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'., '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' Uhr':'',x.nw?'Spieler benachrichtigt':''].filter(Boolean).join(' · ');
+      ob.innerHTML=(by?`<p class="cev-by">${escapeHtml(by)}</p>`:'')+(canEdit&&canEdit()?`<div class="cev-off"><button type="button" class="btn bp" onclick="offBack('${id}')">${ahead?'Findet doch statt':'Hat doch stattgefunden'}</button>`
+        +(ahead?`<button type="button" class="btn bs" onclick="offShare('${id}')">Text für die Gruppe</button>`:'')+`<button type="button" class="btn bs" onclick="offForget('${id}')">Hinweis entfernen</button></div>`:'');
+    }
+  }
   openM('moCalEventView');
 }
 
@@ -31461,7 +31530,8 @@ function _calCollect(){
   (typeof getCalEvents==='function'?getCalEvents():[]).forEach(ev=>{
     if(!ev||!ev.date)return;
     const k=dispToSortKey(ev.date);if(!k||k>=99999999)return;
-    add(k,{kind:'e',id:ev.id,time:ev.time||'',title:ev.name||'Termin',note:String(ev.note||'').trim()});
+    const x=ev.x&&typeof ev.x==='object'?ev.x:null;   // does not take place (1.2.201)
+    add(k,{kind:'e',id:ev.id,time:ev.time||'',title:x?_offTitle(x):ev.name||'Termin',note:String(ev.note||'').trim(),off:x?_offWord(k):''});
   });
   if(D&&Array.isArray(D.players))D.players.forEach((p,pi)=>{
     if(!p||!p.birthdate||_pGone(p))return;   // nicht mehr dabei: not here either (1.2.196, Artem 01.01.)
@@ -31490,10 +31560,10 @@ function _calEntry(e,past){
     const t=e.nm+(e.age!=null?' ('+e.age+')':'');
     return `<button type="button" class="calx-e b" onclick="event.stopPropagation();${_calOpen(e)}" title="Geburtstag: ${esc(t)}">${_calSvg('cake',13)}<span>${esc(t)}</span></button>`;
   }
-  const kind=e.kind==='e'?'Termin':e.w;
+  const kind=e.off||(e.kind==='e'?'Termin':e.w);
   const what=e.title;
-  const tip=[e.time,kind,what+(e.t2?' + '+e.t2:''),e.loc,e.att?e.att+' anwesend':''].filter(Boolean).join(' · ');
-  return `<button type="button" class="calx-e ${e.kind}${what?' has2':''}${past?' past':''}" onclick="event.stopPropagation();${_calOpen(e)}" title="${esc(tip)}">`
+  const tip=[e.time,kind,what+(e.t2?' + '+e.t2:''),e.off?e.note:'',e.loc,e.att?e.att+' anwesend':''].filter(Boolean).join(' · ');
+  return `<button type="button" class="calx-e ${e.kind}${e.off?' off':''}${what?' has2':''}${past?' past':''}" onclick="event.stopPropagation();${_calOpen(e)}" title="${esc(tip)}">`
     +`<span class="calx-e1">${e.time?`<b>${esc(e.time)}</b>`:''}<span>${kind}</span>${e.att?`<em class="calx-n">${esc(e.att)}</em>`:''}</span>`
     +(what?`<span class="calx-e2">${esc(what)}</span>`:'')
     +(e.t2?`<span class="calx-e3">+ ${esc(e.t2)}</span>`:'')
@@ -31551,8 +31621,8 @@ function renderCalendarMobile(el){
         }
         const m=e.kind==='m',ev=e.kind==='e';
         const t=e.title||(ev?'Termin':e.w);
-        const sub=[m?e.w:ev?'Termin':(e.title?'Training':''),e.time,ev?e.note.slice(0,40):e.loc].filter(Boolean).join(' · ');
-        h+=`<button type="button" class="hx-day calm-r${isT?' today':''}${isP&&!isT?' past':''}" onclick="${_calOpen(e)}"><span class="hx-day-d">${dd}</span><span class="hx-day-x"><span class="hx-day-t">${esc(t)}</span>${e.t2?'<span class="hx-day-f2">+ '+esc(e.t2)+'</span>':''}${sub?`<span class="hx-day-s${m?' m':ev?' e':''}">${esc(sub)}</span>`:''}</span>${e.att?`<span class="hx-day-n calm-n" title="${esc(e.att)} anwesend">${esc(e.att)}</span>`:''}</button>`;
+        const sub=[m?e.w:e.off||(ev?'Termin':(e.title?'Training':'')),e.time,ev?e.note.slice(0,40):e.loc].filter(Boolean).join(' · ');
+        h+=`<button type="button" class="hx-day calm-r${e.off?' off':''}${isT?' today':''}${isP&&!isT?' past':''}" onclick="${_calOpen(e)}"><span class="hx-day-d">${dd}</span><span class="hx-day-x"><span class="hx-day-t">${e.off?'<s>'+esc(t)+'</s>':esc(t)}</span>${e.t2?'<span class="hx-day-f2">+ '+esc(e.t2)+'</span>':''}${sub?`<span class="hx-day-s${m?' m':ev?' e':''}">${esc(sub)}</span>`:''}</span>${e.att?`<span class="hx-day-n calm-n" title="${esc(e.att)} anwesend">${esc(e.att)}</span>`:''}</button>`;
       });
     });
     h+='</div></section>';
@@ -32834,9 +32904,10 @@ function hxRender(){
   const nowMs=Date.now();
   const endMs=s=>{const t=_rpeStartMs(s);if(t==null)return null;const m=+rpeSessionMinutes(s,null,null);return t+(m>0?m:90)*60000;};
   const inWk=(s,bb)=>{const k=sk(s);return k>=bb.mondayYSK&&k<=bb.sundayYSK;};
-  let wo=0;
+  let wo=0;const offL=_offList();
   {const b0=_dbWeekBounds(0),b1=_dbWeekBounds(1);
-   const ahead=S.some(s=>{if(!s||!s.date||!inWk(s,b0))return false;const e=endMs(s);return e==null||e>nowMs;});
+   // what does not take place counts as well, until its time is over (1.2.201): else Sunday's cancelled match was gone with its week
+   const ahead=S.concat(offL.map(c=>({date:c.date,time:c.time,type:c.ty,duration:90}))).some(s=>{if(!s||!s.date||!inWk(s,b0))return false;const e=endMs(s);return e==null||e>nowMs;});
    if(!ahead&&S.some(s=>s&&s.date&&inWk(s,b1)))wo=1;}
   const b=_dbWeekBounds(wo);
   // "Zuletzt": the session just past, one tap away – up to three days and until
@@ -32950,11 +33021,15 @@ function hxRender(){
   for(let i=0;i<7;i++){const d=new Date(b.monday);d.setDate(b.monday.getDate()+i);days.push(d);}
   const wkT=wo?'Nächste Woche':'Diese Woche';
   html+=`<section class="hx-card hx-a-week" aria-label="${wkT}"><div class="hx-h2row"><h3 class="hx-h2">${wkT}</h3><span class="hx-wkr">${_wtPill(b.monday.getFullYear()*10000+(b.monday.getMonth()+1)*100+b.monday.getDate(),true)}<span class="hx-meta">KW ${_dbIsoWeek(b.monday)}</span></span></div>`;
+  const offs=offL.map(c=>({c,k:_dbSortKey(c.date,season)}));
   days.forEach(d=>{
     const dk=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
     const list=[];S.forEach((s,si)=>{if(s&&s.date&&sk(s)===dk)list.push(si);});
+    const off=offs.filter(x=>x.k===dk);
     const dow=d.toLocaleDateString('de-DE',{weekday:'short'}).replace('.','');
     const isT=dk===today;
+    off.forEach(x=>{html+=_offWeekRow(x.c,dk,dow,d.getDate(),isT&&!list.length);});
+    if(!list.length&&off.length)return;
     if(!list.length){
       // Free days: a quiet row, so the week reads as a week (the phone shows
       // only days with something on, and today)
@@ -34967,7 +35042,9 @@ function _trashAdd(item){
     deletedBy:(CU&&CU.name)||'?',
     ...item
   });
+  const id=G.trash[G.trash.length-1].id;
   _trashCleanup();
+  return id;
 }
 // Snapshot a single player for trash (including their attendance)
 // Which event an entry belongs to: day, kind, time
@@ -35827,7 +35904,7 @@ async function delSess(si){
   ]);
   const ok=await confirmDestructive({
     title:`Sitzung „${sLabel}" löschen?`,
-    subtitle:'Diese Aktion kann mit Strg+Z (Undo) rückgängig gemacht werden.',
+    subtitle:_offCan(cd(),si,UI.currentSeason)==='ahead'?'Nur, wenn der Termin falsch eingetragen ist. Fällt er aus, nimm in seinem Fenster „'+_evW(sess)+' fällt aus?“ – dann erfahren es auch die Spieler.':'Der Termin kommt in den Papierkorb.',
     itemsHtml:(imp.attendanceMarked||imp.notes||imp.lineup)?`<div class="mcd-list-title">Folgende Daten gehen verloren:</div>${itemsHtml}`:'<div class="mcd-row" style="color:var(--gm);">Keine markierte Anwesenheit, keine Notizen, keine Aufstellung.</div>',
     confirmLabel:'Sitzung löschen'
   });
@@ -36170,9 +36247,10 @@ function _pausePlan(D,season,o){
 // ── applying ──
 function _rsDrop(D,s,team,season){
   const si=D.sessions.indexOf(s);if(si<0)return;
-  const it=_trashSnapSession(si);if(it)_trashAdd(it);
+  const it=_trashSnapSession(si),id=it?_trashAdd(it):'';
   D.sessions.splice(si,1);D.players.forEach(p=>_sessRemoveAt(p,si));
   shiftMatchLineupsIndices(team,si,-1,season);
+  return id;
 }
 // To another day. A yes or no was given for the old day, so answers start
 // again; an excuse from the trainers stays (holidays, an injury), and so do the
@@ -36273,6 +36351,318 @@ function _rsDone(msg,news){
   window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');
 }
 
+// ── Fällt aus (1.2.201, rehearsal of a January in which things fall through) ──
+// Until now a frozen pitch meant: delete the training behind the pencil and write to the group by hand. In the app the
+// players saw nothing but an empty day. Now the event leaves the list – it counts nowhere, nobody is reminded of it, no
+// roll call is asked for – and an entry in the calendar stands in its place: G.calEvents[…] with x = {ty, n: what it
+// was, f: the topic, tid: the copy in the trash, o: what is needed without the copy, pm: where the plan went, nw: the
+// players were told, by, t}. Week, calendar and the players' pages say "fällt aus" there. "Findet doch statt" brings it
+// back from the trash with every answer, squad and line-up.
+const OFF_WHY=[['Platz gesperrt',''],['Wetter',''],['Zu wenige Spieler','t'],['Gegner hat abgesagt','m']];
+let _off=null;   // the window: {k: key of the event, past} or {id: the entry that comes back}
+// '' = not offered, 'ahead', or 'past': it is over, and nobody was entered
+function _offCan(D,si,season){
+  const s=D&&D.sessions&&D.sessions[si];
+  if(!s||!s.date||!(typeof canEdit==='function'&&canEdit()))return '';
+  if(!sessTookPlace(s,season))return 'ahead';
+  if(_sqDays(s,season)<-14||s.rep||(s.tur&&Array.isArray(s.tur.g)&&s.tur.g.length))return '';
+  if((D.players||[]).some(p=>p&&((Array.isArray(p.s)&&p.s[si]===1)||(Array.isArray(p.rpe)&&typeof p.rpe[si]==='number'))))return '';
+  return _hxOver(s)?'past':'ahead';
+}
+// the last row of its window: it is needed a few times each winter, "Wer kommt?" every week
+function renderSessOff(si){
+  const box=document.getElementById('ss-off-wrap');if(!box)return;
+  const D=cd(),s=D&&D.sessions&&D.sessions[si],can=_offCan(D,si,UI.currentSeason);
+  if(!can){box.style.display='none';box.innerHTML='';return;}
+  box.style.display='block';
+  box.innerHTML=`<button type="button" class="rpe-card sb-card off-card rpe-none" onclick="offOpen(${si})"><span class="rpe-card-ic">${hxIcon('ban',20)}</span>`
+    +`<span class="rpe-card-txt"><b>${_evW(s)} ${can==='past'?'hat nicht stattgefunden?':'fällt aus?'}</b><span>${can==='past'?'Dann zählt es nirgends mit.':'Absagen und der Mannschaft Bescheid geben.'}</span></span><span class="rpe-card-chev">›</span></button>`;
+}
+// The day in words: "heute", "am Di 05.01."
+function _offDay(s,season){
+  const k=_dbSortKey(s.date,season),d=_hxDate(k),dm=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.';
+  return {k,now:k===todaySK(),d:DOW[d.getDay()]+' '+dm};
+}
+// What comes next for the team, within three weeks
+function _offNext(D,s,season,ok){
+  const k=_dbSortKey(s.date,season),t=String(s.time||''),n0=_sqDays(s,season),today=todaySK();
+  return (D.sessions||[]).filter(x=>x&&x!==s&&x.date&&(!ok||ok(x))).map(x=>({x,k:_dbSortKey(x.date,season)}))
+    .filter(z=>z.k>=today&&(z.k>k||(z.k===k&&String(z.x.time||'')>t))&&_sqDays(z.x,season)-n0<=21&&!sessTookPlace(z.x,season))
+    .sort((a,b)=>a.k-b.k||String(a.x.time||'').localeCompare(String(b.x.time||'')))[0]||null;
+}
+function _offNextTxt(D,s,season,loc){
+  const z=_offNext(D,s,season);if(!z)return '';
+  const x=z.x,m=x.type==='match';
+  return (m?'Als Nächstes: ':'Nächstes Training: ')+_offDay(x,season).d+(x.time?', '+x.time+' Uhr':'')+(m?', '+_evN(x):'')+(loc&&x.location?', '+String(x.location).trim():'');
+}
+// What the players get, and the text for the group. back: it takes place after all
+function _offTexts(D,s,season,why,back){
+  const d=_offDay(s,season),n=_evN(s),at=s.time?s.time+' Uhr':'',loc=String(s.location||'').trim();
+  const w=String(why||'').trim(),end=/[.!?]$/.test(w)?'':'.',nx=back?'':_offNextTxt(D,s,season);
+  const head=n+' '+(d.now?'heute':'am '+d.d)+(back?' findet doch statt':' fällt aus');
+  const wa=back?['✅ '+head+(d.now?' ('+[d.d,at,loc].filter(Boolean).join(', ')+').':at||loc?': '+[at,loc].filter(Boolean).join(', ')+'.':'.')]
+    :['❌ '+n+(d.now?' heute fällt aus ('+[d.d,at].filter(Boolean).join(', ')+').':' am '+d.d+(at?' um '+at:'')+' fällt aus.')];
+  if(!back&&w)wa.push('Grund: '+w);
+  if(!back){const x=_offNextTxt(D,s,season,true);if(x)wa.push('',x);}
+  return {k:d.k,title:head,body:back?[at,loc].filter(Boolean).join(', '):[w?w+end:'',nx?nx+'.':''].filter(Boolean).join(' '),wa:wa.join('\n')};
+}
+// The training plan is not lost: the next training without one of its own takes it
+function _offPlanTo(D,s,season){return s&&s.type!=='match'&&s.pid?(_offNext(D,s,season,x=>x.type!=='match')||{}).x:null;}
+function _offEnsure(){
+  if(document.getElementById('moOff'))return;
+  const w=document.createElement('div');
+  w.innerHTML=`<div class="mo hx-full" id="moOff" style="z-index:862;"><div class="mob rs-mob" style="width:440px;">
+    <h3 id="offT"></h3>
+    <p class="rs-lead" id="offL"></p>
+    <div id="offW"><label id="offWL">Warum? <span class="rs-opt">(optional)</span></label>
+      <div class="off-why" id="offWhy" role="group" aria-labelledby="offWL"></div>
+      <input type="text" id="offTxt" maxlength="60" placeholder="Anderer Grund" aria-label="Anderer Grund" oninput="offTyped()"></div>
+    <div id="offMeet"><div class="rs-two"><div><label for="offMt">Treffpunkt um</label><input type="time" id="offMt" oninput="_offRender()"></div><div><label for="offMw">Wo</label><input type="text" id="offMw" maxlength="80" oninput="_offRender()"></div></div><p class="rs-lead" id="offMn"></p></div>
+    <label class="rs-chk" id="offAnsL"><input type="checkbox" id="offAns"><span id="offAnsT"></span></label>
+    <label class="rs-chk" id="offPlanL"><input type="checkbox" id="offPlan"><span id="offPlanT"></span></label>
+    <label class="rs-chk" id="offNotL"><input type="checkbox" id="offNotify" onchange="_offRender()"><span>Spieler benachrichtigen<small id="offHint"></small></span></label>
+    <div class="rs-msg" id="offMsg" hidden></div>
+    <div class="mob-btns"><button type="button" class="btn bp" id="offGo" onclick="offGo()"></button><button type="button" class="btn bs" id="offNo" onclick="closeM('moOff')"></button></div>
+  </div></div>`;
+  document.body.appendChild(w.firstElementChild);
+}
+// one window for three questions: what one of them does not need is out of sight
+function _offParts(el){['offW','offMeet','offAnsL','offPlanL'].forEach(i=>{el(i).hidden=true;});el('offNo').textContent='Abbrechen';}
+function _offFind(){return _off&&_off.k?(cd().sessions||[]).findIndex(s=>s&&_trashSk(s)===_off.k):-1;}
+const _offKey=e=>[e.date,e.time||'',(e.x&&e.x.n)||''].join('|');
+function _offEntry(id){return getCalEvents().find(e=>e&&e.id===id&&e.x&&typeof e.x==='object');}
+function _offLead(s,season){return [_offDay(s,season).d,s.time?s.time+' Uhr':'',String(s.location||'').trim()].filter(Boolean).join(' · ');}
+function offOpen(si){
+  const D=cd(),season=UI.currentSeason,s=D&&D.sessions&&D.sessions[si],can=_offCan(D,si,season);if(!can)return;
+  _offEnsure();_off={k:_trashSk(s),past:can==='past'};
+  const m=s.type==='match'?'m':'t',el=id=>document.getElementById(id);
+  el('offT').textContent=_evN(s)+(_off.past?' hat nicht stattgefunden':' fällt aus');
+  el('offL').textContent=_offLead(s,season);
+  _offParts(el);el('offW').hidden=false;el('offTxt').value='';
+  el('offWhy').innerHTML=OFF_WHY.filter(x=>!x[1]||x[1]===m).map(x=>`<button type="button" class="off-ch" aria-pressed="false" onclick="offWhy(this)">${x[0]}</button>`).join('');
+  const nx=_offPlanTo(D,s,season),free=nx&&!nx.pid;
+  el('offPlanL').hidden=!free;el('offPlan').checked=!!free;
+  if(free)el('offPlanT').innerHTML=`Trainingsplan für ${_offDay(nx,season).d} übernehmen<small>${s.focus?'Mit dem Schwerpunkt '+escapeHtml(_focTxt(s))+'. ':''}Sonst findest du ihn unter „Früheren Plan übernehmen“.</small>`;
+  el('offNotL').hidden=_off.past;el('offNotify').checked=!_off.past&&!sessTookPlace(s,season);
+  el('offGo').textContent=_off.past?'Als ausgefallen eintragen':_evW(s)+' absagen';
+  _offRender();openM('moOff');
+}
+// one reason; a second tap takes it back, an own text takes its place
+function offWhy(b){
+  const on=b.getAttribute('aria-pressed')!=='true';
+  document.querySelectorAll('#offWhy .off-ch').forEach(x=>x.setAttribute('aria-pressed',on&&x===b?'true':'false'));
+  if(on)document.getElementById('offTxt').value='';
+  _offRender();
+}
+function offTyped(){
+  if(document.getElementById('offTxt').value.trim())document.querySelectorAll('#offWhy .off-ch').forEach(x=>x.setAttribute('aria-pressed','false'));
+  _offRender();
+}
+function _offWhyVal(){
+  const t=document.getElementById('offTxt').value.trim(),b=document.querySelector('#offWhy .off-ch[aria-pressed="true"]');
+  return t||(b?b.textContent:'');
+}
+// what the players would get – shown as long as it is switched on
+function _offRender(){
+  const o=_off,mb=document.getElementById('offMsg'),h=document.getElementById('offHint');if(!o||!mb)return;
+  const D=cd(),season=UI.currentSeason,ev=o.id?_offEntry(o.id):null,s=o.id?(ev&&_offSess(ev)):D.sessions[_offFind()];
+  const on=!document.getElementById('offNotL').hidden&&_rsChecked('offNotify');
+  h.textContent=on?_offReach():'Aus – die Spieler erfahren es nur von dir.';
+  mb.hidden=!on||!s;if(mb.hidden)return;
+  const T=o.was?_chgTexts(s,season,o.was,_chgMeet()):_offTexts(D,s,season,o.id?'':_offWhyVal(),!!o.id);
+  mb.innerHTML=`<span class="rs-msg-l">Die Spieler sehen oben in der App:</span><b>${escapeHtml(T.title)}</b>${T.body?`<span>${escapeHtml(T.body)}</span>`:''}`;
+}
+function _offReach(){
+  const all=(cd().players||[]).filter(p=>p&&!_pGone(p)),push=all.filter(p=>p.push&&p.push.t).length;
+  return (push?push+' von '+all.length+(push===1?' bekommt':' bekommen')+' es aufs Handy ('+(_rsNight()?'morgen ab 8 Uhr':'frühestens in 10 Minuten')+'), alle sehen':'Alle sehen')+' es in der App. Danach öffnet sich der Text für die Gruppe.';
+}
+// The event as it was, from what the entry keeps itself
+function _offSess(ev){return Object.assign({},(ev.x&&ev.x.o)||{},{date:ev.date,time:ev.time||'',type:ev.x&&ev.x.ty==='match'?'match':'training'});}
+function offGo(){
+  const o=_off;if(!o||!(typeof canEdit==='function'&&canEdit()))return;
+  if(o.id)return _offBackGo(o.id);
+  if(o.was)return _chgGo();
+  const D=cd(),season=UI.currentSeason,team=UI.currentTeam,si=_offFind(),s=si<0?null:D.sessions[si];
+  if(!s||!_offCan(D,si,season)){alert('Dieser Termin wurde inzwischen geändert.');closeM('moOff');return;}
+  if(!_guardDestructive('Absagen'))return;
+  const why=_offWhyVal(),past=o.past,tell=!past&&_rsChecked('offNotify'),T=_offTexts(D,s,season,why),w=_evW(s),nm=_evN(s),day=s.date;
+  const nx=_offPlanTo(D,s,season),now=Date.now(),id='off_'+now+'_'+Math.floor(Math.random()*999);
+  snap();
+  const x={ty:s.type==='match'?'match':'training',n:nm,by:(CU&&CU.name)||'',t:now,o:{}};
+  ['label','homeAway','focus','focus2','location','duration','mk','pid','month','planLink','note'].forEach(f=>{if(s[f]!==undefined&&s[f]!==null&&s[f]!=='')x.o[f]=s[f];});
+  if(s.type!=='match'&&_focTxt(s))x.f=_focTxt(s);
+  if(nx&&!nx.pid&&_rsChecked('offPlan')){
+    x.pm={k:_trashSk(nx),f:nx.focus||'',g:nx.focus2||''};nx.pid=s.pid;
+    if(s.focus){nx.focus=s.focus;if(s.focus2)nx.focus2=s.focus2;else delete nx.focus2;}
+  }
+  if(tell)x.nw=1;
+  x.tid=_rsDrop(D,s,team,season)||'';
+  getCalEvents().push({id,date:day,time:s.time||'',name:nm+(past?' ausgefallen':' fällt aus'),note:why,players:[],createdAt:now,x});
+  if(tell)_newsPost(T.title,T.body,{x:id,u:T.k});
+  saveG();render();_rsCalRefresh();
+  _off=null;closeM('moOff');closeM('moSession2');
+  logAudit(w+(past?' ausgefallen':' abgesagt'),day+(s.label?' · '+s.label:''),[why,tell?'Spieler benachrichtigt':''].filter(Boolean).join(', '));
+  if(typeof showSaveFlash==='function')showSaveFlash('✓ '+w+(past?' als ausgefallen eingetragen':' abgesagt'));
+  if(!past)_offWa(T.wa,'✓ '+w+' abgesagt');
+}
+function _offWa(txt,title){
+  _sqWaEnsure();
+  document.getElementById('sqWaTitle').textContent=title;
+  document.getElementById('sqWaLead').textContent='Jetzt noch in die WhatsApp-Gruppe. Den Text kannst du vorher ändern.';
+  const ta=document.getElementById('sqWaText');ta.value=txt;ta.rows=Math.min(12,Math.max(6,txt.split('\n').length+2));
+  openM('moSqWa');
+}
+// ── it takes place after all ──
+function offBack(id){
+  const ev=_offEntry(id);if(!ev||!canEdit())return;
+  _offEnsure();_off={id};
+  const s=_offSess(ev),season=UI.currentSeason,el=i=>document.getElementById(i),ahead=!sessTookPlace(s,season);
+  el('offT').textContent=(ev.x.n||_evW(s))+(ahead?' findet doch statt':' hat doch stattgefunden');
+  el('offL').textContent=_offLead(s,season)+'. Zu- und Absagen'+(s.type==='match'?', Notizen, Kader und Aufstellung':' und Notizen')+' sind danach wieder da wie vorher.';
+  _offParts(el);
+  el('offNotL').hidden=!ahead;el('offNotify').checked=ahead&&!!ev.x.nw;
+  el('offGo').textContent='Termin zurückholen';
+  _offRender();closeM('moCalEventView');openM('moOff');
+}
+function _offBackGo(id){
+  const ev=_offEntry(id);
+  if(!ev){alert('Dieser Eintrag ist inzwischen weg.');closeM('moOff');return;}
+  if(!_guardDestructive('Zurückholen'))return;
+  const D=cd(),season=UI.currentSeason,team=UI.currentTeam,x=ev.x,s=_offSess(ev),w=_evW(s),ahead=!sessTookPlace(s,season);
+  const tell=ahead&&_rsChecked('offNotify'),T=_offTexts(D,s,season,'',true),t=(G.trash||[]).find(z=>z&&z.id===x.tid&&z.kind==='session');
+  snap();
+  if(t&&_restoreSession(t))G.trash.splice(G.trash.indexOf(t),1);
+  else insertSorted(D,Object.assign({},s,{month:moFromDisp(ev.date)}));
+  // the plan goes back with it, unless somebody has changed the other training since
+  if(x.pm&&x.o&&x.o.pid){const q=D.sessions.find(z=>z&&_trashSk(z)===x.pm.k&&z.pid===x.o.pid);if(q){delete q.pid;q.focus=x.pm.f||'';if(x.pm.g)q.focus2=x.pm.g;else delete q.focus2;}}
+  const L=getCalEvents();for(let i=L.length-1;i>=0;i--)if(L[i]&&L[i].x&&_offKey(L[i])===_offKey(ev))L.splice(i,1);
+  // not on any phone yet: the notice itself is taken back; else a second one says so
+  const nw=G.db&&G.db[team+'__news'],mine=nw&&typeof nw==='object'&&nw.x===id&&!nw.off,sent=mine&&Date.now()>=_newsDue(nw.t);
+  if(mine&&!(tell&&sent)){nw.off=Date.now();nw.offBy=(CU&&CU.name)||'';}
+  else if(tell&&(x.nw||!mine))_newsPost(T.title,T.body,{u:T.k});
+  saveG();render();_rsCalRefresh();
+  _off=null;closeM('moOff');
+  logAudit(w+' findet doch statt',ev.date+(s.label?' · '+s.label:''),tell?'Spieler benachrichtigt':'');
+  if(typeof showSaveFlash==='function')showSaveFlash('✓ '+w+' ist wieder da');
+  if(tell)_offWa(T.wa,'✓ '+w+' findet doch statt');
+}
+function offForget(id){
+  const ev=_offEntry(id);if(!ev||!canEdit())return;
+  if(!confirm('„'+ev.name+'“ am '+ev.date+' aus dem Kalender nehmen?\n\nDer Termin bleibt abgesagt, nur der Hinweis verschwindet.'))return;
+  snap();const L=getCalEvents(),k=_offKey(ev);for(let i=L.length-1;i>=0;i--)if(L[i]&&L[i].x&&_offKey(L[i])===k)L.splice(i,1);
+  saveG();render();_rsCalRefresh();closeM('moCalEventView');
+}
+// Every cancelled event of the block: for the trainers from the calendar, on a player's page from his part (D.cx)
+function _offList(team,season){
+  const D=G&&G.db&&G.db[(team||UI.currentTeam)+'__'+(season||UI.currentSeason)];
+  if(D&&Array.isArray(D.cx))return D.cx;
+  const L=(G&&G.calEvents&&!Array.isArray(G.calEvents)&&G.calEvents[(team||UI.currentTeam)+'__'+(season||UI.currentSeason)])||[];
+  const seen=new Set();   // called off by two trainers in the same minute: one event, one row
+  return (Array.isArray(L)?L:[]).filter(e=>e&&e.date&&e.x&&typeof e.x==='object'&&!seen.has(_offKey(e))&&seen.add(_offKey(e))).map(e=>({id:e.id,date:e.date,time:e.time||'',ty:e.x.ty==='match'?'match':'training',n:e.x.n||'Training',f:e.x.f||'',l:(e.x.o&&e.x.o.label)||'',mk:(e.x.o&&e.x.o.mk)||'',why:String(e.note||'').trim()}));
+}
+// The players' part: what it was, when, and why – for the days ahead only
+function _offShare(team,season){
+  const a=todaySK();
+  return _offList(team,season).filter(c=>{const k=_dbSortKey(c.date,season);return k>=a&&k<99999999;}).sort((p,q)=>_dbSortKey(p.date,season)-_dbSortKey(q.date,season)).slice(0,12)
+    .map(c=>Object.assign({date:c.date,time:c.time,ty:c.ty,n:c.n},c.l?{l:c.l}:{},c.mk==='tur'?{mk:'tur'}:{},c.why?{why:c.why}:{}));
+}
+// what it was about: the topic of a training, the opponent of a match – as its row in week and calendar had it
+const _offTitle=x=>(x.ty==='match'?x.o&&x.o.label:x.f)||x.n||'Training';
+const _offWord=k=>k<todaySK()?'ausgefallen':'fällt aus';
+// a row of the week on the overview
+function _offWeekRow(c,k,dow,day,isT){
+  const e=escapeHtml,t=c.ty==='match'?(c.l||c.n):(c.f||c.n);
+  return `<button type="button" class="hx-day off${isT?' today':''}" onclick="viewCalEvent('${String(c.id).replace(/'/g,'')}')"><span class="hx-day-d"><small>${e(dow)}</small><b>${day}</b></span><span class="hx-day-x"><span class="hx-day-t"><s>${e(t)}</s></span><span class="hx-day-s">${e([_offWord(k),c.why].filter(Boolean).join(' · '))}</span></span></button>`;
+}
+// the text for the group once more
+function offShare(id){
+  const ev=_offEntry(id);if(!ev)return;
+  closeM('moCalEventView');
+  _offWa(_offTexts(cd(),_offSess(ev),UI.currentSeason,ev.note||'').wa,'Text für die Gruppe');
+}
+// ── Verlegt: another time, place or day a few days ahead (1.2.201) ──
+// Changed behind the pencil, the players' app showed it at once – but nobody was told to look, and in a squad that was
+// out the old meeting time stayed. So the window asks once, when the pencil is put down or the event is closed.
+var _chgWas=null;   // var: closeM asks for it before this line has run. {d, t, l: as it was, k: key of the event now}
+const _chgLoc=s=>String((s&&s.location)||'').trim();
+function _chgStart(si){
+  const s=cd()&&cd().sessions&&cd().sessions[si];
+  if(_chgWas&&s&&_trashSk(s)===_chgWas.k)return;   // moved to another day, the form is drawn anew: what it was before stays
+  _chgWas=s&&s.date&&canEdit()&&!sessTookPlace(s,UI.currentSeason)?{d:s.date,t:s.time||'',l:_chgLoc(s),k:_trashSk(s)}:null;
+}
+function _chgKeep(s){if(_chgWas&&s)_chgWas.k=_trashSk(s);}   // its key moved with it
+function _chgEnd(){
+  const w=_chgWas;_chgWas=null;if(!w||!(typeof canEdit==='function'&&canEdit()))return;
+  const D=cd(),season=UI.currentSeason,si=((D&&D.sessions)||[]).findIndex(s=>s&&_trashSk(s)===w.k),s=si<0?null:D.sessions[si];
+  if(!s||sessTookPlace(s,season))return;
+  const c=_chgWhat(s,w);if(!c.d&&!c.t&&!c.l)return;
+  // the plan for March is still being made; what is near, somebody has in mind already
+  const a=_sqDays(s,season),b=_sqDays({date:w.d},season);if(a>7&&!(b>=0&&b<=7))return;
+  _chgOpen(si,w);
+}
+// a place or a time entered for the first time is no change
+function _chgWhat(s,w){return {d:s.date!==w.d,t:!!w.t&&(s.time||'')!==w.t,l:!!w.l&&_chgLoc(s)!==w.l};}
+function _chgTexts(s,season,w,q){
+  const c=_chgWhat(s,w),n=_evN(s),a=_offDay(s,season),b=_offDay({date:w.d},season),u=x=>x?x+' Uhr':'',l=_chgLoc(s);
+  let title,body;
+  if(c.d){
+    title=n+' ist verlegt: '+a.d+(s.time?', '+u(s.time):'');
+    body='Statt '+b.d+(w.t?', '+u(w.t):'')+'.'+(l?' Ort: '+l+(c.l?' (statt '+w.l+')':'')+'.':'');
+  }else{
+    title=n+' '+(a.now?'heute':'am '+a.d)+': '+[c.t?'neue Uhrzeit':'',c.l?'anderer Ort':''].filter(Boolean).join(', ');
+    body=[c.t?u(s.time)+' statt '+u(w.t):u(s.time),c.l?(l||'Ort noch offen')+' statt '+w.l:l].filter(Boolean).join(', ')+'.';
+  }
+  if(q)body+=' Treffpunkt '+q.meet+(q.where?', '+q.where:'')+'.';
+  return {k:Math.max(a.k,b.k),title,body,wa:'🔁 '+title+'\n'+body};
+}
+function _chgMeet(){
+  if(document.getElementById('offMeet').hidden)return null;
+  const mm=_sqMin(document.getElementById('offMt').value);
+  return mm==null?null:{meet:_sqHM(mm),where:document.getElementById('offMw').value.trim()};
+}
+function _chgOpen(si,w){
+  const D=cd(),season=UI.currentSeason,s=D.sessions[si],c=_chgWhat(s,w),q=s.type==='match'?_sqOf(s):null,el=id=>document.getElementById(id);
+  _offEnsure();_off={k:_trashSk(s),was:w};_offParts(el);
+  const T=_chgTexts(s,season,w),wd=_evW(s);
+  el('offT').textContent=wd+(c.d?' verlegt':' geändert');
+  const at=(z,t)=>_offDay(z,season).d+(t?', '+t+' Uhr':'');
+  el('offL').textContent=(c.d?at(s,s.time)+' statt '+at({date:w.d},w.t)+(c.l?', '+(_chgLoc(s)||'Ort noch offen')+' statt '+w.l:'')+'.':T.body)+' Weiß die Mannschaft das schon?';
+  if(q){
+    // as long before the start as it was; the place only when it was the old one
+    const k0=_sqMin(w.t),k1=_sqMin(s.time),m0=_sqMin(q.meet);
+    el('offMt').value=m0==null?'':_sqHM(k0!=null&&k1!=null?m0+k1-k0:m0);
+    el('offMw').value=c.l&&q.where===w.l?_chgLoc(s):(q.where||'');
+    el('offMn').textContent='Der Kader ist schon draußen, mit Treffpunkt '+q.meet+(q.where?', '+q.where:'')+'.';
+    el('offMeet').hidden=false;
+  }
+  const n=c.d?(D.players||[]).filter(p=>p&&Array.isArray(p.s)&&(p.s[si]===0||(p.s[si]===4&&!(Array.isArray(p.ay)&&p.ay[si]===1)))).length:0;
+  el('offAnsL').hidden=!n;el('offAns').checked=!!n;
+  if(n)el('offAnsT').innerHTML=`Zu- und Absagen neu anfangen<small>${n===1?'Eine Antwort gilt':n+' Antworten gelten'} noch für ${_offDay({date:w.d},season).d} Entschuldigungen bleiben.</small>`;
+  el('offNotL').hidden=false;el('offNotify').checked=true;
+  el('offGo').textContent='Bescheid geben';el('offNo').textContent='Nicht nötig';
+  _offRender();openM('moOff');
+}
+function _chgGo(){
+  const o=_off,D=cd(),season=UI.currentSeason,si=_offFind(),s=si<0?null:D.sessions[si];
+  if(!s){alert('Dieser Termin wurde inzwischen geändert.');closeM('moOff');return;}
+  const q=s.type==='match'?_sqOf(s):null,m=q?_chgMeet():null,ko=_sqMin(s.time);
+  if(q&&!m){alert('Bitte die Uhrzeit für den Treffpunkt angeben.');document.getElementById('offMt').focus();return;}
+  if(m&&ko!=null&&_sqMin(m.meet)>ko){alert('Der Treffpunkt liegt nach dem '+(_isTur(s)?'Beginn':'Anstoß')+' ('+s.time+').');return;}
+  const T=_chgTexts(s,season,o.was,m),tell=_rsChecked('offNotify'),fresh=!document.getElementById('offAnsL').hidden&&_rsChecked('offAns');
+  snap();
+  if(m&&(m.meet!==q.meet||m.where!==(q.where||''))){q.meet=m.meet;q.where=m.where;q.t=Date.now();q.by=(CU&&CU.name)||'';}   // the new time is told to everybody in the squad
+  if(fresh)D.players.forEach(p=>{
+    if(!p||!Array.isArray(p.s)||![0,4].includes(p.s[si]))return;
+    p.s[si]=3;['ay','excOK','preconfReason'].forEach(f=>{if(Array.isArray(p[f])&&p[f][si]!=null)p[f][si]=null;});
+  });
+  if(tell)_newsPost(T.title,T.body,{u:T.k});
+  saveG();render();_rsCalRefresh();
+  _off=null;closeM('moOff');
+  logAudit(_evW(s)+(s.date!==o.was.d?' verlegt':' geändert'),s.date+(s.label?' · '+s.label:''),[T.body,tell?'Spieler benachrichtigt':''].filter(Boolean).join(' '));
+  if(document.getElementById('moSession2').classList.contains('open')){const ip=_navInPop;_navInPop=true;try{openSessStats(si);}catch(e){console.error('[Termin]',e);}finally{_navInPop=ip;}}
+  _offWa(T.wa,_evW(s)+(s.date!==o.was.d?' verlegt':' geändert'));
+}
+
 // ── the notice ──
 // One notice per team: G.db[team+'__news'] = {t, title, body, by}. The players
 // see it for a week at the top of their overview; the job on GitHub sends it
@@ -36290,18 +36680,21 @@ function _newsDue(t){
 // "Korrektur:" when it replaces, within a day, one that has probably reached phones
 function _newsTitle(base){
   const p=G&&G.db&&G.db[UI.currentTeam+'__news'];
-  if(!p||typeof p!=='object'||typeof p.t!=='number'||Date.now()-p.t>=864e5)return base;
+  if(!p||typeof p!=='object'||typeof p.t!=='number'||p.u||Date.now()-p.t>=864e5)return base;   // p.u: about a single event (1.2.201)
   return ((p.off||Date.now())>=_newsDue(p.t))?'Korrektur: '+base:base;
 }
-function _newsPost(title,body){
+// o.u: about one event – shown until that day (sort key), never a "Korrektur"; o.x: the entry in the calendar it belongs to
+function _newsPost(title,body,o){
   const t=UI.currentTeam;if(!t||!G.db)return null;
-  const n={t:Date.now(),title:_newsTitle(String(title)).slice(0,80),body:String(body).slice(0,240),by:(CU&&CU.name)||''};
+  const n={t:Date.now(),title:(o&&o.u?String(title):_newsTitle(String(title))).slice(0,80),body:String(body).slice(0,240),by:(CU&&CU.name)||''};
+  if(o&&o.u)n.u=o.u;if(o&&o.x)n.x=o.x;
   G.db[t+'__news']=n;
   return n;
 }
 function teamNews(t){
   const n=G&&G.db&&G.db[(t||UI.currentTeam)+'__news'];
   if(!n||typeof n!=='object'||typeof n.t!=='number'||!n.title||n.off)return null;
+  if(typeof n.u==='number'&&todaySK()>n.u)return null;
   const age=Date.now()-n.t;
   return (age<NEWS_DAYS*864e5&&age>-864e5)?n:null;
 }
@@ -36315,7 +36708,7 @@ function _newsFlag(){
   const nw=G&&G.db&&G.db[UI.currentTeam+'__news'];
   if(!teamNews()||!(typeof canEdit==='function'&&canEdit()))return null;
   const due=_newsDue(nw.t),hm=x=>{const d=new Date(x);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
-  const until=_rsDisp(_rsK(new Date(nw.t+NEWS_DAYS*864e5)));
+  const until=_rsDisp(typeof nw.u==='number'?nw.u:_rsK(new Date(nw.t+NEWS_DAYS*864e5)));
   return {lv:4,dot:'#1659B8',who:'Mitteilung: '+nw.title,
     what:(Date.now()<due?'geht frühestens '+hm(due)+' aufs Handy · zurücknehmen?':'sichtbar bis '+until+' · zurücknehmen?'),on:'newsManage()'};
 }
@@ -37375,6 +37768,7 @@ function closeM(id){
     return;
   }
   document.getElementById(id).classList.remove('open');
+  if(id==='moSession2'&&typeof _chgWas!=='undefined'&&_chgWas)setTimeout(_chgEnd,0);   // closed with the pencil still out
   document.getElementById(id)._moSnap=null;
   {const _e=document.getElementById(id);if(_e.dataset.zUp!==undefined){_e.style.removeProperty('z-index');if(_e.dataset.zUp)_e.style.zIndex=_e.dataset.zUp;delete _e.dataset.zUp;}}
   // Pages stay under dialogs — refresh the page when a dialog opened from it
@@ -42416,11 +42810,13 @@ function _tplStatRows(){
   const sess=(D&&D.sessions)||[];
   const rows=[];
   Object.keys(TPL.idx||{}).forEach(pid=>{
-    const e=TPL.idx[pid];if(!e||!(e.n>0)||e.s!==TPL.season)return;
-    const sk=_dbSortKey(e.d,e.s);if(sk<a||sk>z)return;
+    let e=TPL.idx[pid];if(!e||!(e.n>0)||e.s!==TPL.season)return;
     let si=sess.findIndex(s=>s&&s.pid===pid);
     if(si<0)si=sess.findIndex(s=>s&&s.type!=='match'&&s.date===e.d&&(s.time||'')===(e.t||''));
-    const s=si>=0?sess[si]:null;
+    if(si<0)return;   // 1.2.202: cancelled or deleted – until now its minutes counted as trained
+    const s=sess[si];
+    if(s.date!==e.d||(s.time||'')!==(e.t||''))e=Object.assign({},e,{d:s.date,t:s.time||''});   // moved, or taken over from a cancelled training
+    const sk=_dbSortKey(e.d,e.s);if(sk<a||sk>z)return;
     const cm={};String(e.cm||'').split('|').forEach(x=>{const i=x.lastIndexOf(':');if(i>0)cm[x.slice(0,i)]=+x.slice(i+1)||0;});
     const tt=String(e.tt||'').split('|').map(x=>{const i=x.lastIndexOf(':');return i>0?{t:x.slice(0,i),m:+x.slice(i+1)||0}:null;}).filter(x=>x&&x.t);
     let rpe=null;
@@ -43322,12 +43718,7 @@ function lpRenderPopup(slotId){
       ${_lpLastWeekAttendance(i)}
       <span class="pb pb-${p.pos} pos-b">${p.pos}</span>
       ${lvOf.has(i)?`<span class="lp-lvt lv-${lvOf.get(i)}" title="Saisonkader: ${SLP_LV[lvOf.get(i)]}">${{s:'Stamm',k:'kann',l:'lernt'}[lvOf.get(i)]}</span>`:(isBest&&!lvOf.size?'<span style="color:var(--ac);font-size:.7rem;">★</span>':'')}
-    </div>`).join('')+`
-    <div class="lp-guest">
-      <label for="lp-guest-input">Gastspieler</label>
-      <div><input type="text" id="lp-guest-input" placeholder="Name" onclick="event.stopPropagation()"/>
-      <button type="button" onclick="event.stopPropagation();lpAddGuest('${slotId}')">Hinzufügen</button></div>
-    </div>`;
+    </div>`).join('')+_lpGuestHtml(slotId);
 }
 
 function lpClickSlot(e,slotId){
@@ -43730,6 +44121,7 @@ function lpClickSubSlot(e,subIdx){
 }
 
 function lpRenderSubPopup(subIdx){
+  {const f=document.getElementById('lp-popup-fmt');if(f){f.innerHTML='';f.hidden=true;}}   // 1.2.202: that of the position tapped before stayed – and changed it
   const D=cd();
   const players=(D&&D.players)||[];
   const currentPid=lpState.subs[subIdx];
@@ -43780,7 +44172,16 @@ function lpRenderSubPopup(subIdx){
       <span class="name">${getDisplayName(p)}${_lpSbFlag(p)}${nik?'<span class="lp-nik-t">nicht im Kader</span>':''}</span>
       ${_lpLastWeekAttendance(i)}
       <span class="pb pb-${p.pos} pos-b">${p.pos}</span>
-    </div>`).join('');
+    </div>`).join('')+_lpGuestHtml('sub_'+subIdx);
+}
+// Somebody who helps out, from the U17 or as a trial in a friendly: for a position and, since 1.2.202, for the bench
+function _lpGuestHtml(slotId){
+  return `
+    <div class="lp-guest">
+      <label for="lp-guest-input">Gastspieler</label>
+      <div><input type="text" id="lp-guest-input" placeholder="Name" onclick="event.stopPropagation()"/>
+      <button type="button" onclick="event.stopPropagation();lpAddGuest('${slotId}')">Hinzufügen</button></div>
+    </div>`;
 }
 
 
@@ -44275,6 +44676,7 @@ let _slpMeasureCtx=null;
 
 function lpFullName(p,maxLen){
   if(!p)return'';
+  if(p.isGuest){const n=String(p.name||'').trim(),m=(maxLen||16)+2;return n.length>m?n.slice(0,m-1)+'…':n;}   // as it was typed (1.2.202); of a name like "Ben (U17)" only "Ben (" was left
   // 1. Use shortname if set
   if(p.shortname&&p.shortname.trim()){
     return p.shortname.trim().substring(0,maxLen||16);
@@ -46641,6 +47043,7 @@ _pubCleanupSchedule();
     <div class="mob-lb">Teilnehmer (<span id="cevTeilnCount">0</span>)</div>
     <div id="cevTeilnList" style="display:flex;flex-wrap:wrap;gap:7px;"></div>
   </div>
+  <div id="cevOff" hidden></div>
 </div></div>
 
 <!-- Photo Cropper -->
