@@ -232,6 +232,10 @@ ok(JSON.stringify(kindsOf(null)) === JSON.stringify(TKINDS) && kindsOf({ bday: f
   ({ db } = setup((W, i) => { W.players[3].trial = '2026-10-01'; W.players[4].s[i] = 5; W.players[2].s[i] = 2; W.ua.Kai = { push: { rpeask: false } }; }));
   c = await run(db, at(22, 21, 7));
   ok(R(c).map(x => x.to).join() === 'artem' && R(c)[0].p.title === 'Belastung: 1 von 3 bewertet', 'Probetraining counts, N and E do not, Kai switched it off: ' + R(c).map(x => x.to + ' ' + x.p.title).join());
+  // Probetraining without an entry was not there (1.2.200): he is not asked himself, so he must not be missing in the count
+  ({ db } = setup((W, i) => { W.players[3].trial = '2026-10-01'; W.players[3].s[i] = 3; }));
+  c = await run(db, at(22, 21, 7));
+  ok(R(c).length === 2 && R(c)[0].p.title === 'Belastung: 1 von 4 bewertet', 'Probetraining without an entry is not counted: ' + (R(c)[0] || { p: {} }).p.title);
   ({ db } = world(W => { const i = W.sess.findIndex(s => s.date === 'So 25.10'); W.players.forEach(p => { p.s[i] = 1; }); }));
   c = await run(db, at(25, 15, 37));
   ok(!R(c).length, 'match: nothing right after the game (15:37) – the next morning instead');

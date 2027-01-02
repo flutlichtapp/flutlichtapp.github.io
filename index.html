@@ -8993,12 +8993,12 @@ const SK='fcf_v14',VIEW_SK='fcf_view14',AUTH_SK='fcf_auth14';
 // What trainers should know goes to APP_NEWS below. There is no technical
 // changelog in the app any more (1.2.68): the news are the history trainers
 // read; every release is described in the commit and in the project docs.
-const APP_VERSION='1.2.199'; // v1.2.199: Statistik nach Themen, Wochenberichte mit Ergebnis (auch der für die Spieler im neuen Aussehen), eine Farbe je Mannschaftsteil, Eingabefelder am Handy größer.
-const APP_VERSION_LABEL='1.2.199';
+const APP_VERSION='1.2.200'; // v1.2.200: Übersicht vor dem Spiel führt zu Kader und Aufstellung, sagt auch, wer abgesagt hat und noch aufgestellt ist; Probetraining beim Erfassen.
+const APP_VERSION_LABEL='1.2.200';
 // Bump APP_RELEASE_TS on each deploy. Compared via Firebase to detect stale clients
 // On every deploy, bump this so other clients detect the new version
 // and show "update available" banner. Use a numeric timestamp for monotonic ordering.
-const APP_RELEASE_TS=1798888225082; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
+const APP_RELEASE_TS=1798891154054; // new with every release (tools/tests/chk.js looks at it): a device that stays open learns from it that there is a newer version
 // ── Neu in Flutlicht (1.2.63) ──────────────────────────────────
 // News for the trainers, newest first. Rules (Artem 27./28.10.):
 // - only what changes their routine or a new tool they will use — not small
@@ -9345,11 +9345,13 @@ function _pTrialCount(p){
   const D=cd();let n=0,a=0;
   if(!p||!p.trial||!D)return {n,a};
   const f=isoToSortKey(p.trial);
+  let lk=0,last=-1;   // the latest session without an entry for him (1.2.200)
   (D.sessions||[]).forEach((s,si)=>{
     if(!s||!s.date||!sessTookPlace(s)||dispToSortKey(s.date)<f||!_sessAfterJoin(p,s))return;
     n++;if(p.s&&p.s[si]===1)a++;
+    else if(![0,2,5].includes(p.s?p.s[si]:3)&&dispToSortKey(s.date)>lk){lk=dispToSortKey(s.date);last=si;}
   });
-  return {n,a};
+  return {n,a,last};
 }
 // The last day he was there (ISO), for "nicht mehr dabei seit"
 function _pLastThere(p){
@@ -21233,14 +21235,14 @@ function _mpHubPick(D){
     if(k>=today){if(!up||k<up.k)up={s,si,k};}
     else if(!past||k>past.k)past={s,si,k};
   });
-  return up||past;
+  return up||(past&&!_isTur(past.s)?past:null);   // 1.2.200: after a tournament there are its results, its timetable is over
 }
 function _mpHubHtml(D,p,tok,sec,list,row){
   const b=_mpHubPick(D);if(!b)return '';
   const {s,si}=b,e=escapeHtml,seen=_mpSeen(p,s);
   const tur=_isTur(s);
   return sec(tur?'Zum Turnier':'Zum Spiel')+list([row({ic:tur?FL_IC.trophy:FL_IC.pitch,title:tur?'Turnierplan':'Matchplan'+(s.label?' gegen '+e(s.label):''),
-    sub:e(s.date)+' · '+e(_mpSum(s.mp)),badge:seen?'':'Neu',href:buildHubLink(tok,'mp',si)})]);
+    sub:e(s.date)+' · '+e(_mpSum(s.mp)),badge:seen||b.k<todaySK()?'':'Neu',href:buildHubLink(tok,'mp',si)})]);
 }
 function _vdSeenKey(p){return 'fcf_vdseen_'+String((p&&p.confirmToken)||'').slice(0,16);}
 function _vdHubRow(p,tok){
@@ -21658,10 +21660,19 @@ function _sqNo(D,si){
   const s=D&&D.sessions&&D.sessions[si],q=s&&s.type==='match'?_sqOf(s):null;
   return q&&Array.isArray(q.p)?(D.players||[]).map((p,pi)=>p&&q.p.includes(p.name)&&[0,2].includes(_sqSt(p,si))?pi:-1).filter(pi=>pi>=0):[];
 }
+// The same for the line-up that counts (1.2.200): once he was out of the squad, nothing said any more that he was
+// still on the pitch – it showed in the line-up only, for whoever happened to open it
+function _luNo(D,si){
+  const s=D&&D.sessions&&D.sessions[si];if(!s||s.type!=='match'||_isTur(s))return [];
+  let lu=null;try{lu=G.matchLineups&&G.matchLineups[_mlKey(UI.currentTeam,UI.currentSeason,si)];}catch(e){}
+  if(!lu||typeof lu!=='object'||(lu.sessDate&&lu.sessDate!==s.date))return [];
+  return [...new Set([...Object.values(lu.slots||{}),...Object.values(lu.subs||{})])].filter(pi=>typeof pi==='number'&&D.players[pi]&&[0,2].includes(_sqSt(D.players[pi],si)));
+}
 // … in the cards of the overview
 function _sqNoHtml(D,si,season){
   const s=D.sessions[si];if(!canEdit()||_sqStarted(s,season))return '';
-  const no=_sqNo(D,si),one=no.length===1;
+  const no=_sqNo(D,si),one=no.length===1,lu=no.length?[]:_luNo(D,si);
+  if(lu.length)return `<button type="button" class="hx-sqno" onclick="openLineupPlanner(${si})"><span><b>${escapeHtml(_sqNames(D,lu))}</b> ${lu.length===1?'hat abgesagt, steht':'haben abgesagt, stehen'} aber in der Aufstellung.</span>${hxIcon('right',18)}</button>`;
   return no.length?`<button type="button" class="hx-sqno" onclick="squadOpen(${si},true)"><span><b>${escapeHtml(_sqNames(D,no))}</b> ${one?'hat':'haben'} abgesagt, ${one?'steht':'stehen'} aber im Kader. Wer rückt nach?</span>${hxIcon('right',18)}</button>`:'';
 }
 function _sqFlags(D,season){
@@ -21672,6 +21683,8 @@ function _sqFlags(D,season){
     const d=_sqDays(s,season),no=d<0?[]:_sqNo(D,si),one=no.length===1;
     // due 0: at the very top – whoever comes instead has to be told soon, and a small laptop shows three rows only
     if(no.length)out.push({lv:1,due:0,dot:'#C9373E',who:_sqNames(D,no),what:(one?'hat':'haben')+' für '+_hxWhen(_dbSortKey(s.date,season))+' abgesagt, '+(one?'steht':'stehen')+' aber im Kader',on:`squadOpen(${si},true)`});
+    const lu=no.length||d<0||d>2?[]:_luNo(D,si);
+    if(lu.length)out.push({lv:1,due:0,dot:'#C9373E',who:_sqNames(D,lu),what:(lu.length===1?'hat':'haben')+' für '+_hxWhen(_dbSortKey(s.date,season))+' abgesagt, '+(lu.length===1?'steht':'stehen')+' aber in der Aufstellung',on:`openLineupPlanner(${si})`});
     if(_sqOf(s)||d<0||d>2)return;
     out.push({lv:1,due:_rpeStartMs(s),dot:'#1659B8',who:_evW(s)+' '+_hxWhen(_dbSortKey(s.date,season))+(s.label?' · '+s.label:''),what:'Kader und Treffpunkt noch nicht veröffentlicht',on:`squadOpen(${si})`});
   });
@@ -22256,7 +22269,7 @@ function renderRpeOverview(){
   const total=rows.reduce((n,r)=>n+r.vals.length,0);
   let html=`<div class="rpe-ov-sum">${total} Bewertung${total===1?'':'en'} in ${rows.length} Einheit${rows.length===1?'':'en'}</div>`;
   rows.forEach(({s,si,vals})=>{
-    const avg=(vals.reduce((a,b)=>a+b.r,0)/vals.length).toFixed(1);
+    const avg=(vals.reduce((a,b)=>a+b.r,0)/vals.length).toFixed(1).replace('.',',');
     const present=(players||[]).filter(p=>p&&p.s&&p.s[si]===1).length;
     html+=`<div class="rpe-ov-sess">
       <div class="rpe-ov-h">
@@ -22381,7 +22394,7 @@ function _rpeSessGroups(D,s,si,season){
       return;
     }
     const st=(p.s&&si<p.s.length)?p.s[si]:3;
-    if(st===0||st===2||st===5)return;
+    if(st===0||st===2||st===5||(p.trial&&st!==1))return;
     if(!_sessAfterJoin(p,s,season))return;
     (m&&m.nd?nd:open).push({n,pi,st,never:!(p.seen&&p.seen.t),push:!!(p.push&&p.push.t)});
   });
@@ -22423,7 +22436,7 @@ function renderSessRpe(si){
       <b>Belastung</b>
       <span>${bits.join(' · ')}</span>
     </span>
-    <span class="rpe-card-v">${avg==null?'–':avg.toFixed(1)}</span>
+    <span class="rpe-card-v">${avg==null?'–':avg.toFixed(1).replace('.',',')}</span>
     <span class="rpe-card-chev">›</span>
   </button>`;
   // Kept for the detail view, which reads them when it opens
@@ -22477,7 +22490,7 @@ function rpeAllOpen(si){
   const ttl=document.getElementById('rpe-all-sub');
   if(!body)return;
   if(ttl)ttl.textContent=c.vals.length
-    ?`Ø ${c.avg.toFixed(1)} · Spanne ${c.min}–${c.max} · Ø Load ${c.avgLoad} · ${c.mins} Min`
+    ?`Ø ${c.avg.toFixed(1).replace('.',',')} · Spanne ${c.min}–${c.max} · Ø Load ${c.avgLoad} · ${c.mins} Min`
     :`Noch keine Bewertung · ${c.mins} Min`;
   const tile=v=>`<button class="rpe-tile ${_rpeBand(v.r)}" onclick="rpeEditOpen(${si},${v.pi})"
       title="${escapeHtml(v.n)} — ${v.r}/10${v.min!=null?', '+v.min+' Min':''}${v.src==='t'?' · eingetragen von '+escapeHtml(v.by||'Trainer'):''}">
@@ -30027,7 +30040,7 @@ function rcRender(){
       const v=st(p);
       const marked=isMarked(v);
       if(_rcOnlyOpen&&marked)return;
-      html+='<div class="rc-row'+(marked?' done':'')+'">'+avatar(p)+who(p,_rcHint(p,si,s)||(p.trial?{t:'Probetraining \u2013 nicht bei \u201eRest anwesend\u201c',c:''}:null))
+      html+='<div class="rc-row'+(marked?' done':'')+'">'+avatar(p)+who(p,!p.trial||marked?_rcHint(p,si,s):{t:'Probetraining \u2013 einzeln antippen',c:'warn'})
         +'<div class="rc-btns">'
           +'<button class="rc-b'+(v===1?' sel-a':'')+'" onclick="rcSet('+pi+',1)" title="Anwesend" aria-label="Anwesend">✓</button>'
           +'<button class="rc-b'+(v===0?' sel-f':'')+'" onclick="rcSet('+pi+',0)" title="Fehlend" aria-label="Fehlend">✕</button>'
@@ -30151,6 +30164,8 @@ function rcMarkRest(){
   saveG();
   logAudit('Sammel-Anwesenheit',(D.sessions[si]||{}).date||'?',open.length+' Spieler auf Anwesend');
   rcRender();
+  const tr=_rcSorted(D,sess,UI.currentSeason).filter(({p})=>p&&p.trial&&![0,1,2,5].includes(p.s?p.s[si]:3)).map(({p})=>getDisplayName(p));
+  if(tr.length)showSaveFlash((tr.length===1?'War ':'Waren ')+tr.join(', ')+' auch da? Probetraining bitte einzeln antippen.',5000);
 }
 function openSessStats(si){
   _currentSessIdx=si;
@@ -32763,6 +32778,13 @@ function _hxNextBtns(D,s,si,season,c){
   if(ask)return load(!ask.sent)+(isM?report(false):att(false));
   return (isM?report(false):'')+att(false);
 }
+// The day before a match and on its day, until it starts (1.2.200, rehearsal of the first week of January): first the
+// squad, then the line-up. Until then the yellow button said "Wer kommt?", and that nobody knew yet when to meet stood
+// far below on the phone, in "Im Blick behalten". Who is coming opens with a tap on the number.
+function _hxMatchStep(D,s,si,season){
+  if(!s||s.type!=='match'||!canEdit()||_sqStarted(s,season)||_sqDays(s,season)>1)return '';
+  return !_sqOf(s)?'sq':!_isTur(s)&&!_sqLineup(D,si)?'lu':'';
+}
 // Greeting on the Übersicht: time of day + first name. The admin account has
 // no person behind its name — its first name is set in Einstellungen → Konto.
 function _hxFirstName(){
@@ -32854,9 +32876,12 @@ function hxRender(){
     if(isM&&(s.homeAway||_isTest(s)))mf(s.homeAway==='away'?'bus':'house',[_isTest(s)?'Testspiel':'',s.homeAway?(s.homeAway==='home'?(tur||_isTest(s)?'Heim':'Heimspiel'):'Auswärts'):''].filter(Boolean).join(' · '));
     if(s.location)mf('pin',s.location);
     const att=_hxAttHtml(c,roll,fi,'');
-    let btns=roll?_hxNextBtns(D,s,fi,season,c):`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${fi})">Wer kommt?</button>`;
+    const step=roll?'':_hxMatchStep(D,s,fi,season),who=pri=>`<button type="button" class="hx-btn${pri?' primary':''}" onclick="openSessFromMain(${fi})">Wer kommt?</button>`;
+    let btns=roll?_hxNextBtns(D,s,fi,season,c):step==='sq'?`<button type="button" class="hx-btn primary" onclick="squadOpen(${fi})">Kader festlegen</button>`
+      :step==='lu'?`<button type="button" class="hx-btn primary" onclick="openLineupPlanner(${fi})">Aufstellung<span class="hx-opt"> planen</span></button>`:who(true);
     if(!_hxOver(s)){
-      if(tur){if(!_sqStarted(s,season)&&canEdit())btns+=`<button type="button" class="hx-btn" onclick="squadOpen(${fi})"><span>Kader<span class="hx-opt"> ${_sqOf(s)?'ändern':'festlegen'}</span></span></button>`+(_sqOf(s)?`<button type="button" class="hx-btn" onclick="turWpOpen(${fi})"><span>Wechsel<span class="hx-opt">paare</span></span></button>`:'');}
+      if(step==='lu'||(step==='sq'&&tur))btns+=who();
+      else if(tur){if(!_sqStarted(s,season)&&canEdit())btns+=`<button type="button" class="hx-btn" onclick="squadOpen(${fi})"><span>Kader<span class="hx-opt"> ${_sqOf(s)?'ändern':'festlegen'}</span></span></button>`+(_sqOf(s)?`<button type="button" class="hx-btn" onclick="turWpOpen(${fi})"><span>Wechsel<span class="hx-opt">paare</span></span></button>`:'');}
       else if(isM)btns+=`<button type="button" class="hx-btn" onclick="openLineupPlanner(${fi})" title="Aufstellung planen">Aufstellung<span class="hx-opt"> planen</span></button>`;
       else if(s.planLink)btns+=`<a class="hx-btn" href="${esc(s.planLink)}" target="_blank" rel="noopener">Trainingsplan</a>`;
       if(!isM&&typeof _tplHomeBtn==='function')btns+=_tplHomeBtn(fi);
@@ -32899,7 +32924,7 @@ function hxRender(){
       ${_hxAttHtml(c,_isSessRollCallTime(si2),si2,isM?'dark':'')}${isM?_sqNoHtml(D,si2,season):''}
       ${tur?`<div class="hx-lu${_sqOf(s)?' on':''}">${_sqOf(s)?(_wpDone(D,s,si2,season)?'Kader und Wechsel stehen':'Kader steht'):'Noch kein Kader'}</div>`:isM?(()=>{let has=false;try{const k=_mlKey(UI.currentTeam,season,si2);const lu=G.matchLineups&&G.matchLineups[k];has=!!(lu&&lu.slots&&Object.values(lu.slots).some(v=>v!=null&&v!==''));}catch(e){}
         return `<div class="hx-lu${has?' on':''}">${has?'Aufstellung steht':'Noch keine Aufstellung'}</div>`;})():''}
-      <div class="hx-btns">${isM?`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${si2})">Wer kommt?</button>${!tur?`<button type="button" class="hx-btn dark ghost" onclick="openLineupPlanner(${si2})" title="Aufstellung planen">Aufstellung</button>`:canEdit()&&!_sqStarted(s,season)?(_sqOf(s)?`<button type="button" class="hx-btn dark ghost" onclick="turWpOpen(${si2})">Wechsel</button>`:`<button type="button" class="hx-btn dark ghost" onclick="squadOpen(${si2})">Kader</button>`):''}`:`<button type="button" class="hx-btn" onclick="openSessFromMain(${si2})">Wer kommt?</button>${typeof _tplHomeBtn==='function'?_tplHomeBtn(si2):''}`}</div>
+      <div class="hx-btns">${isM&&_hxMatchStep(D,s,si2,season)==='sq'?`<button type="button" class="hx-btn primary" onclick="squadOpen(${si2})">Kader festlegen</button>${tur?`<button type="button" class="hx-btn dark ghost" onclick="openSessFromMain(${si2})">Wer kommt?</button>`:`<button type="button" class="hx-btn dark ghost" onclick="openLineupPlanner(${si2})" title="Aufstellung planen">Aufstellung</button>`}`:isM?`<button type="button" class="hx-btn primary" onclick="openSessFromMain(${si2})">Wer kommt?</button>${!tur?`<button type="button" class="hx-btn dark ghost" onclick="openLineupPlanner(${si2})" title="Aufstellung planen">Aufstellung</button>`:canEdit()&&!_sqStarted(s,season)?(_sqOf(s)?`<button type="button" class="hx-btn dark ghost" onclick="turWpOpen(${si2})">Wechsel</button>`:`<button type="button" class="hx-btn dark ghost" onclick="squadOpen(${si2})">Kader</button>`):''}`:`<button type="button" class="hx-btn" onclick="openSessFromMain(${si2})">Wer kommt?</button>${typeof _tplHomeBtn==='function'?_tplHomeBtn(si2):''}`}</div>
     </section>`;
   }
   try{
@@ -33053,7 +33078,8 @@ function hxRender(){
       const st=_pState(p);
       if(st.k==='trial'){
         const c=_pTrialCount(p);
-        if(c.n>=R.probe){const ne=_prbList(p).length;flags.push({lv:2,dot:'#7C3AED',who:nm(p),what:'Probetraining: '+c.n+' Termine, '+c.a+'× dabei'+(ne?' · '+ne+(ne===1?' Eindruck':' Eindrücke'):'')+' – aufnehmen?',on:`pstOpen(${pi},'decide')`});}
+        if(c.n>=R.probe&&!c.a&&c.last>=0)flags.push({lv:2,dot:'#7C3AED',who:nm(p),what:'Probetraining: '+c.n+' Termine, nie als anwesend eingetragen – war er da?',on:`rcOpen(${c.last})`});
+        else if(c.n>=R.probe){const ne=_prbList(p).length;flags.push({lv:2,dot:'#7C3AED',who:nm(p),what:'Probetraining: '+c.n+' Termine, '+c.a+'× dabei'+(ne?' · '+ne+(ne===1?' Eindruck':' Eindrücke'):'')+' – aufnehmen?',on:`pstOpen(${pi},'decide')`});}
         return;
       }
       // an open-ended pause running for weeks: still right? (1.2.56)
@@ -43916,7 +43942,9 @@ function lpSave(){
       if(me)ml.src=me.k;
     }
     saveG();_lpOpenSnap=_lpSnapshot();lpRenderSaves();
-    showSaveFlash(lead?'✓ Aufstellung gespeichert':'✓ Deine Variante gespeichert');
+    // which places are still empty (1.2.200): taking somebody off for another position leaves a hole that is easily missed
+    let free='';try{const f=fmtSlots(body.formation,body.customSlots).filter(x=>body.slots[x.id]==null||body.slots[x.id]==='');free=!f.length?'':' \u00b7 noch frei: '+(f.length>3?f.length+' Plätze':f.map(x=>x.lbl||x.id).join(', '));}catch(e){}
+    showSaveFlash((lead?'✓ Aufstellung gespeichert':'✓ Deine Variante gespeichert')+free);
     try{_sqRefresh(lpState.sessIdx);}catch(e){}
   } else {
     const name='Aufstellung '+new Date().toLocaleDateString('de-DE');

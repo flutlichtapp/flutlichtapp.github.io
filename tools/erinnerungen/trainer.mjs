@@ -215,7 +215,7 @@ export function rpeAsk(b, now, only) {
       if (notUsed(s, p, si)) return;                          // never on the pitch: not asked, not counted (1.2.169)
       const rated = Array.isArray(p.rpe) && typeof p.rpe[si] === 'number';
       const v = st(p, si);
-      if (!rated && (v === 0 || v === 2 || v === 5 || (p.rpeMeta && mk && p.rpeMeta[mk] && p.rpeMeta[mk].nd))) return;
+      if (!rated && (v === 0 || v === 2 || v === 5 || (p.trial && v !== 1) || (p.rpeMeta && mk && p.rpeMeta[mk] && p.rpeMeta[mk].nd))) return;   // Probetraining: no entry = not there (1.2.200)
       n++; if (rated) r++;
     });
     if (!n || r * 2 >= n) return;
